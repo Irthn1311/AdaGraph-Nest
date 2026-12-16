@@ -16,3 +16,13 @@ Objective: maximize complete garment sets on a fixed sheet under geometric clear
 Official dataset: https://github.com/miqua2308/ITHackathon
 
 External solver integration and official checker compatibility remain to be verified.
+
+## Run the reference prototype
+
+```bash
+pip install -e '.[test]'
+pytest
+python -m adagraph_nest input.json --seconds 10 --output layout.json
+```
+
+The output is an internal experimental format, not the official submission schema. The portfolio uses two fixed heuristic arms; it is not yet adaptive learning.

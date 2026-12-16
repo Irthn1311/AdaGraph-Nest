@@ -1,4 +1,6 @@
-# AdaGraph-Nest | Research Foundation v0.1
+# AdaGraph-Nest | Research Foundation v0.2
+
+> **Start here for the latest research:** [R0.2 — Deep Literature Review & Specification Audit](r02/00_R02_READ_FIRST.md). The original R0.1 files below remain historical; R0.2 supersedes any conflicting assumptions, adds PackingSolver as a strong comparator, and refines the complete-kit objective. No solver changes or new experiments.
 **Ngày:** 17/12/2026 (Asia/Saigon) · **Trạng thái:** thiết kế để phản biện, chưa triển khai solver mới.
 
 ## Quyết định

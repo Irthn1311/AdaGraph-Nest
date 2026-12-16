@@ -31,7 +31,7 @@ Ngày khảo sát 17/12/2026. Đây là **targeted scoping review (khảo sát �
 ## Trục 10 — Benchmark, reproducibility và hệ thống
 [R27,R28] ESICUP có dữ liệu chuẩn gồm GARDEYN (10 instance, bản góc rời và liên tục). Chỉ dùng bổ sung kiểm engine strip; không so điểm thi trực tiếp vì khác objective. [R14] source/reproducibility và time sensitivity; [R07] kernel microbenchmark. Cần kiểm độc lập geometry, callback deadline, time-to-best, fixed seeds, wall-clock cùng resources. Tách development/validation/test và nhóm họ hình; compare paired, đo wa và validity, không loại timeout. Cần kiểm phép dùng lại open source và dataset; mỗi license xác nhận tại commit pin, không suy từ paper.
 
-## Catalog nguồn (27 công trình/tài liệu)
+## Catalog nguồn (28 công trình/tài liệu)
 | ID | Nguồn, liên kết, scope đọc | Vai trò |
 |---|---|---|
 | R01 | [ITHackathon Training Dataset, README](https://github.com/miqua2308/ITHackathon/blob/main/README.md), D, blob 4d0fe7ca0628980a23f79cbd2d4a7fb0258586c7 | Thông số train và bài toán |

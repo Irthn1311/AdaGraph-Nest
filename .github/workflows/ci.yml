@@ -1,0 +1,20 @@
+name: Reference tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e '.[test]'
+      - run: pytest -q
+      - run: |
+          mkdir -p /tmp/agn-data
+          printf '%s' '{"L":30,"W":20,"pieces":[{"id":"a","quantity":1,"vertices":[[0,0],[10,0],[10,10],[0,10]]}]}' > /tmp/agn-data/set_000000.json
+          python scripts/benchmark.py /tmp/agn-data --seconds 1 --limit 1 --output /tmp/agn.csv
+          python -c "import csv; r=list(csv.DictReader(open('/tmp/agn.csv'))); assert len(r)==3 and all(x['status']=='ok' for x in r)"

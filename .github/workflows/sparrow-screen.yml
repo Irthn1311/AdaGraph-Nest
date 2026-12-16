@@ -1,0 +1,27 @@
+name: Sparrow screening
+on:
+  push:
+    paths:
+      - 'src/adagraph_nest/sparrow.py'
+      - '.github/workflows/sparrow-screen.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e '.[test]' spyrrow==0.10.0
+      - run: pytest -q
+      - run: git clone --depth 1 https://github.com/miqua2308/ITHackathon.git /tmp/official
+      - run: python scripts/sparrow_screen.py /tmp/official/train --seconds 15 --limit 20 --output results/sparrow.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sparrow-screen
+          path: results/

@@ -5,7 +5,7 @@
 |---|---|---|---|
 | ProblemIO | official JSON, rule spec | immutable Problem, units mm, validated shape/type | silently change geometry |
 | Preprocess | original shapes | cached derived shape/area/hull/angle features | replace output originals |
-| GeometryBackend | pose, candidate | collision/distance/outside query + uncertainty | false-negative safe rejection |
+| GeometryBackend | pose, candidate | collision/distance/outside query + uncertainty | bỏ sót va chạm vì lọc sai |
 | StateStore | immutable problem + proposals | versioned valid incumbent, working pools | conflate incomplete/invalid with valid |
 | TargetManager | LB, UB, history | target k and action eligibility | treat timeout as infeasible |
 | Operators | snapshot, target, budget, rng | proposal, diag, actual cost | write submission |

@@ -1,0 +1,69 @@
+# 02 — Khảo sát tài liệu 10 trục
+Ngày khảo sát 17/12/2026. Đây là **targeted scoping review (khảo sát định hướng)**, không phải systematic review đầy đủ. Truy vấn xoay quanh irregular 2D nesting, geometric predicates, strip/knapsack, continuous rotation, periodic packing, conflict graph, learned policy, ALNS/portfolio và benchmark. Ưu tiên bài trực tiếp đúng hình học 2D và nguồn tác giả/tạp chí. Kết quả 3D, rectangle packing không thay làm bằng chứng trực tiếp. Nguồn được đánh mức: **S** = đọc abstract/mục chọn được truy xuất; **M** = đọc thêm các mục phương pháp hoặc phần tài liệu kỹ thuật; **D** = dataset/README. Không hàm ý đã đọc toàn văn từng paper. Không so chéo số % vì instance, objective, thời hạn khác nhau.
+
+## Trục 1 — Phân loại bài toán và mô hình toán
+[R02,R03,R04] cho nền tảng về cách biểu diễn quan hệ hình học, phân rã bài toán, raster, NFP, mô hình lượng giác/phi-functions và tối ưu toán. Chúng ta cần điều kiện F(n), khác objective strip. Có thể dùng outer target search (tìm theo số bộ) cùng solver strip. Với các bản sao đúng q_i, chọn target theo cận và tình trạng nghiệm; không lấy binary search thuần với solver heuristic. Đọc sâu taxonomy để tìm biến thể repeated kits gần nhất; chưa kết luận không có công trình trùng hoàn toàn.
+
+## Trục 2 — Geometry kernel và numerical robustness
+[R02,R05,R06,R07,R08]. NFP (đa giác không vừa) biểu diễn forbidden translations thông qua Minkowski sum S_a⊕(−S_b) ở góc đã cố định; kiểm trong forbidden region nhanh và sinh candidate contact trên biên. Offset δ làm ràng buộc khoảng cách. Với continuous rotations, tổ hợp góc lớn, không precompute mọi góc được. Raster/grid hỗ trợ lọc nhanh nhưng resolution thấp dễ loại nghiệm tốt hoặc nhận sai; phải kiểm gốc trước export. [R07] phân tách hệ hình học khỏi optimizer, khuyến khích thay backend mà không đổi search. Bài toán khó ở robust predicates và gần tiếp xúc, vì vậy dùng broad phase bảo thủ (AABB), narrow phase distance/intersection + containment, kiểm độc lập f64; f64 tự nó không phải exact arithmetic. [R08] là nền tảng cho predicate thích ứng, không phải toàn bộ chứng minh độ chính xác của solver.
+
+## Trục 3 — Constructive heuristics, ordering, beam
+[R09] tìm theo thứ tự đặt bằng beam; mỗi thứ tự được placement rule chuyển thành bố cục. NFP vertices, wall contacts, corner combinations, edge alignment, angle proposals làm hạt giống tốt hơn chỉ AABB. MaxRects P0 nhanh để fallback; không đặt kỳ vọng chất lượng cao trên đa giác lõm. Beam nhiều nhánh giúp đa dạng bố cục nhưng cũng tốn thời gian và tái diễn tính bất ổn do thứ tự. Tối ưu khả năng có incumbent sớm; đối chứng portfolio random/size ordering với motif.
+
+## Trục 4 — Global search: overlap elimination và continuous rotation
+[R10] Umetani et al. dùng directional penetration depths và luân phiên dịch chuyển; [R11] Imamichi et al. dùng nonlinear program tách va chạm và swap; [R12] raster scanline coordinate descent giảm chi phí trên ảnh độ phân giải cao. [R13] Elkeran kết hợp guided cuckoo search, GLS và pairwise clustering. [R14] Sparrow xây dựng incumbent, thu ngắn strip, xử lý overlap; guided local search tăng trọng số cặp collision dai dẳng, điều chỉnh search để thoát local minima, nhiều worker tạo và chọn neighbor; exploration/compression tách nhiệm vụ đa dạng và khai thác. Mục 11.3 của v1 đánh giá nhạy thời gian so với mốc 20 phút; không suy ra ưu thế 120s từ đó. Đây là baseline chính nếu được phép sử dụng mã/thư viện, đồng thời là ý tưởng để làm native backend nếu bị cấm. Target n có thể dùng strip fit hoặc fixed-sheet separation; fixed-sheet không nhất thiết phải chạy full strip minimization. So sánh hai adapter với cùng thời gian.
+
+## Trục 5 — Exact/Matheuristics
+[R04,R15,R16] mô hình MIP, continuous rotation MIQCP, vertical slices và feasibility cuts. [R16] không hỗ trợ rotation trong mô hình được báo cáo; exact không mặc định phù hợp hàng trăm mảnh, nhiều góc, 120 giây. Dùng exact nhỏ làm oracle/test kiểm discrete candidate compatibility hoặc vùng repair đã cố định góc. CP/MIP trên candidate pose hữu hạn có thể tìm tối ưu trong tập ứng viên, không chứng minh tối ưu nghiệm liên tục. Nếu solver timeout không được gọi là infeasible. Cần so overhead invocation với heuristic nhanh.
+
+## Trục 6 — Repetition, motif và periodic packing
+[R17] nghiên cứu periodic placement của một shape lặp trên tấm cố định; [R18] xét chu kỳ cho layout có thể đan xen qua biên thay vì nối các strip độc lập; [R13] đã có pairwise clustering. Vì vậy khai thác lặp hoặc ghép cặp không phải phát minh mới. Áp dụng vào vector q_i: tạo soft motif (mẫu ghép có thể tháo), đánh giá cả density, shape demand và khả năng nối motif. Không ép tile kín, ưu tiên fractional pattern và boundary repair. Cần so rigid periodic-only, unstructured seed, single/pair soft motif. Đặc trưng phù hợp hơn trường hợp một shape khi motif có nhiều type, count vector và residual deficit; đây là khung nghiên cứu chứ chưa chứng minh khoảng trống.
+
+## Trục 7 — Graph-guided packing
+[R19] Smart Nesting mô hình compatibility giữa item bằng graph có trọng số, học GCI qua GNN và RL để phân cụm. [R20] GeoNest (preprint 2026) là đối thủ gần nhất về cơ chế repair: ghép target thất bại với residual pocket, dùng explanatory poses để tìm blocker, xây repair subproblem có biên, học graph policy chọn neighborhood. Bài tập trung circular container và irregular knapsack; nó không xác lập kết quả trên fixed rectangle complete-set. Do đó blocker graph/ejection hoặc GNN routing không đủ làm novelty. Hướng cần phân biệt: graph nhiều deficit cùng một mục tiêu n+1; candidate conflicts và union blocker; dự đoán lợi ích hoàn thành bộ thay vì area riêng lẻ. Đọc sâu GeoNest và kiểm thuật toán/ablation trước claim mới. P1 single-deficit đã thắng case nổi bật, vì vậy graph joint chưa chứng minh cần thiết.
+
+## Trục 8 — Adaptive search và algorithm portfolio
+[R21,R22] ALNS chọn destroy/repair theo hiệu quả đã quan sát, đa dạng hóa neighborhood; [R23] dynamic multiarmed bandit điều chỉnh operator khi hiệu quả đổi trong quá trình tìm kiếm; [R24] SATzilla cho thấy ý tưởng per-instance solver selection, khác domain nhưng có nguyên tắc. Dùng rule router (bộ điều phối theo luật) trước, sau đó weighted ALNS (điều chỉnh trọng số), UCB/sliding-window nếu có trace đủ. Context: target, elapsed, deficit theo type, collision, residual pockets, slope of progress. Reward chính là validated Δn, không chỉ giảm overlap; tín hiệu trung gian phân tách theo operator/state, cost-aware, tránh rót thời gian vào nhiều move rẻ không ra bộ. Học online thống kê trong một run không phải huấn luyện LLM tự học.
+
+## Trục 9 — Learned policies/AI
+[R25] hybrid vision DRL học góc xoay kết hợp các rule cho thứ tự/vị trí; [R19] học compatibility; [R26] Polygons Transformer kết hợp policy tối ưu bằng RL, repo tác giả có NFP geometry, angular bin cache và PPO; [R20] graph RL chọn neighborhood. Thể hiện xu hướng learned geometry prior + solver, không phải generative model giải hình học trực tiếp. Rủi ro là dữ liệu huấn luyện, transfer sang contour thực, giá inference, time-to-train, leakage và luật thi. Học candidate rank từ trace trên train có thể rẻ hơn end-to-end RL. Giữ deterministic fallback. Không cần LLM/API ở runtime và không hứa model mới có gain.
+
+## Trục 10 — Benchmark, reproducibility và hệ thống
+[R27,R28] ESICUP có dữ liệu chuẩn gồm GARDEYN (10 instance, bản góc rời và liên tục). Chỉ dùng bổ sung kiểm engine strip; không so điểm thi trực tiếp vì khác objective. [R14] source/reproducibility và time sensitivity; [R07] kernel microbenchmark. Cần kiểm độc lập geometry, callback deadline, time-to-best, fixed seeds, wall-clock cùng resources. Tách development/validation/test và nhóm họ hình; compare paired, đo wa và validity, không loại timeout. Cần kiểm phép dùng lại open source và dataset; mỗi license xác nhận tại commit pin, không suy từ paper.
+
+## Catalog nguồn (27 công trình/tài liệu)
+| ID | Nguồn, liên kết, scope đọc | Vai trò |
+|---|---|---|
+| R01 | [ITHackathon Training Dataset, README](https://github.com/miqua2308/ITHackathon/blob/main/README.md), D, blob 4d0fe7ca0628980a23f79cbd2d4a7fb0258586c7 | Thông số train và bài toán |
+| R02 | Bennell & Oliveira (2008), [The geometry of nesting problems: A tutorial](https://doi.org/10.1016/j.ejor.2006.11.038), S | Geometry |
+| R03 | Bennell & Oliveira (2009), [A tutorial in irregular shape packing problems](https://doi.org/10.1057/jors.2008.169), S | Taxonomy |
+| R04 | Leao et al. (2020), [Irregular packing problems: A review of mathematical models](https://doi.org/10.1016/j.ejor.2019.04.045), S | Mô hình |
+| R05 | Burke et al. (2007), [Complete and robust no-fit polygon generation](https://doi.org/10.1016/j.ejor.2006.03.011), S | Orbital NFP |
+| R06 | Bennell & Song (2008), [A comprehensive and robust procedure for obtaining the nofit polygon using Minkowski sums](https://doi.org/10.1016/j.cor.2006.02.026), S (metadata) | Minkowski |
+| R07 | Gardeyn et al., [Decoupling Geometry from Optimization in 2D Irregular Cutting and Packing Problems](https://arxiv.org/abs/2508.08341), [IJOC](https://doi.org/10.1287/ijoc.2024.1025), M (abstract, simplification, architecture); [Jagua](https://github.com/JeroenGar/jagua-rs) | Collision engine |
+| R08 | Shewchuk (1997), [Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates](https://doi.org/10.1007/PL00009321), S | Robust predicates |
+| R09 | Bennell & Song (2010), [A beam search implementation for the irregular shape packing problem](https://doi.org/10.1007/s10732-008-9095-x), S | Constructive search |
+| R10 | Umetani et al. (2009), [Solving the irregular strip packing problem via guided local search for overlap minimization](https://doi.org/10.1111/j.1475-3995.2009.00707.x), S | GLS |
+| R11 | Imamichi et al. (2009), [An iterated local search algorithm based on nonlinear programming](https://doi.org/10.1016/j.disopt.2009.04.002), S | NLP, swap |
+| R12 | Umetani & Murakami (2022), [Coordinate descent heuristics for the irregular strip packing problem of rasterized shapes](https://doi.org/10.1016/j.ejor.2022.03.034), S | Raster |
+| R13 | Elkeran (2013), [A new approach for sheet nesting problem using guided cuckoo search and pairwise clustering](https://doi.org/10.1016/j.ejor.2013.06.020), S | Pair clustering |
+| R14 | Gardeyn et al. (2025, v4 Oct 2026), [An open-source heuristic to reboot 2D nesting research](https://arxiv.org/abs/2509.13329), M (v1 §§2–4,8–9,11.3, v4 metadata/TOC); [Sparrow](https://github.com/JeroenGar/sparrow) | Baseline chính |
+| R15 | Cherri et al. (2018), [MIQCP models for irregular packing with continuous rotations](https://doi.org/10.1007/s10898-018-0638-x), S | Continuous exact |
+| R16 | Lastra-Díaz & Ortuño (2024), [Mixed-integer programming models for irregular strip packing based on vertical slices and feasibility cuts](https://doi.org/10.1016/j.ejor.2023.08.009), S | MIP, không rotation |
+| R17 | Costa et al. (2009), [Heuristic approaches to large-scale periodic packing of irregular shapes on a rectangular sheet](https://doi.org/10.1016/j.ejor.2007.09.012), S | Periodic một shape |
+| R18 | Nielsen (2007), [An efficient solution method for relaxed variants of the nesting problem](https://di.ku.dk/forskning/Publikationer/tekniske_rapporter/tekniske-rapporter-2008/08-06.pdf#page=66), S | Periodicity |
+| R19 | Abdou et al. (2024, online 2023), [Smart nesting: estimating geometrical compatibility in the nesting problem using graph neural networks](https://doi.org/10.1007/s10845-023-02179-0), S | GNN compatibility |
+| R20 | Du et al. (2026), [GeoNest: Learning to Select Failure-Aware Neighborhoods for the Irregular Knapsack Problem in a Circular Container](https://arxiv.org/abs/2609.38863), S (abstract/index), preprint | Graph repair gần nhất |
+| R21 | Ropke & Pisinger (2006), [An adaptive large neighborhood search heuristic for the pickup and delivery problem with time windows](https://doi.org/10.1287/trsc.1050.0135), S | ALNS |
+| R22 | [A survey of adaptive large neighborhood search algorithms and applications](https://doi.org/10.1016/j.cor.2022.105903) (2022), S | ALNS review |
+| R23 | DaCosta et al. (2008), [Adaptive Operator Selection with Dynamic Multi-Armed Bandits](https://www.cs.ubc.ca/~hutter/EARG.shtml/earg/papers08/pap333s1-dacosta.pdf), S | Dynamic bandit |
+| R24 | Xu et al. (2008), [SATzilla: Portfolio-based Algorithm Selection for SAT](https://www.ed.aaai.org/Papers/JAIR/Vol32/JAIR-3214.pdf), S | Per-instance portfolio |
+| R25 | Abdou et al. (2026, online 2025), [Nest smarter, not harder: a hybrid vision-based DRL agent](https://doi.org/10.1007/s10845-025-02620-6), S | Learned rotation |
+| R26 | Lehuger & Henon-Just (2026), [Geometry-Aware Reinforcement Learning for 2D Irregular Nesting](https://arxiv.org/abs/2606.10611), S, preprint; [rl_nester](https://github.com/alehuger/rl_nester), D | Polygon Transformer |
+| R27 | [ESICUP Cutting & Packing Datasets](https://github.com/ESICUP/datasets), D | Benchmark |
+| R28 | [GARDEYN benchmark collection](https://github.com/ESICUP/datasets/tree/main/2d_irregular/gardeyn), D | Continuous/discrete |
+
+**Đếm:** 28 nguồn chính, gồm 25 công trình nghiên cứu/khảo sát (R02–R26), 3 nguồn dataset (R01/R27/R28). Một số nguồn preprint chưa xác minh peer review; không lẫn metadata, abstract với toàn văn. Nguồn trong bảng là link nguyên bản, các mô tả đều diễn giải, không sao chép nội dung paper.
+
+## Việc phải đào sâu thêm
+Ưu tiên đọc toàn văn GeoNest, periodic multi-type, Sparrow bản v4, Smart Nesting, R26, bài Cherri và giấy tờ luật/checker. Tìm citation forward/backward cho repeated set / assortment / multi-demand group, conflict-aware LNS. Lập ma trận method × constraints × sample × time × result, đối chiếu đúng trang phương pháp. Chỉ chốt tuyên bố mới sau vòng này. Không dùng kết luận từ tìm kiếm không thấy bài để tuyên bố novelty.

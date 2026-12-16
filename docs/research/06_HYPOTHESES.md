@@ -1,6 +1,6 @@
 # 06 — Giả thuyết và cách bác bỏ
 
-Mọi H bên dưới đều so sánh paired, cùng input/seed/worker/time/validation, không chạy chỉ một case đẹp. Primary outcome: valid n (hay WA nếu gộp hợp lệ); secondary: time-to-best, actual runtime, valid rate. Đo surrogate chỉ để hiểu cơ chế. Test độc lập không dùng để tune. Ngưỡng gain tối thiểu cho go/no-go sẽ khóa trên dev sau khi biết scoring; không đặt ngưỡng theo hasil test.
+Mọi H bên dưới đều so sánh paired, cùng input/seed/worker/time/validation, không chạy chỉ một case đẹp. Primary outcome: valid n (hay WA nếu gộp hợp lệ); secondary: time-to-best, actual runtime, valid rate. Đo surrogate chỉ để hiểu cơ chế. Test độc lập không dùng để tune. Ngưỡng gain tối thiểu cho go/no-go sẽ khóa trên dev sau khi biết scoring; không đặt ngưỡng theo kết quả test.
 
 | H | Can thiệp | Cơ chế dự kiến | Đối chứng công bằng | Khi bác bỏ/giảm ưu tiên |
 |---|---|---|---|---|

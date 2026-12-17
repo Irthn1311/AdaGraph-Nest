@@ -1,0 +1,27 @@
+id,mechanism,role,comparator,scope,planned_evidence,status,r07_update
+A1,rigid best-fit and exact checker,final bytes,canonical geometry,I1-I7,"official parity, near-epsilon fixtures",DESIGN,"independent byte verify, strict schema, near-fit parity"
+A2,AABB + outer/inner filters,pair query,exact predicate,safe directional proof,all-pairs reference,DESIGN,retain
+A3,fixed-angle C-space/NFP,sampled poses,contact/scanline,not continuous complete,same budget generator,DESIGN,"open forbidden geometry, equality loci"
+A4,pose-cell uncertainty bound,cell pruning,sampling only,conditional all-cell certificate,proof and sample sanity,DESIGN,outward H shortest angle
+B1,quota contact builder D0,construction,basic bottom-left,heuristic,real scale standalone,DESIGN,retain
+B2,motif bank / inventory D1,construction,D0 no motif,"local verified, not global",same budget incl discovery,DESIGN,"soft patterns early, charge discovery"
+B3,periodic lattice motifs,construction,independent contact,finite neighbor proof under bound,actual quota/WA,DESIGN,retain
+C1,blocker mapping,repair,simple collision query,revision scope,exact geometry parity,DESIGN,retain
+C2,clique partition + maxflow,repair/finite,raw/per-type capacity,certified finite F/P only,exhaustive toy then matched states,DESIGN,cut upper bound & clique partition scope
+C3,conditional matching support,repair/finite,no support filtering,fixed cover/F/P,force test vs exact tiny,DESIGN,"SCC includes sink, compare force oracle"
+D2,direct fixed-target feasibility,global,strong eligible backend/P0,heuristic absent proof,standalone PC + parity,DOC_CAPABILITY_UNTESTED,"full standalone, true capability flags"
+D3,strip + wall map + crop,global,direct only / strip no crop,fixed-layout crop,actual version parity and WA,DOC_CAPABILITY_UNTESTED,measured asymmetric margins; exact gap and augmentation
+D4,release/ejection/joint repair,repair,direct extra time / same release,working state transaction,"matched snapshots, equal costs",DESIGN,independent admission vs net removal
+D5,finite exact MILP/CP/B&B,global or local,greedy/forward check,"finite P only, lazy edges proof",tiny exhaustive + real pools,DESIGN,"tri-state scope, joint keep-or-replace"
+D6,continuous optimization and hybrid,global/local,strong direct / no refine,proxy heuristic,same budget,DESIGN,full-sheet standalone and local
+E1,rules/static portfolio,controller,best fixed,no optimal guarantee,same engine set,DESIGN,retain
+E2,adaptive bandit/risk score,controller,rule/static,exploratory policy,holdout end-to-end,DESIGN,exploration logging and per-input reset
+E3,censored survival/ranking,controller,best fixed/rule,learned optional no training yet,calibrate + holdout,DESIGN,"censored survival, delayed reward, labels"
+F1,HPC spatial/index/cache/SIMD,runtime,simple exact,parity required,CPU/wall/RSS on PC,DESIGN,retain
+F2,deadline and resource supervisor,runtime,same fair runner,no timeout guarantee,failure injection,DESIGN,"dispatch/drain/finalize, actual reap"
+U1,certified area/expanded bounds,target,bare area,checker tolerance/outward,proof+parity,DESIGN,restore hull perimeter bound
+X5,shared state/portfolio envelope,integration,independent lanes,no synergy claim,matched engines/resources,DESIGN,"sharing-policy 2x2, standalone wins allowed"
+MX1,cross-target state reuse,transfer,cold/restart/true continuation,new target/policy/engine capability,matched transfer & full cost,DESIGN,not new engine ID; mechanism-only
+C4,rigid-block witness matching,oversize prefilter,direct crop,fixed raw rigid block only,scope proof then useful cost,RECOMPUTED_HISTORICAL,34 witness pairs checked; matching use unrun
+MX2,simultaneous old/new poses,D5 repair,preselect release,"finite Fc,V,r",matched snapshot & brute force,DESIGN,"mechanism-only, not engine ID"
+E4,controlled online update,policy,E0/E1/E2 fixed,"per-input reset, no hidden leakage",actual cost & WA,DESIGN,conditional experimentation

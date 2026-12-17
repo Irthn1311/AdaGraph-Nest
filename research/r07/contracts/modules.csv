@@ -1,0 +1,24 @@
+id,name,axis,status,input,output,scope,invariants,workstream,r07_spec,evidence
+M00,OfficialParser,Core,CONTRACT,official JSON,Canonical Problem,"Schema and digest, no test lookup",I1,W0,"02 §1,4",DESIGNED
+M01,GeometryKernel,A/F,DESIGN,Shape/Pose; policy,relation / bounds / inside,"Robust exact policy, unknown fail closed","I2,I3,I4",W1,02 §3,DESIGNED
+M02,IndependentVerifier,Core,CONTRACT,Canonical input + serialized output,ValidatedBlob / failure,"Independent local checker model, exact serialized bytes; official parity pending",I1-I7,W1,02 §4,DESIGNED
+M03,SpatialIndexCache,A/F,DESIGN,Geometry; revision,candidate pair queries,Conservative broadphase; bounded scope,"I3,I4,I9",W1,02 §3;06 §4,DESIGNED
+M04,CandidateGenerator,A/B/C,DESIGN,Snapshot; target; budget,CandidatePool,Not exhaustive; typed proof status,"I4,I9",W5,02 §3;05 §1,DESIGNED
+M05,PatternBank,B,DESIGN,Types; relative poses,Motifs/inventory,Breakable; exact local checks,"I2,I4,I9",W3,04 §2,DESIGNED
+M06,BlockerMap,C,DESIGN,Candidate; snapshot,Blocker instances/unknown,Revision scope,"I4,I9",W5,"05 §1,2",DESIGNED
+M07,ConflictGraph,C,DESIGN,Candidate pool; geometry,ConflictView,Unknown nonedges not compatible,"I4,I9",W5,05 §1,DESIGNED
+M08,QuotaCapacity,C/D,DESIGN,F/P/k; clique certificate,RelaxationReport,Only fixed F/P; not global,"I5,I9",W5,"05 §3,4",DESIGNED
+M09,TargetManager,Core/D,CONTRACT,verified n; target; bound,Targets/deficits,No heuristic infeasibility,"I5,I9",W2,03 §2,DESIGNED
+M10,StateArchive,Core,CONTRACT,Working proposals; certificates,Immutable snapshots/best,Monotonic verified n,"I7,I8",W2,03 §1,DESIGNED
+D0,ContactConstructor,B/D,DESIGN,input; budget,working proposals,Standalone initial kit source,I9,W3,04 §1,DESIGNED
+D1,MotifConstructor,B/D,DESIGN,input; pattern; budget,working proposals,Optional quota-aware motifs,I9,W3,04 §2,DESIGNED
+D2,DirectGlobal,D,DESIGN,input; target; optional warmstart,working proposals,Backend capability unverified,I9,W4,04 §3,DESIGNED
+D3,StripRefine,D,DESIGN,input/working snapshot; budget,working proposals,Convert+trim fixed sheet,I9,W4,04 §4,DESIGNED
+D4,LocalRepair,C/D,DESIGN,F; target; budget,working proposals,Count released inventory,I9,W6,05 §2,DESIGNED
+D5,FiniteSolver,C/D,DESIGN,F; finite pool; target,solution/UNKNOWN/scoped infeasible,"Scoped finite tri-state, keep-or-replace, lazy conflicts",I9,W6,"05 §5,6",DESIGNED
+D6,ContinuousStandaloneAndHybrid,A/C/D,DESIGN,Problem; full target including working snapshots; budget,working proposals,Standalone fixed-sheet or local/hybrid; proxy not proof,I9,W6,04 §5,DESIGNED
+M11,Policy,E,DESIGN,observation; action mask,allocation/action,Optional learned; no validity override,I7-I10,W7,"06 §1,2",DESIGNED
+M12,Supervisor,F/Core,CONTRACT,deadline; CPU/memory; best,engine budgets/final bytes,"Three phases, offline, parent owns commit","I7,I8,I10",W2,03 §3,DESIGNED
+M13,Telemetry,E/F,DESIGN,action; cost; context/result,trace,No hindsight features; bounded,I10,W8,06 §5,DESIGNED
+M14,BenchmarkHarness,Core,DESIGN,manifest; profile; budgets,paired metrics,Separate from judge,I10,W8,"07 §3,4",DESIGNED
+M15,Visualizer,Product,DESIGN,verified output,layout inspection,Not official checker,I10,W9,07 §2;08 B6,DESIGNED

@@ -1,0 +1,15 @@
+{
+  "contract_version":"agn.r07.v1",
+  "status":"SPEC_ONLY_NOT_EXECUTED",
+  "cases":[
+    {"id":"T06","kind":"crop","quotas":{"A":1,"B":1},"intervals":[{"type":"A","closed":[0,2]},{"type":"B","closed":[2,4]}],"expected":{"max_k":1,"witness_a":2}},
+    {"id":"T08","kind":"clique","poses":["A","B","C"],"conflict_edges":[["A","B"],["B","C"]],"compatible_pairs":[["A","C"]],"expected":{"ABC_is_clique":false}},
+    {"id":"T10","kind":"quota","quota":[2,1,1],"k":6,"before":[12,5,6],"release":[2,0,0],"admit":[0,1,0],"expected":{"after":[10,6,6],"deficit":[2,0,0],"complete":false}},
+    {"id":"T15","kind":"geometry_unit","g_mm":1,"polygon":[[0,0],[12,0],[12,12],[8,12],[8,3],[4,3],[4,12],[0,12]],"radius_mm":1,"center":[6,7],"shifted_center":[6.01,7],"expected":{"center_gap_mm":1,"center_strict_valid":true,"shifted_strict_valid":false}},
+    {"id":"T16","kind":"rigid_block_matching","edges_shared":[["a","b"],["a","c"]],"edges_disjoint":[["a","b"],["c","d"]],"expected":{"matching_shared":1,"matching_disjoint":2,"scope":"fixed_rigid_block_only"}},
+    {"id":"T17","kind":"flow_support","demands":{"A":1},"incidences":[["A","c1"],["A","c2"]],"capacity":{"c1":1,"c2":1},"one_saturating_assignment":[["A","c1"]],"expected":{"supported":[["A","c1"],["A","c2"]]}},
+    {"id":"T18","kind":"finite_branch","children":["UNSAT","UNKNOWN"],"expected":{"parent":"UNKNOWN","reuse_after_pool_expansion":false}},
+    {"id":"T19","kind":"keep_replace","old":["a","b"],"new":["a","c"],"selected":["a","c"],"expected":{"unique_union":["a","b","c"],"net_removed":1}},
+    {"id":"T30","kind":"clique_point","g":1,"distance_upper":[0.5,0.5],"expected":{"strict_point_certificate":false}}
+  ]
+}

@@ -1,0 +1,10 @@
+id,mechanism,hypothesis,comparator,test_design,decision_or_reopen,status
+H1,Geometry multi-stage,safe filtering saves cost,simple exact/broadphase,same pair traces and end-to-end matched budget,Invalid prune rejects filter; overhead holds runtime use,PROBE_NOT_RUN
+H2,Pattern construction,motif improves initial or warm-start,same builder no motif / direct without motif,matched time; same inventory and families,Hold if boundary/inventory adverse; reopen family or better motif,PROBE_NOT_RUN
+H3,Quota relaxation,flow detects deficiency and reduces wasted repair,raw counts; per-type capacity; full finite solver,same F/P/k; graph+clique+flow cost; exact toy truth,Reject unsound bound; hold overhead; reopen new pool cost/family,PROBE_NOT_RUN
+H4,Joint/ejection repair,coupled release helps specific rescue states,direct; single; greedy/random; same released set,"matched snapshot F/base, target k, total release and candidate costs",Reject only defined coupling claim; test other release policy,PROBE_NOT_RUN
+H5,Direct + repair,integrated improves strong direct incumbent,direct plus equal extra time; repair with other source,same real wall/core budget and strongest backend semantics,Adopt direct if dominates; reopen domain or cheaper repair,PROBE_NOT_RUN
+H6,Adaptive routing,gain from heterogeneous state/instance,best fixed; static portfolio; deterministic rule,same engine set and resources; family holdout; censored logs,Disable learning if no gain; keep rule; reopen with data,PROBE_NOT_RUN
+H7,HPC,batch/index/cache speeds useful actions,unoptimized same semantics,exact parity; profile end-to-end elapsed and RSS,Reject incorrect cache/filter; hold if no runtime gain,PROBE_NOT_RUN
+H8,Shared states,transfer improves vs independent lanes,independent equal-budget portfolio,"same engine set/resources, with/without warmstarts/transfer",Use standalone if negative transfer; reopen changed adapter,PROBE_NOT_RUN
+H9,Certified upper bound,safe tight U saves elapsed,simple area/none,proof and checker policy; bound reach stats; official elapsed,Reject unsound proof; hold weak bounds; reopen tightened safe form,PROBE_NOT_RUN

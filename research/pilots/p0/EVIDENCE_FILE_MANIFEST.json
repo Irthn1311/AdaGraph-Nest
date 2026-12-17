@@ -1,0 +1,362 @@
+[
+  {
+    "path": "DESIGN_P1.md",
+    "size_bytes": 7852,
+    "sha256": "9facf370e564ccc2aef4bf7f8554eccfcd82fe0ef8975bdadf63c09f690e583e",
+    "published_in_git": true
+  },
+  {
+    "path": "README.md",
+    "size_bytes": 3953,
+    "sha256": "e9b5bd6312934b39dbaa3f828bc476087d5c0261096743ad141596736c9e18d2",
+    "published_in_git": true
+  },
+  {
+    "path": "benchmark.py",
+    "size_bytes": 1377,
+    "sha256": "be27de7aa9c5d9c9e0acde1764516842485fcc527f9e46f5c5726b220f8cbfe3",
+    "published_in_git": true
+  },
+  {
+    "path": "data_manifest.json",
+    "size_bytes": 1202,
+    "sha256": "18eca7af9f4541a812b03fd594622aa793b96ee83976594f91cd8a229c508ae7",
+    "published_in_git": true
+  },
+  {
+    "path": "geometry.py",
+    "size_bytes": 5214,
+    "sha256": "34f71ae040b51565abb07564ce94cb604181cd10d8ac3ce772bb8b120f3b4252",
+    "published_in_git": true
+  },
+  {
+    "path": "layout_comparison.png",
+    "size_bytes": 487971,
+    "sha256": "65ac458324462a10d434e80ead83970491f0917f341571899a8651381cd795a8",
+    "published_in_git": false
+  },
+  {
+    "path": "results/metrics.csv",
+    "size_bytes": 3418,
+    "sha256": "ba2e04f172af5f5c0dbb88fc8d3769031f289f382ca55c103e858741ef78100d",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000000_greedy.json",
+    "size_bytes": 319707,
+    "sha256": "a3ba01c85b851b13985f94db13e849d2ad86aa14e85098da53739883daeafe67",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000000_greedy_diagnostics.json",
+    "size_bytes": 357,
+    "sha256": "56e8a21f05e2ef6f27eb5bb380459f020182282993d8e3faf91dc9d6b3757736",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000000_portfolio.json",
+    "size_bytes": 416212,
+    "sha256": "37077a9b64bf2c9fba03258aca976d5f1f3ec8cd9a4536b788a0a75175ee0635",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000000_portfolio_diagnostics.json",
+    "size_bytes": 433,
+    "sha256": "f09d76e78a9d21d7ddc8a10ba13b9ebb28779ab2c4a13cc641f463ffc85f503e",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000001_greedy.json",
+    "size_bytes": 522725,
+    "sha256": "be537593a5094600ea63e88489f1c0230a8a3178b16772bce9e8d7086525aaad",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000001_greedy_diagnostics.json",
+    "size_bytes": 357,
+    "sha256": "08a7d8d05b43c80de750af083f6ee98ebc918cdb2098eecf53baad135866fbe8",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000001_portfolio.json",
+    "size_bytes": 703805,
+    "sha256": "2f798edb78f6d619b7163e65f010c5a184c58108272f22c043bbcd223ed80206",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000001_portfolio_diagnostics.json",
+    "size_bytes": 428,
+    "sha256": "e751cc8740d00ebf808208ae026a44ed16199ebdc7b37a179989961b627bccb2",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000002_greedy.json",
+    "size_bytes": 455477,
+    "sha256": "ebc355cccbe3c10acc66793c14f94cdc2c5b0b2704c75622c30dd20025ff1103",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000002_greedy_diagnostics.json",
+    "size_bytes": 356,
+    "sha256": "0fd1c3677e7ec4cdc69ee6642f98fdc58067418079a82e6a4c387c82a3b3c7e4",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000002_portfolio.json",
+    "size_bytes": 455477,
+    "sha256": "ebc355cccbe3c10acc66793c14f94cdc2c5b0b2704c75622c30dd20025ff1103",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000002_portfolio_diagnostics.json",
+    "size_bytes": 358,
+    "sha256": "d48c136df77fc14c57b983266d52ad6c77f48f8e645766d983f5b7cc33d06f55",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000017_greedy.json",
+    "size_bytes": 278023,
+    "sha256": "64bedfe484784479f6cd970a1fa9ccf2f4bf9b0322dc1b4814a9ad45285ac28b",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000017_greedy_diagnostics.json",
+    "size_bytes": 357,
+    "sha256": "c893598f7294e5454153fea66e5022822b66b413628a7dd2aa336805e5293181",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000017_portfolio.json",
+    "size_bytes": 458754,
+    "sha256": "395c42cd9ac7b032259bbb36e54593b6f0795f5e33a6f3dea2e345a8da1b8bab",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000017_portfolio_diagnostics.json",
+    "size_bytes": 429,
+    "sha256": "c2ec5eb48c3b0717d783db4148dcc1c50d61345277441884810e469df0a76d8e",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000083_greedy.json",
+    "size_bytes": 221546,
+    "sha256": "7df95b3cd93e97bbf491430df575affd1d20add095249a8918bad8cbc722c003",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000083_greedy_diagnostics.json",
+    "size_bytes": 351,
+    "sha256": "48fbeeaff854da1af4bf04b0eaa664b94790865966578a67f5ba6058746bc642",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000083_portfolio.json",
+    "size_bytes": 221546,
+    "sha256": "7df95b3cd93e97bbf491430df575affd1d20add095249a8918bad8cbc722c003",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000083_portfolio_diagnostics.json",
+    "size_bytes": 355,
+    "sha256": "a6758594a76b0c3f317fff7e433b8ca8b085351c453f33f099afafb639fe4a5d",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000154_greedy.json",
+    "size_bytes": 311315,
+    "sha256": "e1e6ec536f7595767bbd0e45a02529e39777133a630b5e5c5e5c4abbc4c91375",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000154_greedy_diagnostics.json",
+    "size_bytes": 354,
+    "sha256": "6220b053e573c16fc45e472a8da194b5411c76cd4a57e15f4e73d38ad3be18ca",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000154_portfolio.json",
+    "size_bytes": 371639,
+    "sha256": "8a06c4f17cd2ef043b37e3707abecca61ae93f218bd5a12261073a42aa926610",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000154_portfolio_diagnostics.json",
+    "size_bytes": 433,
+    "sha256": "cb85406213d6ec6b30ce2802075156b0c13574d9b58519e78eb42c0dc93dc4de",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000250_greedy.json",
+    "size_bytes": 557061,
+    "sha256": "99bc6fc695d9f174366740bb37444701294ea81a97fa8d346dcce1bd61d0996a",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000250_greedy_diagnostics.json",
+    "size_bytes": 351,
+    "sha256": "8f5a08caf0a26308a51bc49ffe778483eb2cc9d1c2440e8bebac14575582f80e",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000250_portfolio.json",
+    "size_bytes": 557061,
+    "sha256": "99bc6fc695d9f174366740bb37444701294ea81a97fa8d346dcce1bd61d0996a",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000250_portfolio_diagnostics.json",
+    "size_bytes": 354,
+    "sha256": "7119e912503886f27764566c3bbb52bd028fa2675118ffb987947aad0a979439",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000399_greedy.json",
+    "size_bytes": 234346,
+    "sha256": "a6e3b9ec2d581af1ded60f2f58ecc32251764cb2ffd5531bf63c492eb59dfe82",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000399_greedy_diagnostics.json",
+    "size_bytes": 354,
+    "sha256": "881146c9fcc2ea6c71fd7200290ec6e2598736bd79a729179f7316e6a00e1d01",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000399_portfolio.json",
+    "size_bytes": 326078,
+    "sha256": "39b38db485dba21cf4ed74e968f1a58aa9225172697a0eaa03f988d8ac034dd5",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000399_portfolio_diagnostics.json",
+    "size_bytes": 433,
+    "sha256": "5ab173d783eef4d615c8655bba22cc6719ef48fc0375617ef2113e0bc4bbd000",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000512_greedy.json",
+    "size_bytes": 201394,
+    "sha256": "39da90f84a9aa7c0f278b7075f2b60d68ffaabe5e9f7fc86995c708b1764b3e1",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000512_greedy_diagnostics.json",
+    "size_bytes": 351,
+    "sha256": "9b3a86fc8216a6ebbead02d5a704e18343323056136be2a50883ee71ec8a3c41",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000512_portfolio.json",
+    "size_bytes": 201394,
+    "sha256": "39da90f84a9aa7c0f278b7075f2b60d68ffaabe5e9f7fc86995c708b1764b3e1",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000512_portfolio_diagnostics.json",
+    "size_bytes": 354,
+    "sha256": "e090ae2de4f72ebea24b2971c02e1658dd9e2b2157098b74370800e2b96024b0",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000645_greedy.json",
+    "size_bytes": 335827,
+    "sha256": "b7d4a6fd99a13f4ac96167705e9a550cc4f2ced8894be22206dd4c8e2f0ea290",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000645_greedy_diagnostics.json",
+    "size_bytes": 351,
+    "sha256": "9aee5bb3a6dec7dcc6b31c31b39aa6053e26710c280d0c0890c351a776849fed",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000645_portfolio.json",
+    "size_bytes": 435489,
+    "sha256": "eeb0bf841c1fb04170de96aca4d58518ef4c4b6c454db3a3b4a482f5b38a4157",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000645_portfolio_diagnostics.json",
+    "size_bytes": 432,
+    "sha256": "25a1e86cdca72d00da298b1644f59536da9a8a84beb14a819e39204480ff25a3",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000800_greedy.json",
+    "size_bytes": 308430,
+    "sha256": "1b9917519d1ffc5c6cda16b1c9e64e3415f9d99423e0cecc6941441153d7288f",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000800_greedy_diagnostics.json",
+    "size_bytes": 357,
+    "sha256": "ea0ed0dcb5766d61408876c1eb2a81eac1f66f2f06890153c50388f2874097f8",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000800_portfolio.json",
+    "size_bytes": 465596,
+    "sha256": "685d1942ab7f311bc65370a4019b3a4f407226a689ba7f41c879f0a5f45c68ac",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000800_portfolio_diagnostics.json",
+    "size_bytes": 435,
+    "sha256": "ea4b90bd7af6f358aa2873c6cc0427a5e582c5c144938821250b91e978dfd921",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000999_greedy.json",
+    "size_bytes": 343997,
+    "sha256": "52057bc773414a9c74e559c96fbb3af155cb92bdf0f9e31d1583ba277e94b0b3",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000999_greedy_diagnostics.json",
+    "size_bytes": 356,
+    "sha256": "c009b15422c65e7f7e7677823bc4c00d879a62bce9c63f4e0e5e5827e3f1e9e2",
+    "published_in_git": true
+  },
+  {
+    "path": "results/set_000999_portfolio.json",
+    "size_bytes": 429528,
+    "sha256": "fc3f8ece1978428d0ea14cf1af71288f00a6ec78d08c5e4c032c4e05a803fa0c",
+    "published_in_git": false
+  },
+  {
+    "path": "results/set_000999_portfolio_diagnostics.json",
+    "size_bytes": 428,
+    "sha256": "a06c815db711cf79ff843f5b5b89073fd662e7a5fe6ca69b39aad3c9b6e83ea3",
+    "published_in_git": true
+  },
+  {
+    "path": "run.log",
+    "size_bytes": 7778,
+    "sha256": "cd41fa6b0989300f8fafa9659104f07e06a2551efdd5c874cb8c59c14c99e529",
+    "published_in_git": true
+  },
+  {
+    "path": "solver.py",
+    "size_bytes": 6065,
+    "sha256": "8f8d08d22101822ed6c9e8172f8fea2b889c88611b9cce8b5346c79d1bed9cbb",
+    "published_in_git": true
+  },
+  {
+    "path": "sparrow_adapter.py",
+    "size_bytes": 2480,
+    "sha256": "f679f0f75902a4e36fe21eb7a9fb010013c2cf85a87a5b54b94e3c4847cb215f",
+    "published_in_git": true
+  },
+  {
+    "path": "test_geometry.py",
+    "size_bytes": 3190,
+    "sha256": "4f2b1b76935b86a629ac4bd20c6474dc1861bc35355be51b9921fe463ac1d4f1",
+    "published_in_git": true
+  },
+  {
+    "path": "tests.log",
+    "size_bytes": 793,
+    "sha256": "555fde62f53b7389b0832f6e03461024157ec19581530894ea13c0d0db0d5bff",
+    "published_in_git": true
+  }
+]

@@ -1,0 +1,46 @@
+finding_id,original_severity,original_claim,C_decision,r07_spec,resolution
+B-001,HIGH,[Đối chiếu nguồn] Tổng WA và cách phạt,C-001,02 §1,SPEC_FIXED_BTC_PENDING
+B-002,BLOCKER,[Rủi ro thiết kế] Tư cách dùng mã và solver ngoài,C-002,08 Compliance,BTC_PENDING
+B-003,LOW,[Chứng minh hoặc phản ví dụ] Đủ bộ và tính đơn điệu,C-001,02 §1,KEPT_PROOF
+B-004,HIGH,[Chứng minh hoặc phản ví dụ] Nudge thay số học bảo thủ,C-005,02 §2,SPEC_FIXED
+B-005,MEDIUM,[Chứng minh hoặc phản ví dụ] Dùng chu vi bao lồi trên diện tích gốc,C-005,02 §2,RESTORED_CONDITIONAL
+B-006,MEDIUM,[Chứng minh hoặc phản ví dụ] Góc lọt cả hai chiều,C-006,02 §2,SPEC_FIXED
+B-007,BLOCKER,[Rủi ro thiết kế] Dùng nguyên validator cũ như checker,C-007,02 §4,DESIGN_REPLACED_PARITY_PENDING
+B-008,MEDIUM,[Chứng minh hoặc phản ví dụ] Khớp và khoảng cách trên hình đã khớp,C-007,02 §4,SPEC_FIXED
+B-009,HIGH,[Chứng minh hoặc phản ví dụ] Nội thất offset đóng luôn vi phạm,C-008,02 §3,SPEC_FIXED
+B-010,HIGH,[Rủi ro thiết kế] Chiều lọc và ô góc,C-009,02 §3,SPEC_FIXED
+B-011,MEDIUM,[Dữ kiện hồ sơ] P0 đại diện bộ đặt tiếp xúc,C-010,04 §1,CONTROL_ADDED
+B-012,MEDIUM,"[Rủi ro thiết kế] Mẫu lặp, nguồn cung và hàng xóm",C-012,04 §2,SPEC_FIXED
+B-013,HIGH,[Cần thử nghiệm] Miền khai báo và góc thực được thử,C-013,04 §3,CAPABILITY_PENDING
+B-014,HIGH,[Đối chiếu nguồn] Hiệu lực phép bù s/2 ở P1,C-015,04 §4,SPEC_FIXED_PROBE_PENDING
+B-015,HIGH,[Đối chiếu nguồn] Warm start giống khóa mảnh,C-016,03 §2;04 §4,SPEC_FIXED_PROBE_PENDING
+B-016,HIGH,[Rủi ro thiết kế] Độ phức tạp và độ sạch của cửa sổ,C-017,04 §4,SPEC_FIXED
+B-017,HIGH,[Rủi ro thiết kế] Kế toán vật cản với nhiều hành động,C-019,05 §2,SPEC_FIXED
+B-018,MEDIUM,[Cần thử nghiệm] Chọn trước R rồi giải,C-020,05 §5,EXPLORATION_ADDED
+B-019,HIGH,[Rủi ro thiết kế] Dùng lại chứng cứ khi trạng thái đổi,C-023,"05 §1,6",SPEC_FIXED
+B-020,HIGH,[Chứng minh hoặc phản ví dụ] Phân hoạch thành nhóm sức chứa 1,C-021,05 §3,SPEC_FIXED
+B-021,HIGH,[Chứng minh hoặc phản ví dụ] Thiếu sức chứa,C-021,05 §3,SPEC_FIXED
+B-022,MEDIUM,[Chứng minh hoặc phản ví dụ] Lọc cạnh bằng ép từng lượt,C-022,05 §4,EXPLORATION_ADDED
+B-023,HIGH,[Rủi ro thiết kế] Trạng thái lá và gộp nhánh,C-023,05 §6,SPEC_FIXED
+B-024,MEDIUM,[Chứng minh hoặc phản ví dụ] Tách LP và độ xuyên,C-024,04 §5,SPEC_FIXED_CONTROL_ADDED
+B-025,MEDIUM,[Đối chiếu nguồn] Khác biệt byte của 12 đầu vào,C-026,context/R06,HISTORICAL_READBACK_VERIFIED
+B-026,HIGH,[Đối chiếu nguồn] Tái lập phiên chạy từ bản mã đóng gói,C-026,context/R06;07 §4,REPRODUCTION_PENDING
+B-027,HIGH,[Dữ kiện hồ sơ] Đo giá trị riêng của Sparrow,C-013,07 §3,CONTROL_ADDED
+B-028,MEDIUM,[Dữ kiện hồ sơ] Thất bại một lượt chứng minh đích không đạt,C-004,02 §1;03 §2,SPEC_FIXED
+B-029,HIGH,[Dữ kiện hồ sơ] B1 là đồng hồ toàn trình,C-025,03 §2;07 §4,HISTORICAL_CAVEAT
+B-030,HIGH,[Dữ kiện hồ sơ] Hai nhánh cùng 4 giây,C-026,context/R06;07 §4,HISTORICAL_CAVEAT
+B-031,HIGH,[Cần thử nghiệm] G thắng ổn định đối chứng chạy thêm,C-026,context/R06;07 §4,HISTORICAL_CAVEAT
+B-032,HIGH,[Dữ kiện hồ sơ] G sửa chủ yếu từ đích cao bị trượt,C-025,03 §2,HISTORICAL_RECLASSIFIED
+B-033,HIGH,"[Dữ kiện hồ sơ] G xác nhận C2, C3 hoặc D5",C-021;C-022;C-023,05;context/R06,NO_HISTORICAL_PROOF
+B-034,HIGH,[Dữ kiện hồ sơ] Chỉ giữ trạng thái đạt ít nhất b bộ,C-017;C-025,03 §1;04 §4,SPEC_FIXED
+B-035,HIGH,[Dữ kiện hồ sơ] Cần ghép đôi để đạt 13,C-019;C-026,05 §2;context/R06,HISTORICAL_CAVEAT
+B-036,MEDIUM,[Cần thử nghiệm] Khoảng cách lưu và tham số tìm kiếm,C-015,02 §4;04 §4,PARITY_PENDING
+B-037,MEDIUM,[Dữ kiện hồ sơ] Số mảnh thiếu đủ để xếp độ khó,C-027,06 §1,NO_DETERMINISTIC_ROUTER
+B-038,HIGH,[Rủi ro thiết kế] Hết khả năng cấp việc thì thoát vòng lặp,C-030,03 §3,SPEC_FIXED
+B-039,HIGH,[Rủi ro thiết kế] So b một lần trước khi xác minh,C-031,03 §3,CLARIFIED_NOT_OBSERVED_RACE
+B-040,BLOCKER,[Cần thử nghiệm] Sẵn sàng 120 giây và giới hạn RAM/CPU,C-030;C-032,03 §3;07 §3,PC_PENDING
+B-041,MEDIUM,[Cần thử nghiệm] Đối chứng tối thiểu cho điều phối,C-027,06 §2,CONTROL_ADDED
+B-042,MEDIUM,[Rủi ro thiết kế] Bảo đảm UCB và hiệu quả cập nhật,C-028,06 §2,CONDITIONAL_RESEARCH
+B-043,HIGH,[Rủi ro thiết kế] Nhãn cho hành động chưa chạy hoặc bị dừng,C-029,06 §2,CONDITIONAL_RESEARCH
+B-044,HIGH,[Cần thử nghiệm] Mọi cơ chế đều cần trên đường thi,C-003,01 §4,C_CORRECTS_B_KEEP_X5
+B-045,HIGH,[Cần thử nghiệm] 12 file cũ đủ để xác nhận H1–H9,C-032,07 §3,HOLDOUT_REQUIRED

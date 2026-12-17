@@ -1,0 +1,17 @@
+test_adapter (test_geometry.Test.test_adapter) ... ok
+test_circle (test_geometry.Test.test_circle) ... ok
+test_concavity (test_geometry.Test.test_concavity) ... ok
+test_counts (test_geometry.Test.test_counts) ... ok
+test_empty (test_geometry.Test.test_empty) ... ok
+test_gap (test_geometry.Test.test_gap) ... ok
+test_mixed_circle_polygon (test_geometry.Test.test_mixed_circle_polygon) ... ok
+test_outside (test_geometry.Test.test_outside) ... ok
+test_reflect (test_geometry.Test.test_reflect) ... ok
+test_rigid_rotation (test_geometry.Test.test_rigid_rotation) ... ok
+test_solver_circle (test_geometry.Test.test_solver_circle) ... ok
+test_touch_edge (test_geometry.Test.test_touch_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.062s
+
+OK

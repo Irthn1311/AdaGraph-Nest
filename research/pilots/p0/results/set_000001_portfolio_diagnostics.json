@@ -1,0 +1,25 @@
+{
+  "instance": "set_000001.json",
+  "mode": "portfolio",
+  "sets": 21,
+  "area_bound": 28,
+  "history": [
+    [
+      0.33821931400001404,
+      20,
+      "set-greedy"
+    ],
+    [
+      0.4698381299999994,
+      21,
+      "target-21-try-2"
+    ]
+  ],
+  "search_seconds": 0.46984235700000454,
+  "valid": true,
+  "WA": 2287033.7793435,
+  "utilization": 0.7458851356285,
+  "errors": [],
+  "error_count": 0,
+  "narrow_checks": 0
+}

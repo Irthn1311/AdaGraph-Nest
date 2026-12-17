@@ -1,0 +1,24 @@
+{
+  "p0_sets": 193,
+  "B1_sets": 208,
+  "harvest_sets": 208,
+  "graph_sets": 209,
+  "extra_sparrow_sets": 209,
+  "p0_WA": 35920145.3296975,
+  "B1_WA": 30369737.324080996,
+  "graph_WA": 29851060.711370498,
+  "extra_sparrow_WA": 30089325.556595996,
+  "extra_sparrow_timeout_or_error": 5,
+  "p0_seconds_median": 0.26450032099998566,
+  "B1_incremental_seconds_median": 9.945765323000046,
+  "graph_incremental_seconds_median": 4.257704712999953,
+  "harvest_seconds_median": 0.20625854349998463,
+  "extra_sparrow_seconds_median": 3.7997324359998856,
+  "graph_wins_vs_B1": 1,
+  "graph_vs_extra_sparrow": {
+    "win": 1,
+    "tie": 10,
+    "loss": 1
+  },
+  "n": 12
+}

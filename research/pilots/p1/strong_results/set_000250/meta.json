@@ -1,0 +1,1 @@
+{"instance":"set_000250","p0_sets":26,"sets":31,"valid":true,"WA":2358401.9349524993,"utilization":0.7379553405608335,"area_bound":42,"elapsed_s":10.345407120000118,"time_to_best_s":10.322331069000029,"attempts":4,"solver":"spyrrow 0.10.0 / Sparrow 0.3.0","budget_s":12.0,"seed_base":555}

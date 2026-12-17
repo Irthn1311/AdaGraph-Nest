@@ -1,0 +1,23 @@
+test_adapter (test_geometry.Test.test_adapter) ... ok
+test_circle (test_geometry.Test.test_circle) ... ok
+test_concavity (test_geometry.Test.test_concavity) ... ok
+test_counts (test_geometry.Test.test_counts) ... ok
+test_empty (test_geometry.Test.test_empty) ... ok
+test_gap (test_geometry.Test.test_gap) ... ok
+test_mixed_circle_polygon (test_geometry.Test.test_mixed_circle_polygon) ... ok
+test_outside (test_geometry.Test.test_outside) ... ok
+test_reflect (test_geometry.Test.test_reflect) ... ok
+test_rigid_rotation (test_geometry.Test.test_rigid_rotation) ... ok
+test_solver_circle (test_geometry.Test.test_solver_circle) ... ok
+test_touch_edge (test_geometry.Test.test_touch_edge) ... ok
+test_blocker_candidates (test_augment.TestAugment.test_blocker_candidates) ... ok
+test_cannot_insert (test_augment.TestAugment.test_cannot_insert) ... ok
+test_circle_window (test_augment.TestAugment.test_circle_window) ... ok
+test_harvest_oversize (test_augment.TestAugment.test_harvest_oversize) ... ok
+test_insert (test_augment.TestAugment.test_insert) ... ok
+test_multiset (test_augment.TestAugment.test_multiset) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.110s
+
+OK

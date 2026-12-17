@@ -1,0 +1,20 @@
+{
+  "instance": "set_000154.json",
+  "mode": "greedy",
+  "sets": 14,
+  "area_bound": 22,
+  "history": [
+    [
+      0.19307533500000318,
+      14,
+      "set-greedy"
+    ]
+  ],
+  "search_seconds": 0.19307673699998418,
+  "valid": true,
+  "WA": 3515100.839287,
+  "utilization": 0.6094332400792223,
+  "errors": [],
+  "error_count": 0,
+  "narrow_checks": 0
+}

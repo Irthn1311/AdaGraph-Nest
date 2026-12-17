@@ -1,0 +1,17 @@
+group,field,meaning,availability
+identity,"run_id, action_id, problem_digest",identity not solver feature,start/dispatch
+source,"profile, engine_version, config_digest, seed",pin actual provenance,dispatch
+scope,F/P/k/d/policy/branch digests,finite scope,pool/certificate
+state,b_j,best before dispatch,dispatch only
+state,b_H,best at harvest,harvest only
+state,b_C,best at commit,commit only
+state,"target, deficit, surplus, region_status","observable state, no feasible count if overlap",observation
+transfer,"mode, source_digest, destination_digest, prep_cost",actual adapter receipt,transfer
+policy,"mask, features, selected_probability","available info/propensity, not unrun failure",before action
+lifecycle,event timestamps (parent monotonic),dispatch receive verify commit reap exit,event
+quality,"local_verdict, n, WA, official_response",only valid n; model vs official separate,verify/finish
+resource,"wall, CPU, peak_RSS, bytes, threads",real cost aggregate,event/finish
+search,"candidate/edge/flow/finite nodes, exact fallback",counts optional instrumented,event
+failure,"reason, censor_status, exit_code",do not exclude invalid/timeouts from total,terminal
+proof,"witness, scope, proof_status",scoped evidence not global unless proof,certificate
+output,"raw SHA256, verifier_version, commit_token",exact bytes,commit/finish

@@ -1,0 +1,24 @@
+id,name,axis,status,input,output,scope,invariants,workstream
+M00,OfficialParser,Core,CONTRACT,official JSON,Canonical Problem,"Schema and digest, no test lookup",I1,W0
+M01,GeometryKernel,A/F,DESIGN,Shape/Pose; policy,relation / bounds / inside,"Robust exact policy, unknown fail closed","I2,I3,I4",W1
+M02,IndependentVerifier,Core,CONTRACT,Canonical input + serialized output,ValidatedBlob / failure,Reconstruct best-fit; certify exact bytes,I1-I7,W1
+M03,SpatialIndexCache,A/F,DESIGN,Geometry; revision,candidate pair queries,Conservative broadphase; bounded scope,"I3,I4,I9",W1
+M04,CandidateGenerator,A/B/C,DESIGN,Snapshot; target; budget,CandidatePool,Not exhaustive; typed proof status,"I4,I9",W5
+M05,PatternBank,B,DESIGN,Types; relative poses,Motifs/inventory,Breakable; exact local checks,"I2,I4,I9",W3
+M06,BlockerMap,C,DESIGN,Candidate; snapshot,Blocker instances/unknown,Revision scope,"I4,I9",W5
+M07,ConflictGraph,C,DESIGN,Candidate pool; geometry,ConflictView,Unknown nonedges not compatible,"I4,I9",W5
+M08,QuotaCapacity,C/D,DESIGN,F/P/k; clique certificate,RelaxationReport,Only fixed F/P; not global,"I5,I9",W5
+M09,TargetManager,Core/D,CONTRACT,verified n; target; bound,Targets/deficits,No heuristic infeasibility,"I5,I9",W2
+M10,StateArchive,Core,CONTRACT,Working proposals; certificates,Immutable snapshots/best,Monotonic verified n,"I7,I8",W2
+D0,ContactConstructor,B/D,DESIGN,input; budget,working proposals,Standalone initial kit source,I9,W3
+D1,MotifConstructor,B/D,DESIGN,input; pattern; budget,working proposals,Optional quota-aware motifs,I9,W3
+D2,DirectGlobal,D,DESIGN,input; target; optional warmstart,working proposals,Backend capability unverified,I9,W4
+D3,StripRefine,D,DESIGN,input/working snapshot; budget,working proposals,Convert+trim fixed sheet,I9,W4
+D4,LocalRepair,C/D,DESIGN,F; target; budget,working proposals,Count released inventory,I9,W6
+D5,FiniteSolver,C/D,DESIGN,F; finite pool; target,solution/UNKNOWN/scoped infeasible,Exact finite only,I9,W6
+D6,HybridRefinement,A/C/D,DESIGN,snapshot; budget,working proposals,Discrete/continuous integration,I9,W6
+M11,Policy,E,DESIGN,observation; action mask,allocation/action,Optional learned; no validity override,I7-I10,W7
+M12,Supervisor,F/Core,CONTRACT,deadline; CPU/memory; best,engine budgets/final bytes,Offline; parent owns commit,"I7,I8,I10",W2
+M13,Telemetry,E/F,DESIGN,action; cost; context/result,trace,No hindsight features; bounded,I10,W8
+M14,BenchmarkHarness,Core,DESIGN,manifest; profile; budgets,paired metrics,Separate from judge,I10,W8
+M15,Visualizer,Product,DESIGN,verified output,layout inspection,Not official checker,I10,W9

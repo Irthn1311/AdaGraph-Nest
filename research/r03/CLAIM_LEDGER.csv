@@ -1,0 +1,19 @@
+claim_id,claim,evidence,status,condition_or_limit
+R03-01,"Score tăng theo số bộ đầy đủ, không phải tổng diện tích mảnh dở",Official statement; 01 §1,SOURCE_CHECKED,"Valid subset, q_i, A_kit, L/W; checker unresolved invalid policy"
+R03-02,P0/P1: 184/193/208/209/209; G/E không cho kết luận vượt mạnh,Sol memo §3; Astra C; 01 §2,HISTORICAL,"12 train, unequal time, no new trials"
+R03-03,Group profit and complete garment clusters have prior art,S01 §1; S02 conference abstract; 01 §3,SOURCE_CHECKED,S02 abstract only; different multi-bin problem
+R03-04,Dotted board and clique model are prior art,"S07,S08,S09 §1,4; S10 §4",SOURCE_CHECKED,"Finite grid, not continuous optimum"
+R03-05,Mosaic and DB-PBBC are competing approaches to model overhead,S09 §4–6; S10 §4–5,SOURCE_CHECKED,"Different protocols/hardware, no direct runtime extrapolation"
+R03-06,Relative transform and displacement bound h support safe culling,02 A1/A2; S17 §5.3,DERIVED,"Exact geometry, conservative numerics; cell not global coverage"
+R03-07,Geometry/HPC strategy can reduce compute,"02 A3–F3; S14,S18,S19,S22,S23,S24",HYPOTHESIS,Need correctness then timing; no code/test
+R03-08,Quota-aware motif could increase initial b and upgradeability,"03 B2–B5; S05,S06,S12,S16,S25",HYPOTHESIS,Compare native periodic and D1 with same budget
+R03-09,"If max-flow < deficit total, no complete addition in fixed F/P finite pool","04 C3; S28,S29,S32,S33",DERIVED,Verified conflict clique partition; one pose = one item; not continuum
+R03-10,All-different/matroid/flow ingredients are known,S32 definitions; S33 theorem 1; 04 C3,SOURCE_CHECKED,No claim novel graph/flow algorithm
+R03-11,"Matching pressure can help choose new pose, release+reinsert and action",04 C3/C4; 03 B3; 05 E2/E3,HYPOTHESIS,"Compare scalar, simple branching and matched time; trace unknown"
+R03-12,Reinsertability may predict repair better than blocker count,04 C4; historical pilot 017,HYPOTHESIS,Single/joint pilot tie; evaluate on all matched snapshots
+R03-13,"Adaptive operator control, survival-based selection and anytime portfolios have known precedent","S20,S21,S30,S31; 05 E1",SOURCE_CHECKED,Different domains; no claim transfer
+R03-14,Time-to-kit predictor and budget policy may improve terminal b,05 E2–E6,HYPOTHESIS,"Censoring, policy bias, static vs full-budget single engines"
+R03-15,"X1–X5 architecture alternatives, no winner yet",06 §3,NOT_RUN,Research design options; no implementation
+R03-16,PC final comparisons and official checker parity unknown,07 G0–G4; official statement,NOT_RUN,"No full data scan, hardware, checker official"
+R03-17,S1 registration content can be prepared from existing evidence,07 §4; organizer template,PROPOSED,"Need team data, actual deliverables clarification; no submission"
+R03-18,GeoNest deeper details not verified from primary full text,S27; 08 §V,ABSTRACT_ONLY,PDF/HTML failed; index for discovery only

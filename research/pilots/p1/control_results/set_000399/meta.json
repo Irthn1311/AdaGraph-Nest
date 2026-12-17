@@ -1,0 +1,1 @@
+{"instance":"set_000399","base":11,"graph":11,"extra_sparrow":11,"extra_budget_s":4.0,"seed":559,"extra_error":"Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'strong.py', 'fixed', 'data/set_000399.json', '12', '3', '559', 'control_results/set_000399/extra_raw.json']' timed out after 4 seconds","extra_elapsed_s":4.007036952000135}

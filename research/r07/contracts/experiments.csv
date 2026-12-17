@@ -1,0 +1,16 @@
+id,question,arms,fixed_controls,primary,stage,status
+X01,Standalone strength,"D0,D2,D3,D6 full budget",dataset seed plan all invocation resources,valid WA and runtime,G1/G3,NOT_RUN
+X02,Motif benefit,D0 vs D1; no motif/nonzero motif; rule/order factorial,same total incl discovery,paired WA,G1/G2,NOT_RUN
+X03,Direct seed,D2 alone vs D0+D2 and D1 seed,"total budget, actual eligible D2",paired WA,G1/G3,NOT_RUN
+X04,Cross-target,cold b+1 vs augment vs true continue vs same-target warm,same F and destination; separately whole source cost,verified gain and WA,G2/G3,NOT_RUN
+X05,Strip crop,D3 alone vs crop vs crop+repair; exact/slack margin controls,same cap and raw/whole time in separate tests,verified WA / failure,G1/G2,NOT_RUN
+X06,Capacity,raw count vs type slots vs MRV vs flow vs flow+SCC,same finite F/P/k; graph build charged,"scoped proof sound, completion/time",G0/G2,NOT_RUN
+X07,Local release,0/1/N net old loss × single/joint admissions; greedy vs random vs D4,"same snapshot,k,r budget; continuation",WA and net retained,G2,NOT_RUN
+X08,Keep-replace,preselected release vs D5 joint vs D6 local,"same Fc,V where applicable, budget",WA and net loss,G2,NOT_RUN
+X09,Separate graph and repair,graph off/on × local repair off/on,controlled pool cost & total resource,paired WA,G2/G3,NOT_RUN
+X10,Sharing-policy interaction,"S0,S1,A0,A1 + best standalone",same engine set CPU/RAM/time seeds,aggregate paired WA,G3,NOT_RUN
+X11,Policy ladder,"E0,E1,E2,E3,E4 eligible",same action set and observations cost; heldout,WA and tail/censor,G2/G3,NOT_RUN
+X12,Witness utility,cheap pair/matching filter vs direct crop,same oversize source and rigid assumptions,gain after overhead,G2,NOT_RUN
+X13,HPC,reference vs index/cache/SIMD,same predicates and trace + end-to-end,parity then elapsed/RSS/WA,G0/G3,NOT_RUN
+X14,Upper bounds,bare area vs hull perimeter optional,same engine config numeric parities,reach/stop and WA elapsed,G0/G3,NOT_RUN
+X15,Judge-like,chosen candidates + strongest eligible baseline,"external 120s, all resources, offline, official checker if available",valid WA failure & runtime,G4,NOT_RUN

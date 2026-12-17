@@ -1,0 +1,98 @@
+[
+  {
+    "path": "train/set_000000.json",
+    "expected_sha": "c86f25e368720a748bbf24e8677b822c5611d304",
+    "verified_sha": "c86f25e368720a748bbf24e8677b822c5611d304",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000001.json",
+    "expected_sha": "c3c2e9de6fb9b4cb3d5f35d214af45100ccf50b5",
+    "verified_sha": "c3c2e9de6fb9b4cb3d5f35d214af45100ccf50b5",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000002.json",
+    "expected_sha": "bfa89eed609139da612254943fa7b236be9b09ab",
+    "verified_sha": "bfa89eed609139da612254943fa7b236be9b09ab",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000017.json",
+    "expected_sha": "a0dd455d006e70cb9d70627821b37ed7bdfe51cd",
+    "verified_sha": "a0dd455d006e70cb9d70627821b37ed7bdfe51cd",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000083.json",
+    "expected_sha": "434cd1b544dd181ed2419cf3303aad365fc6f98d",
+    "verified_sha": "434cd1b544dd181ed2419cf3303aad365fc6f98d",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000154.json",
+    "expected_sha": "74af2ef66759a70fdf52f934254dd7e4ff11b350",
+    "verified_sha": "74af2ef66759a70fdf52f934254dd7e4ff11b350",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000250.json",
+    "expected_sha": "85d077d76273196f1538ad4b6bbb442b37a617fa",
+    "verified_sha": "85d077d76273196f1538ad4b6bbb442b37a617fa",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000399.json",
+    "expected_sha": "1a70790514f66bec4abd60b83876aac305f3cd11",
+    "verified_sha": "1a70790514f66bec4abd60b83876aac305f3cd11",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000512.json",
+    "expected_sha": "238e6cc4e105a36a861550f22dae7c5387a4f52d",
+    "verified_sha": "238e6cc4e105a36a861550f22dae7c5387a4f52d",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000645.json",
+    "expected_sha": "7d1299a4bf56579c738789dc2c40aeb5418d74ef",
+    "verified_sha": "7d1299a4bf56579c738789dc2c40aeb5418d74ef",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000800.json",
+    "expected_sha": "e60c855e69846d2fecc68ad4c090faf85284062d",
+    "verified_sha": "e60c855e69846d2fecc68ad4c090faf85284062d",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  },
+  {
+    "path": "train/set_000999.json",
+    "expected_sha": "beeabf5c60cd5b5ac5f6e90074bab01fa4e5751c",
+    "verified_sha": "beeabf5c60cd5b5ac5f6e90074bab01fa4e5751c",
+    "upstream_sha_match": true,
+    "json_semantic_equal": true,
+    "bytes_equal": false
+  }
+]

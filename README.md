@@ -26,3 +26,7 @@ python -m adagraph_nest input.json --seconds 10 --output layout.json
 ```
 
 The output is an internal experimental format, not the official submission schema. The portfolio uses two fixed heuristic arms; it is not yet adaptive learning.
+
+## Research archive (R0.7)
+
+Read the [research index](research/INDEX.md) and [R0.7 implementation blueprint](research/r07/00_READ_FIRST.md) first. R0.7 defines the approved architecture, seven independent or cooperative engines, contracts, fixture plan, and PC evaluation. It is design documentation, **not a completed production implementation**. Historical P0/P1 pilots and the previous Astra reviews are preserved separately. The root source and CI are unchanged P2-era experiments; no new benchmark or official checker result is claimed. See the [registration draft](research/r07/08_S1_DRAFT_AND_COMPLIANCE.md) and [PC integration plan](research/r07/07_PC_INTEGRATION_AND_EVIDENCE.md).

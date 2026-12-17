@@ -1,0 +1,39 @@
+# AdaGraph-Nest v1.1 — P0 source audit and P1 execution design
+
+## Status
+P0a (local benchmark and validator): implemented. P0b (strong baseline, official checker parity): pending. No GNN/RL or claimed novelty implemented so far.
+
+## Source evidence inspected on 2026-12-17
+- Official repository https://github.com/miqua2308/ITHackathon, README blob 4d0fe7ca0628980a23f79cbd2d4a7fb0258586c7. README reports 1000 files, 6–16 types, 9–40 pieces/set, 4–96 vertices (official problem separately states broader 3–256 vertices and circle support). 12 pilot files and individual blob IDs are in manifest. Official repository README lists only train data; checker.py root lookup failed. Browser demo https://it-hackathon-2026.vercel.app/ opened, provides manual input, load layout, violation display, submit control. A synthetic case showed automatic per-type labels/IDs different from original IDs (R,C -> A1,B1), so don't assume demo output is official checker compatible. No official submission performed.
+- Sparrow: https://github.com/JeroenGar/sparrow, paper https://arxiv.org/abs/2509.13329; MIT per Cargo/README. Cargo.toml blob faacf618650d85116856424875f315955a65d417 declares 0.3.0, jagua-rs =2.0.0; README blob b39953521c35c4e6b193261a0e461218860206e9 still says jagua 1.0.0. Source priority over README. Need pin commit and dependencies.
+- Sparrow src/optimizer/mod.rs blob 4fb66f04dd446d44df069ee2a2fab5133dc1942b: optimize(instance, rng, listener, terminator, exploration, compression, initial_solution). LBF initial construction precedes exploration deadline. Exploration and compression reset separate terminator timeouts. Thus CLI flag -t does not establish end-to-end hard limit. Need outer deadline and incumbent checkpoints.
+- Sparrow src/config.rs blob 98c1cfbe29c45328ed1296394bd654056e44d3b3 contains phase parameters and default worker count 3; CLI can configure seed/workers; need same hardware, workers and total wall time for all variants.
+- Sparrow cli/src/cli.rs blob d6ce26531318194baddc5a079e5bc82b5e076c10 exports JSON with flattened instance and nested solution. src/util/io.rs blob f53c2c1bb700c50d039bc9f96e49f22847bb221c.
+- Jagua-rs: https://github.com/JeroenGar/jagua-rs, paper https://arxiv.org/abs/2508.08341, MPL-2.0 (README blob f6af28c8831d1996a7b974da1427fb17029fc35c). Layout synchronizes collision engine after insert/remove, supports collision collection and continuous rotations, not natively solving the contest objective.
+- jagua-rs/src/io/import.rs source fetched (blob not recorded in this report): importer inflates items by separation/2 and deflates container by separation/2. Shape primitives and external transforms use f32. jagua-rs/src/io/ext_repr.rs blob 3434f041f78a96aea807c31be929e0cd53b6cd23 confirms orientations degrees, optional reflection axes, polygons stored as f32, output external transforms with rotation and translation.
+- jagua-rs/src/probs/spp/io/ext_repr.rs blob 92b9fba87446d40ada5a12b12d18cfeb97c2400c confirms instance schema: name, min_item_separation, items with demand, strip_height. spp/io/import.rs blob 6dfa2011e1cadd2f90fe6c6b0fa5a0ea8d37ad5b uses usable_height = fixed_height - separation. io/export.rs blob 59876af8ea8324f4fe5c2a9eec800c6935daecb1 exports transform applicable to original shapes.
+- Environment limitation: Rust and Cargo unavailable; direct terminal git clone failed certificate validation. No security bypass attempted.
+
+## P1: one architecture, three levels of geometry
+1. Construct safe initial layout using existing MaxRects as emergency incumbent.
+2. Strong baseline B1: target k repeated sets -> Sparrow strip packing. For fixed k, search for width <= adjusted length. Allow continuous angles; reflections disabled. Use f64 original transforms at export, conservative circle polygon in candidate generation, exact circle in validation. Use tested gap margin; compensate wall deflation using expanded strip and coordinate shift. Reject any invalid or incomplete output, don't assume a timeout proves infeasible.
+3. B2: target augmentation from validated best n to n+1. Use warm starts: add missing copies under same shared layout, retain incumbent. Explore alternate global attempts when local insertion stalls. Save valid outputs atomically.
+
+## Core improvement — joint deficit-aware neighborhood search
+Maintain integer vector d_i=max(0,k*q_i-c_i) for geometrically valid placed copies. Explicitly distinguish Working Layout (possibly overlapping) from Best Valid Layout. For working overlaps, only count mutually feasible validated subset for n; do not compute complete sets directly from invalid placements.
+Static type features: polygon area, bbox fill ratio, perimeter, convexity, candidate pair contact motifs. Cache per type and angle, but count real copies for collisions.
+Dynamic graph: deficit copies -> candidate poses -> blocking actual placements. Add edges between mutually conflicting candidate poses. Each pose p stores blocker IDs B(p), signed clearance/overlap proxy, orientation, estimated work. Generate poses at boundary/contact points + stochastic and local rotation; preserve degree of freedom. For all missing copies find a subset of mutually compatible poses and small union of blocker IDs. This is a heuristic neighborhood selector, not a guarantee of global optimality.
+Repair: remove small blocker union, place missing pieces and reinsert removed ones; accept if feasibility/deficit surrogate improves; occasional controlled worsening or restart. Maintain time-limited exact validation before committing incumbent. Contrast joint neighborhoods with single-piece, random groups and global separation under same budget.
+Patterns: soft pair motifs, reusable within current instance, breakable; no precomputed answer lookup or test identification.
+Adaptive controller: simple time-normalized UCB or contextual bandit over operator pool (insert, rotate, local repair, global separation, compaction, restart). Per-test learning/stat reset. Reward combines improvement in deficit, overlap and complete sets; no hard claims if reward-shaping drives search away from contest metric. Base ranking always valid set count then walltime.
+GNN and deep RL only after measurable gain from graph/Bandit. GeoNest and Smart Nesting already cover related graph-guided packing, so novelty must be validated by literature + ablation, particularly joint missing-copy neighborhoods.
+
+## Minimum experimental plan
+- Reproduce B1 on the 12 pilot files, compare against B0 and stress-test circles, concavity, long thin items, precision, scale.
+- Compare 15/30/60/120-second budgets on identical fixed instance subset, fixed seeds and workers. Actual timer includes parse, startup, search, validation and export. Set watchdog deadline at 115–118 s and persist best validated output. Report fallback.
+- Start 20–50 representative training instances (not held-out). Split by shape families if possible to reduce leakage. Freeze test set before tuning learned policy.
+- Ablations: B1 adapted; B1+target warm start; single-deficit graph; joint-deficit graph with candidate conflicts; +soft motifs; +adaptive operator selection; full-minus each component. Use same time budget; compare WA, wins/ties/losses, runtime, time-to-best, graph-update time. No metric gains from invalid tests.
+- Strong signal = reduce WA vs B1 under same wallclock with validated solutions on enough instances, without runtime regressions on ties. Only then prioritize neural extensions.
+
+## Open constraints
+Official checker executable/API parity, time measurement and CPU/worker resources, selection deadline, contest rules surrounding open source/model training, full data license. Do not redistribute third-party source or data absent needed notices/permission. No evidence yet of advantage vs Sparrow. Dataset sample excludes circles; synthetic tests only.

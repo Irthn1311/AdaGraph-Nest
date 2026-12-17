@@ -1,0 +1,50 @@
+[
+  {
+    "path": "train/set_000000.json",
+    "sha": "c86f25e368720a748bbf24e8677b822c5611d304"
+  },
+  {
+    "path": "train/set_000001.json",
+    "sha": "c3c2e9de6fb9b4cb3d5f35d214af45100ccf50b5"
+  },
+  {
+    "path": "train/set_000002.json",
+    "sha": "bfa89eed609139da612254943fa7b236be9b09ab"
+  },
+  {
+    "path": "train/set_000017.json",
+    "sha": "a0dd455d006e70cb9d70627821b37ed7bdfe51cd"
+  },
+  {
+    "path": "train/set_000083.json",
+    "sha": "434cd1b544dd181ed2419cf3303aad365fc6f98d"
+  },
+  {
+    "path": "train/set_000154.json",
+    "sha": "74af2ef66759a70fdf52f934254dd7e4ff11b350"
+  },
+  {
+    "path": "train/set_000250.json",
+    "sha": "85d077d76273196f1538ad4b6bbb442b37a617fa"
+  },
+  {
+    "path": "train/set_000399.json",
+    "sha": "1a70790514f66bec4abd60b83876aac305f3cd11"
+  },
+  {
+    "path": "train/set_000512.json",
+    "sha": "238e6cc4e105a36a861550f22dae7c5387a4f52d"
+  },
+  {
+    "path": "train/set_000645.json",
+    "sha": "7d1299a4bf56579c738789dc2c40aeb5418d74ef"
+  },
+  {
+    "path": "train/set_000800.json",
+    "sha": "e60c855e69846d2fecc68ad4c090faf85284062d"
+  },
+  {
+    "path": "train/set_000999.json",
+    "sha": "beeabf5c60cd5b5ac5f6e90074bab01fa4e5751c"
+  }
+]

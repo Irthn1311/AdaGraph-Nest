@@ -1,0 +1,17 @@
+parameter,unit_domain,status,calibration_or_constraint
+g_j,mm,FIXED_MODEL,1-epsilon from provided problem
+epsilon,mm,FIXED_MODEL,1e-6; actual official double parity pending
+g_s,mm >= 1,PROFILE,"required exact branch 1; optional positive slack, calibrate parity and loss"
+delta_w,mm >= 0,PROFILE,required 0 branch; optional slack
+angle_agenda,radians/samples,PC_CALIBRATION,rho displacement and coverage/cost
+candidate_pool_cap,count/bytes/time,PC_CALIBRATION,"real-scale generation, memory, exact fallback"
+clique_flow_cap,count/bytes/time,PC_CALIBRATION,build vs solve cost
+repair_net_r,positions,PC_CALIBRATION,same-snapshot 0/1/multi; distinguish operations
+beam_archive,states/bytes,PC_CALIBRATION,diversity/upstream transfer vs memory
+motif_bank,members/bytes/time,PC_CALIBRATION,"discovery cost, inventory and gain"
+action_slice,seconds,PC_CALIBRATION,"absolute subdeadline, adaptive allocation"
+verify_emit_reap_reserves,seconds,PC_CALIBRATION,pessimistic measured tails and stress; no guarantee
+cpu_ram_caps,tokens/bytes,PC_BTC_PENDING,"include children, threads, IPC, queue"
+policy_weights,dimensionless/normalized,PC_CALIBRATION,"dev only, holdout freeze"
+rng_seed_plan,integer per run,PREDECLARE_ON_PC,fixed before comparative runs
+official_time_limit,seconds,SUPPLIED_PROBLEM,120; invocation semantics pending

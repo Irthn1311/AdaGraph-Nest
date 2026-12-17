@@ -47,6 +47,43 @@ def _position(pose):
     return pose.type_index, pose.anchor_x_mm, pose.anchor_y_mm, pose.theta_rad
 
 
+def _bottleneck_probe(args, problem, source, digest):
+    from collections import defaultdict
+
+    from .finite import _Deadline
+    from .repair import _generated_pool
+    from .search_geometry import SearchGeometry
+    from .v05_bottleneck import diagnose_fixed_source
+
+    start = monotonic()
+    cutoff = start + min(0.75, max(0.0, args.deadline - start) * 0.20)
+    policy = GeometryPolicy("sheet", (0, 0, problem.L, problem.W))
+    summary = None
+    generated = 0
+    try:
+        groups = defaultdict(list)
+        pool = _generated_pool(problem, policy, SearchGeometry(problem, policy), source,
+                               args.target_k, cutoff, args.seed)
+        generated = len(pool)
+        for pose in pool:
+            groups[pose.type_index].append(pose)
+        cap = max(1, 64 // len(groups)) if groups else 1
+        candidates = tuple(items[i * len(items) // min(cap, len(items))]
+                           for items in groups.values() for i in range(min(cap, len(items))))
+        diagnosis = diagnose_fixed_source(problem, policy, source=source, candidates=candidates,
+                                          target_k=args.target_k, max_removed=2, deadline=cutoff,
+                                          generation={"limits_hit": ["sampled_pool", "right_angle_grid"]})
+        if diagnosis is not None:
+            summary = diagnosis.summary()
+            Path("bottleneck-full.json").write_text(json.dumps(diagnosis.as_dict()), encoding="utf-8")
+    except (_Deadline, ContractError):
+        pass
+    receipt = {"action_id": args.action_id, "target_k": args.target_k,
+               "problem_digest": problem.problem_digest, "source_sha256": digest, "summary": summary,
+               "generated": generated, "seconds": monotonic() - start}
+    Path("bottleneck-summary.json").write_text(json.dumps(receipt), encoding="utf-8")
+
+
 def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("problem", type=Path)
@@ -59,7 +96,8 @@ def main() -> int:
     cli.add_argument("--native-profile", choices=("strict", "slack"), default="strict")
     cli.add_argument("--source-snapshot", type=Path)
     cli.add_argument("--phase-profile", action="store_true")
-    cli.add_argument("--d6-variant", choices=("base", "ils", "grid"), default="base")
+    cli.add_argument("--bottleneck-profile", action="store_true")
+    cli.add_argument("--d6-variant", choices=("base", "ils", "grid", "opportunity", "guided", "restart", "combined"), default="base")
     cli.add_argument("--d2-verifier-fallback", action="store_true")
     cli.add_argument("--d3-retained-crop", action="store_true")
     cli.add_argument("--d5-graph", choices=("reference", "lazy", "spatial", "compact"), default="reference")
@@ -104,6 +142,9 @@ def main() -> int:
             workspace = None if args.d5_graph == "reference" else GraphWorkspace(args.d5_graph)
             settings.update(search_strategy=args.d5_search, metrics=search_metrics, workspace=workspace,
                             build_metrics=build_metrics)
+        if args.bottleneck_profile and source:
+            with profile.measure("bottleneck_probe"):
+                _bottleneck_probe(args, problem, source, source_sha256)
         with profile.measure("engine_search"):
             poses = run(problem, target_k=args.target_k, deadline=args.deadline, seed=args.seed, source=source, **settings)
         if d6_metrics is not None:

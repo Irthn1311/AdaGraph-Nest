@@ -363,7 +363,12 @@ def _run_native(
             ]
         else:
             seed = seed % (1 << 64)
-            seconds = max(1, math.floor(native_deadline - monotonic() - 0.35))
+            seconds = math.floor(native_deadline - monotonic() - 0.35)
+            if seconds < 1:
+                # Spyrrow accepts only whole seconds. An undersized final lease
+                # cannot fund one search second plus startup and child cleanup.
+                receipt["outcome"] = "insufficient_backend_budget"
+                return ()
             data = _d3_input(problem, target_k, seed, seconds, gap_mm=gap_mm, wall_mm=wall_mm)
             _json_file(instance, data)
             receipt["backend_version"] = SPYRROW_VERSION

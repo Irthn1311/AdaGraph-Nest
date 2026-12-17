@@ -33,6 +33,22 @@ OVERSIZE = problem_for(
 TWO_DISKS = problem_for({"id": "A", "quantity": 1, "radius": 3}, {"id": "B", "quantity": 1, "radius": 3})
 
 
+def test_d3_does_not_spawn_for_infeasible_child_time_budget(tmp_path, monkeypatch):
+    backend = tmp_path / "python.exe"
+    backend.touch()
+    monkeypatch.setattr(native, "monotonic", lambda: 100.0)
+
+    def unexpected_spawn(*args, **kwargs):
+        pytest.fail("a partial-second lease must not start a native process")
+
+    monkeypatch.setattr(native, "run_invocation", unexpected_spawn)
+    result = native.run_d3(TWO_DISKS, target_k=1, deadline=100.8, seed=7,
+                            sandbox=tmp_path, backend_path=backend)
+    assert result == ()
+    receipt = json.loads(next(tmp_path.glob("d3-*/receipt.json")).read_bytes())
+    assert receipt["outcome"] == "insufficient_backend_budget"
+
+
 def disk(uid, i, x, y):
     return Pose(uid, i, x, y, 0.0, "synthetic-strip")
 
@@ -223,10 +239,16 @@ def test_native_pinned_fixtures(engine, case, problem, target, profile, valid_co
             assert "initial placement" in (path.parent / "stderr.log").read_text()
 
 
-def test_native_d3_short_deadline_reaps_and_rejects_late_results(tmp_path):
+def test_native_d3_short_deadline_reaps_and_rejects_late_results(tmp_path, monkeypatch):
     backend, sandbox, existing = native_paths(tmp_path, "d3", "d3-short-deadline")
+    invoke = native.run_invocation
+
+    def delayed_native_response(argv, **kwargs):
+        return invoke([argv[0], "-I", "-c", "from time import sleep; sleep(30)"], **kwargs)
+
+    monkeypatch.setattr(native, "run_invocation", delayed_native_response)
     assert native.run_d3(
-        MIXED, target_k=24, deadline=monotonic() + 0.5, seed=42, sandbox=sandbox, backend_path=backend,
+        MIXED, target_k=24, deadline=monotonic() + 2, seed=42, sandbox=sandbox, backend_path=backend,
     ) == ()
     (path,) = set(sandbox.glob("*/receipt.json")) - existing
     receipt = json.loads(path.read_bytes())

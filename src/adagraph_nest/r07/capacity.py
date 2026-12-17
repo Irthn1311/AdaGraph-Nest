@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from itertools import combinations
 import json
-from typing import Literal
+from typing import Callable, Literal
 
 from .problem import CONTRACT_VERSION, ContractError
 
@@ -31,6 +31,14 @@ class CapacityResult:
     cut_types: tuple[int, ...] = ()
     cut_cliques: tuple[int, ...] = ()
     supported: frozenset[tuple[int, int]] = frozenset()
+
+
+@dataclass(frozen=True, slots=True)
+class CapacityResidual:
+    """Saturating flow witness, with nodes ordered source, types, cliques, sink."""
+
+    assigned: tuple[tuple[int, int], ...]
+    return_paths: tuple[tuple[int, int, tuple[int, ...]], ...]
 
 
 def _path_tree(residual: list[dict[int, int]], source: int, sink: int) -> dict[int, int]:
@@ -92,12 +100,15 @@ def quota_capacity(
     certified_conflicts: frozenset[tuple[int, int]],
     *,
     augmentation_limit: int | None = None,
+    capture_residual: Callable[[CapacityResidual], None] | None = None,
 ) -> CapacityResult:
     """Compute a cut or support in this relaxation.
 
     The caller supplies geometry-certified candidate membership and conflicts.
     Pair keys use increasing pool indices, which are bound by pool_digest.
     A saturated flow may still assign conflicting poses from different cliques.
+    An optional callback receives the assigned arcs and paths witnessing support
+    for unused arcs. The callback is called only on saturation.
     """
     deficits = scope.deficits
     if type(scope.target_k) is not int or scope.target_k < 0:
@@ -172,4 +183,18 @@ def quota_capacity(
         if not residual[first_type + i][first_clique + j]
         or components[first_type + i] == components[first_clique + j]
     )
+    if capture_residual is not None:
+        assigned = []
+        paths = []
+        for i, j in sorted(supported):
+            type_node, clique_node = first_type + i, first_clique + j
+            if not residual[type_node][clique_node]:
+                assigned.append((i, j))
+                continue
+            parents = _path_tree(residual, clique_node, type_node)
+            path = [type_node]
+            while path[-1] != clique_node:
+                path.append(parents[path[-1]])
+            paths.append((i, j, tuple(reversed(path))))
+        capture_residual(CapacityResidual(tuple(assigned), tuple(paths)))
     return CapacityResult(scope_digest, "SATURATED", required, flow, supported=supported)

@@ -12,6 +12,29 @@ from adagraph_nest.r07.verifier import verify_bytes
 
 
 @pytest.mark.skipif(os.name != "nt", reason="requires Windows Job Objects")
+def test_anytime_two_variant_menu_shares_targets_sources_and_budgets(tmp_path, monkeypatch):
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).resolve().parents[2] / "src"))
+    source = b'{"L":6000,"W":1500,"pieces":[{"id":"C","quantity":1,"radius":2}]}'
+    input_path = tmp_path / "input.json"
+    input_path.write_bytes(source)
+    output, error = tmp_path / "out.json", tmp_path / "trace.jsonl"
+    args = [sys.executable, "-m", "adagraph_nest.r07.solve", str(input_path), "--engine", "D6", "--anytime",
+            "--action-menu", "d6-pair", "--exploration-rate", "1", "--seconds", "8", "--action-seconds", "3",
+            "--max-target-k", "2", "--work-dir", str(tmp_path)]
+    result = run_invocation(args, cwd=tmp_path, stdout_path=output, stderr_path=error, wall_seconds=10)
+    trace = [json.loads(line) for line in error.read_bytes().splitlines()]
+    assert result.status == "exited" and result.returncode == 0 and result.deadline_met, trace
+    dispatches = [event for event in trace if event["event"] == "dispatch"]
+    assert dispatches
+    for event in dispatches:
+        left, right = event["offered_actions"]
+        assert (left.pop("variant"), right.pop("variant")) == ("ils", "guided")
+        assert left == right
+        assert event["action_probabilities"] == [0.5, 0.5]
+    assert verify_bytes(parse(source), output.read_bytes()).verdict == "VALID"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="requires Windows Job Objects")
 @pytest.mark.parametrize(("engine", "flags"), [
     ("D0", ()), ("D1", ()), ("D6", ()),
     ("D5", ("--d5-graph", "spatial", "--d5-search", "quorum")),

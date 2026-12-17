@@ -1,0 +1,337 @@
+{
+  "format": "agn.v05.external-sources.v1",
+  "handbook": {
+    "source": "https://doi.org/10.1007/978-3-319-07124-4_43",
+    "description": "Classical irregular nesting overlap references from the pinned ESICUP collection. Historical garment examples are familiar literature instances and development only. Sparrow's pinned input-only pack provides a second outline reference including variants.",
+    "esicup_license": {
+      "file": "esicup/LICENSE",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/LICENSE"
+    },
+    "esicup_inputs": [
+      {
+        "file": "esicup/albano.xml",
+        "sha256": "d612f29754a5e6dced3112e2f15e30c7db93dd0f5d526451416632c68c4f05e1",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/albano/albano.xml"
+      },
+      {
+        "file": "esicup/blaz.xml",
+        "sha256": "4b4c2822935d725c798fd4668c0bc58c39e84bf6c1736f7b8a62c9b9d3229209",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/blaz/blaz.xml"
+      },
+      {
+        "file": "esicup/dagli.xml",
+        "sha256": "bd361007d63e249cba48bc972a37bdf123ce776d5bdf2d844eff100cf0eabfca",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/dagli/dagli.xml"
+      },
+      {
+        "file": "esicup/dighe1.xml",
+        "sha256": "4a759e101ca77b2b7a224784dad401c23973094899d5239346131c4c55c7c426",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/dighe/dighe1.xml"
+      },
+      {
+        "file": "esicup/dighe2.xml",
+        "sha256": "b9eeb456b2361996ac2f9278c16d3f8316c7b963e8e6044443a5ac103b0bd1e6",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/dighe/dighe2.xml"
+      },
+      {
+        "file": "esicup/fu.xml",
+        "sha256": "d5f212c509189b8c9c1b70b92fe835a5f40be483db0a5b7cd0de59ee09bd97b0",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/fu/fu.xml"
+      },
+      {
+        "file": "esicup/han.xml",
+        "sha256": "455050a9fa583fe0bec92d26a4fffb6ce34253e0cffe6850a9fab6ae61aea150",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/han/han.xml"
+      },
+      {
+        "file": "esicup/jakobs1.xml",
+        "sha256": "6b847b0b51ce3bc26b7a0ed962fe1b4dd4602797854673cb75448422d739cc60",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/jakobs/jakobs1.xml"
+      },
+      {
+        "file": "esicup/jakobs2.xml",
+        "sha256": "1767dc5890993040e6010c713f0f3e70d23581545f84198fee286da9a5ec56bb",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/jakobs/jakobs2.xml"
+      },
+      {
+        "file": "esicup/mao.xml",
+        "sha256": "ace9a2f4cb4aa88857c636a31dc851ff0609a1a66ce580792d4511f0577e7c0e",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/mao/mao.xml"
+      },
+      {
+        "file": "esicup/marques.xml",
+        "sha256": "78caaaf48d804dd0776c281c44d9dac0606a3e873bdac934671b8b491523acbd",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/marques/marques.xml"
+      },
+      {
+        "file": "esicup/shapes0.xml",
+        "sha256": "d2b5c6d10626a670c7e0b5d9a0505691b04be28a80c316536b89e9b0db66b98f",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/shapes/shapes0.xml"
+      },
+      {
+        "file": "esicup/shapes1.xml",
+        "sha256": "ecb9f9177d1d09361d5041a6c4658ce33e83da2db30f224b04b9b9f14a5a0ada",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/shapes/shapes1.xml"
+      },
+      {
+        "file": "esicup/shirts.xml",
+        "sha256": "c884de028b34c7788eb3b454660be74e919fa297a29394a35f9b3be13d1fc93d",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/shirts/shirts.xml"
+      },
+      {
+        "file": "esicup/swim.xml",
+        "sha256": "39cf44a3ca7f03a9f00c985628b01abc6a0eaa58f3582d055205a928d4a624da",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/swim/swim.xml"
+      },
+      {
+        "file": "esicup/trousers.xml",
+        "sha256": "076b68e1d1e0cd02517204647a7f660ab075507b8bc5132f858214598e8eb9cd",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/trousers/trousers.xml"
+      }
+    ]
+  },
+  "historical": [
+    {
+      "id": "esicup-albano",
+      "family": "garment",
+      "spdx": "CC0-1.0",
+      "license": {
+        "file": "esicup/LICENSE",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/LICENSE"
+      },
+      "source": {
+        "file": "esicup/albano-readme.txt",
+        "sha256": "c3ce33637a4e84bea5b1b48655b963cf94ca4161b2d9ce19f2f5ed77384a9f7b",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/albano/readme.txt"
+      },
+      "input": {
+        "file": "esicup/albano.xml",
+        "sha256": "d612f29754a5e6dced3112e2f15e30c7db93dd0f5d526451416632c68c4f05e1",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/albano/albano.xml"
+      }
+    },
+    {
+      "id": "esicup-dagli",
+      "family": "garment",
+      "spdx": "CC0-1.0",
+      "license": {
+        "file": "esicup/LICENSE",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/LICENSE"
+      },
+      "source": {
+        "file": "esicup/dagli-readme.txt",
+        "sha256": "1a58c52d8a2b1c4073500dc205f713be686de0a15f8aa9a67e351518f5eb54f7",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/dagli/readme.txt"
+      },
+      "input": {
+        "file": "esicup/dagli.xml",
+        "sha256": "bd361007d63e249cba48bc972a37bdf123ce776d5bdf2d844eff100cf0eabfca",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/dagli/dagli.xml"
+      }
+    },
+    {
+      "id": "esicup-mao",
+      "family": "garment",
+      "spdx": "CC0-1.0",
+      "license": {
+        "file": "esicup/LICENSE",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/LICENSE"
+      },
+      "source": {
+        "file": "esicup/mao-readme.txt",
+        "sha256": "670d0d4ea5cffe84037872956bfd7e453c2f90396bc1e56a46fa3abc2934982b",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/mao/readme.txt"
+      },
+      "input": {
+        "file": "esicup/mao.xml",
+        "sha256": "ace9a2f4cb4aa88857c636a31dc851ff0609a1a66ce580792d4511f0577e7c0e",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/mao/mao.xml"
+      }
+    },
+    {
+      "id": "esicup-marques",
+      "family": "garment",
+      "spdx": "CC0-1.0",
+      "license": {
+        "file": "esicup/LICENSE",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/LICENSE"
+      },
+      "source": {
+        "file": "esicup/marques-readme.txt",
+        "sha256": "ce35f9c3decd772f38801ca2eab6d6ac3416f79bebbb29a9440082fed397447d",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/marques/readme.txt"
+      },
+      "input": {
+        "file": "esicup/marques.xml",
+        "sha256": "78caaaf48d804dd0776c281c44d9dac0606a3e873bdac934671b8b491523acbd",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/marques/marques.xml"
+      }
+    },
+    {
+      "id": "esicup-shirts",
+      "family": "garment",
+      "spdx": "CC0-1.0",
+      "license": {
+        "file": "esicup/LICENSE",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/LICENSE"
+      },
+      "source": {
+        "file": "esicup/shirts-readme.txt",
+        "sha256": "1c7e2095162eb4569baefb2182c899c5f511560ab63c279db41714adee844670",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/shirts/readme.txt"
+      },
+      "input": {
+        "file": "esicup/shirts.xml",
+        "sha256": "c884de028b34c7788eb3b454660be74e919fa297a29394a35f9b3be13d1fc93d",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/shirts/shirts.xml"
+      }
+    },
+    {
+      "id": "esicup-swim",
+      "family": "garment",
+      "spdx": "CC0-1.0",
+      "license": {
+        "file": "esicup/LICENSE",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/LICENSE"
+      },
+      "source": {
+        "file": "esicup/swim-readme.txt",
+        "sha256": "0815adb7875ff707cdfa3266a2644137ce1aedead2665efa77ed8ccce7b1ef32",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/swim/readme.txt"
+      },
+      "input": {
+        "file": "esicup/swim.xml",
+        "sha256": "39cf44a3ca7f03a9f00c985628b01abc6a0eaa58f3582d055205a928d4a624da",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/swim/swim.xml"
+      }
+    },
+    {
+      "id": "esicup-trousers",
+      "family": "garment",
+      "spdx": "CC0-1.0",
+      "license": {
+        "file": "esicup/LICENSE",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/LICENSE"
+      },
+      "source": {
+        "file": "esicup/trousers-readme.txt",
+        "sha256": "47e1a90f63b9770d2855665b30fb8a37f069692e16671a8473b7ead27b6621dc",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/trousers/readme.txt"
+      },
+      "input": {
+        "file": "esicup/trousers.xml",
+        "sha256": "076b68e1d1e0cd02517204647a7f660ab075507b8bc5132f858214598e8eb9cd",
+        "url": "https://raw.githubusercontent.com/ESICUP/datasets/154a8f006a8e72f65d734f2d1e36777f678f31f8/2d_irregular/trousers/trousers.xml"
+      }
+    }
+  ],
+  "holdout": [
+    {
+      "id": "chromatography-cut-rack",
+      "family": "chromo-column-rack",
+      "spdx": "CERN-OHL-S-2.0",
+      "credit": "Chloe Aisha Walker-Trivett and Emil Vejlø",
+      "project": "https://doi.org/10.5281/zenodo.18302086",
+      "evidence": {
+        "file": "chromatography/record.json",
+        "sha256": "d5d3176eecb4d7b88596b20ab1b2b517fd4034881ab6c4964fbd727ee4c7f8e0",
+        "url": "https://zenodo.org/api/records/18302086"
+      },
+      "inputs": [
+        {
+          "file": "chromatography/rack.dxf",
+          "sha256": "bdfe3e64fc24ca007ee1b4a69e355c20371a7bda5c055e9e061dc2b91a492162",
+          "url": "https://zenodo.org/api/records/18302086/files/gravity%20driven%20chromatography%20column%20rack.DXF/content"
+        }
+      ],
+      "reader": "dxf-joined",
+      "independence": "Organic geochemistry lab rack project and separately published author fabrication file. No identified shared design lineage with the reference releases."
+    },
+    {
+      "id": "slim-chair-cnc",
+      "family": "regaliz-slim-chair",
+      "spdx": "CC-BY-4.0",
+      "credit": "Jose Pacheco (Regaliz), with Opendesk",
+      "project": "https://medium.com/%40opendesk/design-revamp-joses-slim-chair-e7915bdc25cc",
+      "provenance": "https://github.com/timrolls/Opendesk/tree/74b98ec73ee6ca7ca5d95388431f879a13c939f6/slim-chair-v3.0.0",
+      "evidence": {
+        "file": "opendesk/LICENSE.txt",
+        "sha256": "d029972d8a2cdc3c5ac9ea18be821784ceec678cbb2b22d75d422566da1e9d3c",
+        "url": "https://raw.githubusercontent.com/timrolls/Opendesk/74b98ec73ee6ca7ca5d95388431f879a13c939f6/slim-chair-v3.0.0/LICENSE.txt"
+      },
+      "inputs": [
+        {
+          "file": "opendesk/chair.dxf",
+          "sha256": "98034902bca1c82c0dcf719a93c3dea9b7321ceb4d4b295c46bcee785336edc9",
+          "url": "https://raw.githubusercontent.com/timrolls/Opendesk/74b98ec73ee6ca7ca5d95388431f879a13c939f6/slim-chair-v3.0.0/REG_SCH_STD_410x507x755_SA_AP_3_0_0_cad-1_18.000-0.0.dxf"
+        }
+      ],
+      "reader": "dxf-closed-layer",
+      "layer": "TOP-CUT-OUTSIDE_18.000MM",
+      "independence": "Originated in Jose Pacheco's FabLab Barcelona chair, independently authored and fabricated; the object and design lineage differ from Skylark's WikiHouse structural modules."
+    },
+    {
+      "id": "chronoroot-laser-supports",
+      "family": "chronoroot-phenotyping",
+      "spdx": "CERN-OHL-S-2.0",
+      "credit": "Nicolás Gaggion and ChronoRoot collaborators",
+      "project": "https://github.com/ChronoRoot/ChronoRootModuleHardware/tree/5aa1b5f4e9bd110822fb230dc0310fa0054c51f1",
+      "evidence": {
+        "file": "chronoroot/LICENCE",
+        "sha256": "253ad3f89603e728abfa60c36fbcaf8225cf55c1eab12725f19fb3d74d647f3a",
+        "url": "https://raw.githubusercontent.com/ChronoRoot/ChronoRootModuleHardware/5aa1b5f4e9bd110822fb230dc0310fa0054c51f1/LICENCE"
+      },
+      "documentation": {
+        "file": "chronoroot/README.md",
+        "sha256": "446b97a4568a887ccff7f24fb991cfaef192d6304d67580134d558cd454e566b",
+        "url": "https://raw.githubusercontent.com/ChronoRoot/ChronoRootModuleHardware/5aa1b5f4e9bd110822fb230dc0310fa0054c51f1/README.md"
+      },
+      "inputs": [
+        {
+          "file": "chronoroot/main.svg",
+          "sha256": "f027313282a7c7c5ab454dcd4fc860862847c3a405cc2ffc80867e7be93c761f",
+          "url": "https://raw.githubusercontent.com/ChronoRoot/ChronoRootModuleHardware/5aa1b5f4e9bd110822fb230dc0310fa0054c51f1/01_MainBoard/main_module_support.svg"
+        },
+        {
+          "file": "chronoroot/back.svg",
+          "sha256": "3b01b894305b04cb64ef8104717880cc7f3660d8aa52ba16c45db4cd730c0eb0",
+          "url": "https://raw.githubusercontent.com/ChronoRoot/ChronoRootModuleHardware/5aa1b5f4e9bd110822fb230dc0310fa0054c51f1/02_LED/LED_back_support.svg"
+        },
+        {
+          "file": "chronoroot/front.svg",
+          "sha256": "c14777a4dafc492242a32c530bc8513ce62cc2ed33a204c0e6b909bc42999b2c",
+          "url": "https://raw.githubusercontent.com/ChronoRoot/ChronoRootModuleHardware/5aa1b5f4e9bd110822fb230dc0310fa0054c51f1/02_LED/LED_front_cache.svg"
+        }
+      ],
+      "reader": "svg-rect",
+      "exterior_ids": [
+        "rect840",
+        "rect841",
+        "rect1294"
+      ],
+      "independence": "Published CONICET/CNRS plant phenotyping fixture; no identified shared design lineage with the reference releases."
+    }
+  ],
+  "excluded": [
+    {
+      "source": "https://github.com/DesignAndMake/CraftCNC",
+      "reason": "Cutting DXFs are provided, but no explicit geometry redistribution license was found."
+    },
+    {
+      "source": "https://github.com/fab-machines/LaserDuo",
+      "reason": "Release contains licensed STEP assemblies but no released 2D cutting outlines in the pinned CAD directory."
+    },
+    {
+      "source": "ESICUP Blaz, Dighe, Fu, Han, Jakobs, Shapes, Poly and Terashima families",
+      "reason": "Classical synthetic, puzzle, or unverified industrial provenance; no fresh holdout assignment."
+    }
+  ]
+}

@@ -9,6 +9,7 @@ class ScheduledAction:
     target_k: int
     seed: int
     prefer_source: bool
+    variant: str | None = None
 
 
 class TargetSchedule:

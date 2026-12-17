@@ -313,9 +313,10 @@ def run_d6(
     The parent still needs independent verification of the serialized bytes.
     ``ils`` opts into directed iterated local search with warm-cluster attempts.
     ``grid`` uses the base neighborhoods with a bounding-box broad phase for the proxy.
-    A fresh profile collects diagnostics for either variant within its budget.
+    ``opportunity``, ``guided``, and ``restart`` enable one ILS mechanism each.
+    ``combined`` enables all three. A fresh profile measures phases within the budget.
     """
-    if variant not in ("base", "ils", "grid"):
+    if variant not in ("base", "ils", "grid", "opportunity", "guided", "restart", "combined"):
         raise ValueError(f"unknown D6 variant: {variant!r}")
     if type(target_k) is not int or target_k < 1 or not math.isfinite(deadline):
         return ()
@@ -342,10 +343,16 @@ def run_d6(
         policy = GeometryPolicy("sheet", (0, 0, problem.L, problem.W))
         geometry = search_geometry.SearchGeometry(problem, policy)
         base_step = max(2.0, min(problem.L, problem.W) / max(10, 4 * math.sqrt(sum(quotas))))
-        if variant == "ils":
+        if variant in ("ils", "opportunity", "guided", "restart", "combined"):
             from .d6_ils import _run_ils
 
-            return _run_ils(problem, quotas, vertices, geometry, base_step, deadline, seed, source, profile)
+            mechanisms = None
+            if variant != "ils":
+                from .v05_opportunity import MECHANISMS
+
+                mechanisms = MECHANISMS[variant]
+            return _run_ils(problem, quotas, vertices, geometry, base_step, deadline, seed, source, profile,
+                            mechanisms)
 
         if variant == "grid":
             from .d6_grid import GridLayout

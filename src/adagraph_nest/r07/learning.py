@@ -31,6 +31,7 @@ _FEATURES = frozenset((*_NUMERIC, "engine", "prefer_source"))
 _CLOCK_TOLERANCE = 0.001
 _LEGACY_FORMAT = "agn.r07.e3.v1"
 _FORMAT = "agn.r07.e3.v2"
+_VARIANT_FORMAT = "agn.r07.e3.v3"
 _LOG_RATE_MARGIN = 1.96
 
 
@@ -69,9 +70,10 @@ def _digest(value):
     return sha256(_canonical(value)).hexdigest()
 
 
-def _features(values):
-    if not isinstance(values, dict) or (values.keys() - {"source_mode"}) != _FEATURES:
-        raise ValueError("E3 requires the shared adaptive feature schema")
+def _features(values, *, action_variants=False):
+    optional = {"source_mode", "variant"} if action_variants else {"source_mode"}
+    if not isinstance(values, dict) or (values.keys() - optional) != _FEATURES:
+        raise ValueError("E3 requires the shared adaptive feature schema for this model format")
     engine, source = values["engine"], values["prefer_source"]
     if not isinstance(engine, str) or engine not in _ENGINES or type(source) is not bool:
         raise ValueError("invalid engine or source preference")
@@ -89,7 +91,15 @@ def _features(values):
         target >= 1 and n >= 0 and gap == target - n
     ):
         raise ValueError("inconsistent target and incumbent")
-    return (engine, source, mode or ""), numeric
+    arm = (engine, source, mode or "")
+    if action_variants:
+        variant = values.get("variant")
+        if variant is not None and (not isinstance(variant, str) or not variant.strip()):
+            raise ValueError("invalid action variant")
+        if engine == "D6" and variant is None:
+            raise ValueError("variant-aware evidence requires an explicit D6 variant")
+        arm += (variant or "",)
+    return arm, numeric
 
 
 def _audit_propensity(dispatch, propensity):
@@ -113,7 +123,7 @@ def _audit_propensity(dispatch, propensity):
     if offered is not None:
         menu = tuple(dict.fromkeys(Action(**option) for option in offered))
         chosen = Action(**{key: dispatch["policy_features"][key] for key in (
-            "engine", "target_k", "prefer_source", "slice_seconds", "source_mode",
+            "engine", "target_k", "prefer_source", "slice_seconds", "source_mode", "variant",
         ) if key in dispatch["policy_features"]})
         if len(menu) != len(probabilities) or chosen not in menu or not math.isclose(
             probabilities[menu.index(chosen)], propensity
@@ -126,7 +136,7 @@ def _audit_propensity(dispatch, propensity):
 
 @dataclass(frozen=True)
 class _Action:
-    arm: tuple[str, bool, str]
+    arm: tuple[str, bool, str] | tuple[str, bool, str, str]
     features: tuple[float | None, ...]
     seconds: float
     gain: int
@@ -143,7 +153,7 @@ class _Action:
         return int(self.features[2])
 
 
-def _actions(raw):
+def _actions(raw, *, action_variants=False):
     dispatches, outcomes, gains = {}, {}, {}
     for row in _records(raw):
         event = row["reported"]
@@ -182,7 +192,9 @@ def _actions(raw):
         if outcome is None:
             # Missing finalization gives no observation duration.
             continue
-        arm, features = _features(dispatch["policy_features"])
+        arm, features = _features(dispatch["policy_features"], action_variants=action_variants)
+        if "variant" in dispatch and dispatch["variant"] != dispatch["policy_features"].get("variant"):
+            raise ValueError("dispatch variant differs from the policy features")
         if arm[0] != dispatch["engine"]:
             raise ValueError("dispatch engine differs from the policy features")
         for key in ("target_k", "target"):
@@ -223,7 +235,7 @@ def _actions(raw):
             yield _Action(arm, features, seconds, gain, propensity, outcome["censored"], explored)
 
 
-def _read_development(harness_dirs, family_path):
+def _read_development(harness_dirs, family_path, *, action_variants=False):
     manifest = _json(family_path.read_bytes())
     if not isinstance(manifest, dict) or manifest.get("version") != 1:
         raise ValueError("expected a version 1 family manifest")
@@ -271,7 +283,7 @@ def _read_development(harness_dirs, family_path):
             if digest in seen:
                 raise ValueError("duplicate timeline across harness inputs")
             seen.add(digest)
-            actions = list(_actions(raw))
+            actions = list(_actions(raw, action_variants=action_variants))
             if not actions:
                 excluded["no_labelled_exposure"] += 1
                 continue
@@ -422,7 +434,7 @@ class HazardModel:
 
     evidence_digest: str
     model_digest: str
-    arms: tuple[tuple[str, bool] | tuple[str, bool, str], ...]
+    arms: tuple[tuple[str, bool] | tuple[str, bool, str] | tuple[str, bool, str, str], ...]
     support: tuple[float, ...]
     gain_means: tuple[float | None, ...]
     scales: tuple[float, ...]
@@ -434,18 +446,19 @@ class HazardModel:
     decision_support: dict[tuple, _DecisionSupport] = field(default_factory=dict)
     min_support_actions: int = 3
     min_support_gains: int = 2
+    action_variants: bool = False
 
     @property
     def has_decision_support(self):
         return bool(self.decision_support)
 
     def _prediction(self, features):
-        arm, values = _features(features)
-        if not self.has_decision_support:
+        arm, values = _features(features, action_variants=self.action_variants)
+        if not self.has_decision_support and not self.action_variants:
             arm = arm[:2]
         horizon = features["slice_seconds"]
         if arm not in self.arms:
-            raise ValueError("engine and source preference lack training exposure")
+            raise ValueError("engine and source preference lack training exposure for this action")
         index = self.arms.index(arm)
         if horizon > self.support[index]:
             raise ValueError("slice_seconds exceeds observed training exposure")
@@ -517,7 +530,7 @@ class HazardModel:
         }
 
 
-def _model(payload, evidence_digest, model_digest):
+def _model(payload, evidence_digest, model_digest, *, action_variants=False):
     decision_support = {
         tuple(row["stratum"]): _DecisionSupport(
             tuple(row["event_times"]), tuple(row["gain_sums"]),
@@ -530,14 +543,15 @@ def _model(payload, evidence_digest, model_digest):
         tuple(payload["support"]), tuple(payload["gain_means"]), tuple(payload["scales"]),
         payload["width"], payload["bins"], payload["intercept"], tuple(payload["weights"]),
         payload["calibration"], decision_support, payload.get("min_support_actions", 3),
-        payload.get("min_support_gains", 2),
+        payload.get("min_support_gains", 2), action_variants,
     )
 
 
 def load_model(path, *, expected_evidence_digest=None) -> HazardModel:
     """Load a frozen artifact and optionally require the intended evidence pin."""
     envelope = _json(Path(path).read_bytes())
-    if not isinstance(envelope, dict) or envelope.get("format") not in (_LEGACY_FORMAT, _FORMAT):
+    model_format = envelope.get("format") if isinstance(envelope, dict) else None
+    if model_format not in (_LEGACY_FORMAT, _FORMAT, _VARIANT_FORMAT):
         raise ValueError("unsupported E3 model format")
     evidence = _digest(envelope["evidence"])
     if evidence != envelope["evidence_digest"] or (
@@ -545,10 +559,10 @@ def load_model(path, *, expected_evidence_digest=None) -> HazardModel:
     ):
         raise ValueError("E3 evidence digest mismatch")
     payload = envelope["model"]
-    model_digest = _digest([envelope["format"], evidence, payload])
+    model_digest = _digest([model_format, evidence, payload])
     if model_digest != envelope["model_digest"]:
         raise ValueError("E3 model digest mismatch")
-    return _model(payload, evidence, model_digest)
+    return _model(payload, evidence, model_digest, action_variants=model_format == _VARIANT_FORMAT)
 
 
 def _calibration_metrics(model, rows, actions):
@@ -604,6 +618,13 @@ def _calibration_metrics(model, rows, actions):
     }
 
 
+def _arm_metadata(arm):
+    fields = {"engine": arm[0], "prefer_source": arm[1], "source_mode": arm[2] or None}
+    if len(arm) == 4:
+        fields["variant"] = arm[3] or None
+    return fields
+
+
 def _coverage(actions):
     counts = {}
     for action in actions:
@@ -613,19 +634,20 @@ def _coverage(actions):
             verified_gains=int(action.gain > 0 and action.seconds <= action.requested),
         )
     return [
-        {"engine": engine, "prefer_source": source, "source_mode": mode or None,
-         "target_gap": gap, "slice_seconds": horizon, **count}
-        for (engine, source, mode, gap, horizon), count in sorted(counts.items())
+        {**_arm_metadata(key[:-2]), "target_gap": key[-2], "slice_seconds": key[-1], **count}
+        for key, count in sorted(counts.items())
     ]
 
 
 def fit_model(harness_dirs, families, output, *, bin_seconds=0.5, max_seconds=30.0,
-              ridge=0.05, min_support_actions=3, min_support_gains=2) -> HazardModel:
+              ridge=0.05, min_support_actions=3, min_support_gains=2, action_variants=False) -> HazardModel:
     """Fit on train families, rescale on calibration families, freeze once.
 
     Logged propensities and censor flags are summarized for evidence. This is an
     observational likelihood with conditional independent censoring, without
-    propensity reweighting or a causal policy comparison.
+    propensity reweighting or a causal policy comparison. action_variants
+    fits only the supplied targeted development phases with explicit D6 modes.
+    It keeps search variant distinct from source mode in the support strata.
     """
     width = _number(bin_seconds, "bin_seconds")
     limit = _number(max_seconds, "max_seconds")
@@ -635,7 +657,10 @@ def fit_model(harness_dirs, families, output, *, bin_seconds=0.5, max_seconds=30
     if any(type(value) is not int or value < 1 for value in (min_support_actions, min_support_gains)):
         raise ValueError("decision support minima must be positive integers")
     bins = math.ceil(limit / width)
-    actions, evidence = _read_development(tuple(map(Path, harness_dirs)), Path(families))
+    actions, evidence = _read_development(
+        tuple(map(Path, harness_dirs)), Path(families), action_variants=action_variants,
+    )
+    model_format = _VARIANT_FORMAT if action_variants else _FORMAT
     train, calibration = actions["train"], actions["calibration"]
     def in_horizon(action):
         return action.gain > 0 and action.seconds <= min(limit, action.requested)
@@ -662,12 +687,12 @@ def fit_model(harness_dirs, families, output, *, bin_seconds=0.5, max_seconds=30
         "decision_support": _decision_support(train, limit),
         "min_support_actions": min_support_actions, "min_support_gains": min_support_gains,
     }
-    uncalibrated = _model(payload, "", "")
+    uncalibrated = _model(payload, "", "", action_variants=action_variants)
     expected = sum(uncalibrated._integral(row) for row in cal_risk)
     events = sum(row.event_bin is not None for row in cal_risk)
     # One prior event at unit expected exposure shrinks a small calibration set toward 1.
     payload["calibration"] = (events + 1) / (expected + 1)
-    calibrated = _model(payload, "", "")
+    calibrated = _model(payload, "", "", action_variants=action_variants)
     evidence.update({
         "settings": {"bin_seconds": width, "max_seconds": limit, "ridge": ridge},
         "calibration_before_scaling": {"events": events, "integrated_hazard": expected},
@@ -676,7 +701,7 @@ def fit_model(harness_dirs, families, output, *, bin_seconds=0.5, max_seconds=30
             "after": _calibration_metrics(calibrated, cal_risk, calibration),
         },
         "training_support": [
-            {"engine": arm[0], "prefer_source": arm[1], "source_mode": arm[2] or None,
+            {**_arm_metadata(arm),
              "observed_horizon_seconds": horizon, "actions": len(samples),
              "in_horizon_gains": sum(in_horizon(a) for a in samples)}
             for arm, samples, horizon in zip(arms, by_arm, support)
@@ -702,9 +727,9 @@ def fit_model(harness_dirs, families, output, *, bin_seconds=0.5, max_seconds=30
         },
     })
     evidence_digest = _digest(evidence)
-    model_digest = _digest([_FORMAT, evidence_digest, payload])
+    model_digest = _digest([model_format, evidence_digest, payload])
     envelope = {
-        "format": _FORMAT, "evidence": evidence, "evidence_digest": evidence_digest,
+        "format": model_format, "evidence": evidence, "evidence_digest": evidence_digest,
         "model": payload, "model_digest": model_digest,
     }
     output = Path(output)
@@ -718,7 +743,7 @@ def fit_model(harness_dirs, families, output, *, bin_seconds=0.5, max_seconds=30
     finally:
         if staged is not None:
             staged.unlink()
-    return _model(payload, evidence_digest, model_digest)
+    return _model(payload, evidence_digest, model_digest, action_variants=action_variants)
 
 
 def main():
@@ -731,12 +756,14 @@ def main():
     parser.add_argument("--ridge", type=float, default=0.05)
     parser.add_argument("--min-support-actions", type=int, default=3)
     parser.add_argument("--min-support-gains", type=int, default=2)
+    parser.add_argument("--action-variants", action="store_true",
+                        help="fit variant-specific support from targeted development traces")
     args = parser.parse_args()
     try:
         model = fit_model(args.harness_dir, args.families, args.output,
                           bin_seconds=args.bin_seconds, max_seconds=args.max_seconds,
                           ridge=args.ridge, min_support_actions=args.min_support_actions,
-                          min_support_gains=args.min_support_gains)
+                          min_support_gains=args.min_support_gains, action_variants=args.action_variants)
     except (OSError, TypeError, ValueError, KeyError, OverflowError) as exc:
         parser.error(str(exc))
     print(json.dumps({"evidence_digest": model.evidence_digest, "model_digest": model.model_digest}))

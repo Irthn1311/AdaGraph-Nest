@@ -306,3 +306,72 @@ def test_v1_artifact_and_additive_source_feature_keep_original_probability(tmp_p
     decision = Policy("E3", 0, model).choose((Action("D0", 2, False, 1.0, "cold"),), features)
     assert decision.prior_probability == model(features)
     assert decision.model_estimate is None
+
+
+
+def test_variant_aware_fit_uses_targeted_support_and_preserves_v04_fallback(campaign, tmp_path):
+    root, families = campaign
+    old_model = fit_model([root], families, tmp_path / "v04.json")
+    prior = old_model(_features(horizon=1))
+    assert load_model(tmp_path / "v04.json")(_features(horizon=1)) == prior
+    variant = Action("D6", 2, False, 1, variant="ils")
+    for profile in ("E3", "E4"):
+        controller = Policy(profile, 12, old_model, context_actions=True)
+        fallback = controller.choose((variant,), {"n": 1})
+        assert fallback.reason == f"{profile.lower()}_model_unsupported_e1"
+        assert fallback.action == variant and fallback.prior_probability is None
+
+    def trace(number, mode, **kwargs):
+        rows = _action(number, engine="D6", **kwargs)
+        dispatch = rows[0]["reported"]
+        dispatch["variant"] = mode
+        dispatch["policy_features"]["variant"] = mode
+        dispatch["action_probabilities"] = [0.25, 0.75]
+        dispatch["offered_actions"] = [
+            {"engine": "D6", "target_k": 2, "prefer_source": False, "slice_seconds": 3.0,
+             "source_mode": None, "variant": option} for option in (mode, "grid")
+        ]
+        return rows
+
+    target = tmp_path / "targeted"
+    target.mkdir()
+    _run(target, 11, "train-family", [
+        *trace(1, "base", seconds=1.4, gain=1, gain_at=0.7),
+        *trace(2, "base", seconds=2.7),
+        *trace(3, "ils", seconds=1.5, gain=3, gain_at=0.6),
+        *trace(4, "ils", seconds=2.7),
+        *trace(5, "ils", seconds=0.1, reported_censor=True),
+    ])
+    _run(target, 12, "cal-family", [
+        *trace(1, "base", seconds=1.8),
+        *trace(2, "ils", seconds=1.5, gain=2, gain_at=0.7),
+    ])
+
+    output = tmp_path / "v05.json"
+    fit_model([target], families, output, action_variants=True,
+              min_support_actions=2, min_support_gains=1)
+    assert json.loads(output.read_bytes())["format"] == "agn.r07.e3.v3"
+    model = load_model(output)
+    base = {**_features(engine="D6", horizon=1.0), "variant": "base"}
+    ils = {**base, "variant": "ils"}
+    assert model.decision_estimate(base)["conditional_mean_gain"] == 1.0
+    estimate = model.decision_estimate(ils)
+    assert estimate["conditional_mean_gain"] == 3.0
+    assert estimate["known_training_outcomes"] == 2
+    with pytest.raises(ValueError, match="training exposure"):
+        model(ils | {"variant": "grid"})
+    with pytest.raises(ValueError, match="explicit D6 variant"):
+        model(_features(engine="D6", horizon=1))
+    with pytest.raises(ValueError, match="feature schema"):
+        fit_model([target], families, tmp_path / "ambiguous.json")
+
+
+def test_variant_outcome_requires_matching_dispatch_and_offered_action():
+    rows = _action(1, engine="D6", seconds=2.0)
+    dispatch = rows[0]["reported"]
+    with pytest.raises(ValueError, match="explicit D6 variant"):
+        list(_actions(_jsonl(rows), action_variants=True))
+    dispatch["variant"] = "ils"
+    dispatch["policy_features"]["variant"] = "base"
+    with pytest.raises(ValueError, match="dispatch variant"):
+        list(_actions(_jsonl(rows), action_variants=True))

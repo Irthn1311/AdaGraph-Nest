@@ -46,8 +46,11 @@ def _run_action(args, supervisor, sandbox, problem_path, action, lease, worker_e
         argv.extend(("--d5-search", args.d5_search))
         if args.d5_graph != "reference":
             argv.extend(("--d5-graph", args.d5_graph))
-    if action.engine == "D6" and args.d6_variant != "base":
-        argv.extend(("--d6-variant", args.d6_variant))
+    variant = action.variant or args.d6_variant
+    if action.engine == "D6" and variant != "base":
+        argv.extend(("--d6-variant", variant))
+    if args.bottleneck_profile and source_path is not None:
+        argv.append("--bottleneck-profile")
     if action.engine == "D2" and args.d2_verifier_fallback:
         argv.append("--d2-verifier-fallback")
     if action.engine == "D3" and args.d3_retained_crop:
@@ -124,7 +127,7 @@ def _policy_model(path):
     return load_model(path)
 
 
-def _action_menu(args, planned, best_n, upper, allocation, archive):
+def _action_menu(args, planned, best_n, upper, allocation, archive, completed_guides):
     from .adaptive import Action
 
     def source_available(engine, target):
@@ -133,19 +136,27 @@ def _action_menu(args, planned, best_n, upper, allocation, archive):
             ranking=args.source_ranking,
         )
         mode = None
-        if args.exploration_rate > 0 or args.policy_model is not None:
+        if args.exploration_rate > 0 or args.policy_model is not None or args.action_menu != "legacy":
             mode = "cold" if raw is None else ("same_engine" if receipt.source_engine == engine else "cross_engine")
         return raw is not None, receipt.source_n or 0, mode
 
-    def option(engine, target, warm, seconds, mode):
-        return Action(engine, target, warm, seconds) if mode is None else Action(
-            engine, target, warm, seconds, source_mode=mode if warm else "cold",
-        )
+    def option(engine, target, warm, seconds, mode, variant=None):
+        if mode is not None and not warm:
+            mode = "cold"
+        if variant is None and args.action_menu == "v05" and engine == "D6":
+            variant = args.d6_variant
+        return Action(engine, target, warm, seconds, source_mode=mode, variant=variant)
 
     available, best_source_n, mode = source_available(planned.engine, planned.target_k)
     first = option(planned.engine, planned.target_k, planned.prefer_source and available, allocation, mode)
+    if args.action_menu == "d6-pair":
+        # Target, source, and budget are shared by both variants, so matched
+        # policy comparisons isolate the choice of search variant.
+        return tuple(option("D6", first.target_k, first.prefer_source, allocation, mode, variant)
+                     for variant in ("ils", "guided")), best_source_n, {}
     if args.policy == "E0" and args.exploration_rate == 0.0:
-        return (first,), best_source_n
+        if args.action_menu == "legacy":
+            return (first,), best_source_n, {}
     options = [first]
     for engine in args.engine_list:
         warm, source_n, mode = source_available(engine, planned.target_k)
@@ -166,7 +177,33 @@ def _action_menu(args, planned, best_n, upper, allocation, archive):
     short = round(0.72 * allocation, 6)
     if short >= (2.2 if planned.engine == "D3" else 1.0):
         options.append(option(planned.engine, planned.target_k, first.prefer_source, short, first.source_mode))
-    return tuple(dict.fromkeys(options)), best_source_n
+    if args.action_menu == "v05" and "D6" in args.engine_list:
+        short = round(0.72 * allocation, 6)
+        for target in dict.fromkeys((planned.target_k, alternate)):
+            if target <= best_n:
+                continue
+            warm, source_n, mode = source_available("D6", target)
+            best_source_n = max(best_source_n, source_n)
+            for variant in ("ils", "opportunity", "guided", "restart", "combined"):
+                options.append(option("D6", target, False, allocation, mode, variant))
+                if warm:
+                    options.append(option("D6", target, True, allocation, mode, variant))
+                if short >= 1.0:
+                    options.append(option("D6", target, warm, short, mode, variant))
+    menu = tuple(dict.fromkeys(options))
+    guides = {}
+    if completed_guides:
+        for action in menu:
+            if action.variant not in {"guided", "combined"} or not action.prefer_source:
+                continue
+            raw, receipt = archive.select(action.engine, action.target_k, enabled=True,
+                                          same_engine=args.sharing == "own", ranking=args.source_ranking)
+            if raw is None:
+                continue
+            summary = completed_guides.get((action.target_k, sha256(raw).hexdigest()))
+            if summary is not None:
+                guides[action] = summary
+    return menu, best_source_n, guides
 
 def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, started, invocation_phases):
     # Lazy import keeps the fixed-target invocation independent of the archive.
@@ -174,15 +211,23 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
     from .transfer import CandidateArchive
 
     with invocation_phases.measure("target_bound"):
-        bound = judge_model_bounds(problem)
+        if args.bound_profile == "certified":
+            from .v05_bounds import certified_bounds
+            bound = certified_bounds(problem)
+            _log("certified_bound", upper=bound.upper, model_id=bound.policy_id,
+                 methods=[{"method": c.method, "upper": c.upper} for c in bound.certificates])
+        else:
+            bound = judge_model_bounds(problem)
     local_upper = bound.upper if bound.policy_id == supervisor.best.token.model_id else None
     upper = min(local_upper if local_upper is not None else sys.maxsize,
                 args.max_target_k if args.max_target_k is not None else sys.maxsize)
     schedule = TargetSchedule(args.engine_list, start=args.target_k, upper=upper, seed=args.seed)
     archive = CandidateArchive(problem, capacity=4)
     policy = Policy(args.policy, args.seed, _policy_model(args.policy_model),
-                    exploration_rate=args.exploration_rate)
+                    exploration_rate=args.exploration_rate, context_actions=args.action_menu != "legacy",
+                    decision_objective=args.decision_objective)
     stagnant_actions = 0
+    completed_guides = {}
     static_features = {
         "kit_area_fraction": float(min(1, problem.a_kit_interval[0] / (problem.L * problem.W))),
         "piece_types": len(problem.pieces),
@@ -214,19 +259,22 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
             break
         phases = PhaseProfile(args.phase_profile)
         with phases.measure("policy_select"):
-            options, source_n = _action_menu(args, planned, b_j, upper, allocation, archive)
+            menu_started = monotonic()
+            options, source_n, guides = _action_menu(args, planned, b_j, upper, allocation, archive, completed_guides)
             observed = {
                 **static_features, "n": b_j,
                 "gap_to_bound": None if local_upper is None else local_upper - b_j,
                 "seconds_remaining": budget.deadline - now,
                 "elapsed_fraction": min(1.0, (now - started) / args.seconds),
-                "available_source_n": source_n, "stagnation_actions": stagnant_actions,
+                "available_source_n": source_n, "stagnation_actions": stagnant_actions, "guided_actions": guides,
             }
+            inference_started = monotonic()
             decision = policy.choose(options, observed)
+            inference_seconds = monotonic() - inference_started
         selected = decision.action
         if selected not in options:
             raise ProtocolError("policy selected an action outside the legal menu")
-        action = ScheduledAction(selected.engine, selected.target_k, planned.seed, selected.prefer_source)
+        action = ScheduledAction(selected.engine, selected.target_k, planned.seed, selected.prefer_source, selected.variant)
         lease_end = now + selected.slice_seconds
         lease = supervisor.dispatch(until=lease_end, cpu_tokens=1, memory_bytes=args.job_memory_mib << 20)
         if lease is None:
@@ -256,12 +304,17 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
              verification_reserve_seconds=verify_seconds,
              policy_profile=args.policy, policy_features=decision.features, propensity=decision.propensity,
              policy_reason=decision.reason, eligible_action_count=len(options), selected_at=now,
+             executed_variant=action.variant or (args.d6_variant if action.engine == "D6" else None),
+             stagnation_actions=stagnant_actions,
+             policy_seconds=inference_seconds, action_menu_seconds=inference_started - menu_started,
+             rule_context=decision.rule_context, guide=decision.guided_intent,
+             guided_option_count=len(guides),
              prior_probability=decision.prior_probability,
              action_probabilities=decision.action_probabilities, exploration_rate=decision.exploration_rate,
              exploration_selected=decision.exploration_selected, model_estimate=decision.model_estimate,
              source_selection=None if selection is None else asdict(selection),
              offered_actions=[asdict(option) for option in options]
-             if args.policy != "E0" or args.exploration_rate > 0 else None)
+             if args.policy != "E0" or args.exploration_rate > 0 or args.action_menu != "legacy" else None)
         # Reserve a readback interval between job cleanup and lease expiry.
         harvest_reserve = min(0.10, selected.slice_seconds * 0.08)
         worker_end = lease.until - harvest_reserve
@@ -272,6 +325,22 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
         )
         if tail is not None:
             tail.record(action.target_k, verify_elapsed, outcome)
+        if args.bottleneck_profile and source_raw is not None:
+            with phases.measure("bottleneck_receipt_read"):
+                try:
+                    report = json.loads(read_bounded_file(trial / "bottleneck-summary.json", 65536))
+                    summary = report["summary"]
+                    source_digest = sha256(source_raw).hexdigest()
+                    if (report["action_id"] != lease.action_id or report["source_sha256"] != source_digest
+                            or report["target_k"] != action.target_k or report["problem_digest"] != problem.problem_digest):
+                        raise ContractError("bottleneck summary identity mismatch")
+                    if summary is not None:
+                        intent = summary.get("recommendation", {}).get("action")
+                        if intent in {"try_local_release", "expand_pool", "diversify_pool", "prioritize_supported"}:
+                            completed_guides[action.target_k, source_digest] = summary
+                    _log("bottleneck", **report)
+                except (OSError, ValueError, TypeError, KeyError):
+                    _log("bottleneck", action_id=lease.action_id, status="unavailable")
         if source_raw is not None:
             try:
                 with phases.measure("source_receipt_read"):
@@ -309,7 +378,11 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
             "worker_timeout", "verify_timeout", "worker_failure", "verify_error", "verification_cutoff", "verify_reserve", "skipped",
         )
         observation_seconds = commit_at - now if args.policy == "E4" and commit_at is not None else duration
-        policy.observe(decision, gain=gain, seconds=observation_seconds, censored=censored)
+        if args.action_menu != "legacy":
+            policy.observe(decision, gain=gain, seconds=duration, censored=censored,
+                           time_to_gain=None if commit_at is None else commit_at - now, mature=not censored)
+        else:
+            policy.observe(decision, gain=gain, seconds=observation_seconds, censored=censored)
         _log("action_outcome", action_id=lease.action_id, engine=action.engine, gain=gain, seconds=duration,
              time_to_gain=None if commit_at is None else commit_at - now, censored=censored, outcome=outcome,
              verification_drain_seconds=verify_elapsed,
@@ -386,12 +459,16 @@ def _arguments():
     cli.add_argument("--seed", type=int, default=0)
     cli.add_argument("--sharing", choices=("off", "own", "on"), default="on")
     cli.add_argument("--phase-profile", action="store_true")
+    cli.add_argument("--bound-profile", choices=("area", "certified"), default="area")
+    cli.add_argument("--action-menu", choices=("legacy", "v05", "d6-pair"), default="legacy")
+    cli.add_argument("--decision-objective", choices=("gain_rate", "expected_gain"), default="gain_rate")
+    cli.add_argument("--bottleneck-profile", action="store_true")
     cli.add_argument("--policy", choices=("E0", "E1", "E2", "E3", "E4"), default="E0")
     cli.add_argument("--policy-model", type=Path)
     cli.add_argument("--exploration-rate", type=float, default=0.0)
     cli.add_argument("--source-ranking", choices=("incumbent", "pose_space"), default="incumbent")
     cli.add_argument("--d3-retained-crop", action="store_true")
-    cli.add_argument("--d6-variant", choices=("base", "ils", "grid"), default="base")
+    cli.add_argument("--d6-variant", choices=("base", "ils", "grid", "opportunity", "guided", "restart", "combined"), default="base")
     cli.add_argument("--runtime-profile", choices=("base", "measured"), default="base")
     cli.add_argument("--slice-profile", choices=("fixed", "adaptive"), default="fixed")
     cli.add_argument("--d2-verifier-fallback", action="store_true")
@@ -410,6 +487,8 @@ def _arguments():
     args.engine_list = (args.engine,) if args.engine else tuple(args.engines.split(","))
     if any(engine not in ENGINES for engine in args.engine_list) or len(set(args.engine_list)) != len(args.engine_list):
         cli.error("select distinct engine names from D0 through D6")
+    if args.action_menu == "d6-pair" and (not args.anytime or args.engine_list != ("D6",)):
+        cli.error("the matched variant menu requires standalone anytime D6")
     if args.target_k is None:
         if not args.anytime:
             cli.error("fixed-target mode requires --target-k")

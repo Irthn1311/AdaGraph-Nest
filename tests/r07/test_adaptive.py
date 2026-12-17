@@ -247,3 +247,119 @@ def test_e4_does_not_share_updates_across_source_modes_and_ignores_late_gain_as_
     assert Policy("E4", 1, Model()).choose(
         (shared,), CONTEXT
     ).model_estimate["online_hazard_multiplier"] == 1.0
+
+
+
+def test_context_rules_change_variant_target_source_and_duration_after_mature_misses():
+    short = Action("D6", 5, True, 2.0, source_mode="same_engine", variant="ils")
+    full = Action("D6", 5, True, 4.0, source_mode="same_engine", variant="ils")
+    cold = Action("D6", 5, False, 4.0, source_mode="cold", variant="ils")
+    base = Action("D6", 5, True, 4.0, source_mode="same_engine", variant="base")
+    jump = Action("D6", 6, False, 4.0, source_mode="cold", variant="ils")
+    menu = (COLD, full, short, base, cold, jump)
+    observation = {**CONTEXT, "seconds_remaining": 20}
+    rules = Policy("E1", 3, context_actions=True)
+    first = rules.choose(menu, observation)
+    assert first.action == short and first.reason == "e1_context_actions"
+
+    # Early termination, and a censored wait, do not mature into failed attempts.
+    rules.observe(first, gain=0, seconds=0.2, censored=True)
+    rules.observe(first, gain=0, seconds=0.2, censored=False)
+    assert rules.choose(menu, observation) == first
+
+    rules.observe(first, gain=0, seconds=2.0, censored=False)
+    second = rules.choose(menu, observation)
+    assert second.action == base
+    assert second.rule_context == {"mature_misses_since_gain": 1}
+    rules.observe(second, gain=0, seconds=1.5, censored=False, mature=True)
+    assert rules.choose(menu, {**observation, "seconds_remaining": 6}).action == cold
+    third = rules.choose(menu, observation)
+    assert third.action == jump and third.rule_context == {"mature_misses_since_gain": 2}
+    rules.observe(third, gain=1, seconds=3.0, time_to_gain=1.0, censored=True)
+    next_decision = rules.choose((jump, full), {**observation, "n": 5})
+    assert next_decision.action == jump
+    assert next_decision.rule_context == {"mature_misses_since_gain": 0}
+
+
+def test_variant_is_part_of_joint_action_identity_and_pre_dispatch_features():
+    base = Action("D6", 5, False, 2.0, variant="base")
+    ils = Action("D6", 5, False, 2.0, variant="ils")
+    menu = (base, ils, base)
+    policy = Policy("E1", 42, context_actions=True, exploration_rate=0.4)
+    decisions = [policy.choose(menu, CONTEXT) for _ in range(30)]
+    assert {d.action for d in decisions} == {base, ils}
+    for d in decisions:
+        assert d.action_probabilities == pytest.approx((0.2, 0.8))
+        assert d.propensity == pytest.approx(0.2 if d.action == base else 0.8)
+        assert d.features["variant"] == d.action.variant
+    assert "variant" not in Policy("E0", 1).choose((OTHER,), CONTEXT).features
+    with pytest.raises(ValueError, match="variant"):
+        Action("D6", 5, False, 2.0, variant="")
+
+
+def test_context_e4_counts_only_observed_exposure_and_keeps_variant_updates_local():
+    base = Action("D6", 5, False, 2.0, variant="base")
+    ils = Action("D6", 5, False, 2.0, variant="ils")
+    policy = Policy("E4", 1, lambda _: 0.5, context_actions=True)
+    old = policy.choose((ils,), CONTEXT)
+    policy.observe(old, gain=0, seconds=0.5, censored=True)
+    after = policy.choose((ils,), CONTEXT)
+    assert after.reason == "e4_online_hazard"
+    assert after.model_estimate["decision_score"] < old.model_estimate["decision_score"]
+    assert after.rule_context == {"mature_misses_since_gain": 0}
+    assert policy.choose((base,), CONTEXT).model_estimate["decision_score"] == (
+        old.model_estimate["decision_score"]
+    )
+    with pytest.raises(ValueError, match="time_to_gain"):
+        policy.observe(after, gain=1, seconds=1.0, time_to_gain=1.1, censored=True)
+    policy.observe(after, gain=1, seconds=3.0, time_to_gain=0.5, censored=True)
+    assert policy.choose((ils,), CONTEXT).model_estimate["decision_score"] > (
+        old.model_estimate["decision_score"]
+    )
+
+
+def test_context_objective_can_compare_whole_slice_expectation_or_rate():
+    short = Action("D6", 5, False, 1.0, variant="ils")
+    long = Action("D6", 5, False, 4.0, variant="ils")
+
+    def scorer(features):
+        return 0.6 if features["slice_seconds"] > 1 else 0.3
+
+    menu = (short, long)
+    common = {"profile": "E3", "seed": 19, "model": scorer, "context_actions": True}
+    assert Policy(**common).choose(menu, CONTEXT).action == short
+    expected = Policy(**common, decision_objective="expected_gain").choose(menu, CONTEXT)
+    assert expected.action == long
+    assert expected.model_estimate == {"decision_objective": "expected_gain", "decision_score": 0.6}
+
+
+
+def test_scoped_s8_intent_prioritizes_only_the_ready_matching_action():
+    regular = Action("D6", 5, True, 2.0, variant="ils")
+    guided = Action("D5", 5, True, 2.0, variant="guided")
+    other_target = Action("D5", 6, True, 2.0, variant="guided")
+    unbound_variant = Action("D5", 5, True, 2.0)
+    summary = {
+        "version": 1, "target_k": 5, "scope_digest": "a" * 64, "receipt_digest": "b" * 64,
+        "recommendation": {"role": "repair", "action": "try_local_release",
+                           "type_indices": [0], "old_uids": ["old0"]},
+    }
+    menu = (regular, guided, other_target, unbound_variant)
+    policy = Policy("E1", 1, context_actions=True)
+    context = {**CONTEXT, "guided_actions": {guided: summary, other_target: summary,
+                                             unbound_variant: summary}}
+    decision = policy.choose(menu, context)
+    assert decision.action == guided
+    assert decision.guided_intent == {
+        "scope_digest": "a" * 64, "receipt_digest": "b" * 64,
+        "role": "repair", "action": "try_local_release",
+    }
+    assert decision.propensity == 1.0 and decision.action_probabilities == (0, 1, 0, 0)
+    assert "old_uids" not in decision.features and "guided_actions" not in decision.features
+    assert policy.choose((regular, other_target), context).guided_intent is None
+    assert policy.choose((regular, unbound_variant), context).action == regular
+    assert Policy("E1", 1).choose(menu, context).guided_intent is None
+    corrupt = {**summary, "receipt_digest": "not-a-digest"}
+    assert policy.choose(menu, {**context, "guided_actions": {guided: corrupt}}).action == regular
+    policy.observe(decision, gain=0, seconds=2.0, censored=True)
+    assert policy.choose(menu, context).action == regular

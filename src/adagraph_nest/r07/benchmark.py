@@ -218,8 +218,8 @@ def _read_arms(items, base):
         if not {"input", "seed", "seconds"} <= used:
             raise ValueError(f"{arm_id} argv must bind input, seed and seconds")
         mode = record.get("mode", "fixed")
-        if mode not in ("fixed", "anytime"):
-            raise ValueError(f"{arm_id} mode must be fixed or anytime")
+        if mode not in ("fixed", "anytime", "external"):
+            raise ValueError(f"{arm_id} mode must be fixed, anytime or external")
         if mode == "anytime":
             if "--anytime" not in argv or not any(
                 arg in ("--engine", "--engines") or arg.startswith(("--engine=", "--engines="))
@@ -230,6 +230,8 @@ def _read_arms(items, base):
                 arg == "--target-k" or arg.startswith("--target-k=") for arg in argv[1:]
             ):
                 raise ValueError(f"{arm_id} anytime argv cannot bind a fixed target")
+        elif mode == "external" and "target_k" in used:
+            raise ValueError(f"{arm_id} external complete-kit arm cannot bind a fixed target")
         elif "--anytime" in argv:
             raise ValueError(f"{arm_id} must declare mode anytime to use --anytime")
         cwd = _path(base, record["cwd"], f"{arm_id} cwd") if "cwd" in record else None

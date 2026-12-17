@@ -6,7 +6,7 @@ import math
 from random import Random
 from time import perf_counter_ns
 
-from . import continuous
+from . import continuous, v05_opportunity
 from .continuous import (
     _Expired, _Footprint, _GAP, _Layout, _PAD, _check_time,
     _fit_shift, _footprint, _import_source, _initialize, _neighbors, _proposal, _wall_penalty,
@@ -15,7 +15,7 @@ from .problem import Pose, Problem
 
 
 class D6Profile:
-    """Per-action counters and wall times. Incident times are nested in other phases."""
+    """Per-action counters and wall times. Sweep includes its mechanism phases."""
 
     def __init__(self) -> None:
         self._counts: Counter[str] = Counter()
@@ -39,8 +39,11 @@ class D6Profile:
         try:
             return fn(*args)
         finally:
-            self._wall_ns[name] += perf_counter_ns() - start
-            self._calls[name] += 1
+            self._record_phase(name, start)
+
+    def _record_phase(self, name: str, start_ns: int) -> None:
+        self._wall_ns[name] += perf_counter_ns() - start_ns
+        self._calls[name] += 1
 
     def layout(self, problem, poses, vertices, deadline):
         return self.measure("layout_build", _ProfiledLayout, problem, poses, vertices, deadline, self)
@@ -119,10 +122,11 @@ def _loss(layout: _Layout, deadline: float) -> float:
     return loss
 
 
-def _candidates(layout, i, problem, offsets, step, angle_step, rng, slack):
+def _candidates(layout, i, problem, offsets, step, angle_step, rng, slack, blocker=None):
     pose, shape = layout.poses[i], layout.shapes[i]
     if layout.pairs[i]:
-        blocker = max(layout.pairs[i], key=lambda j: (layout.pairs[i][j], -j))
+        if blocker is None:
+            blocker = max(layout.pairs[i], key=lambda j: (layout.pairs[i][j], -j))
         bounds = layout.shapes[blocker].bounds
         for dx, dy in _shift_options(shape.bounds, bounds, problem, _GAP + _PAD):
             if dx or dy:
@@ -136,9 +140,29 @@ def _candidates(layout, i, problem, offsets, step, angle_step, rng, slack):
     yield from _neighbors(pose, shape, offsets, problem, step, angle_step, rng)
 
 
-def _directed_sweep(layout, frozen, problem, vertices, step, angle_step, rng, slack, deadline) -> bool:
+def _directed_sweep(
+    layout, frozen, problem, vertices, step, angle_step, rng, slack, deadline,
+    mechanisms=None, profile=None,
+) -> bool:
+    def measure(name, fn, *args):
+        return fn(*args) if profile is None else profile.measure(name, fn, *args)
+
+    order = _violation_order(layout, frozen, deadline)
+    probes = degrees = None
+    if mechanisms is not None:
+        # Use the ordinary violation order to sample opportunities in every arm.
+        if mechanisms.opportunity:
+            probes = measure("opportunity_sample", v05_opportunity.InsertionOpportunities.sample,
+                             layout, problem, order, deadline)
+            if profile is not None:
+                profile.count("opportunity_probes", len(probes.probes))
+        if mechanisms.guided:
+            guided_order, degrees = measure("guided_order", v05_opportunity.graph_order, layout, order, deadline)
+            if profile is not None and guided_order != order:
+                profile.count("guided_order_changes")
+            order = guided_order
     changed = False
-    for i in _violation_order(layout, frozen, deadline):
+    for i in order:
         _check_time(deadline)
         best_score = layout.score(i, layout.walls[i], layout.pairs[i], deadline)
         if not best_score:
@@ -146,23 +170,67 @@ def _directed_sweep(layout, frozen, problem, vertices, step, angle_step, rng, sl
         offsets = vertices[layout.poses[i].type_index]
         seen = set()
         best = None
-        for moved, shape in _candidates(layout, i, problem, offsets, step, angle_step, rng, slack):
+        best_risk = None
+        opportunity_changed = False
+        rng_before_lookahead = None
+        lookahead_start = None
+        available = ()
+        if probes is not None and probes.probes:
+            available = measure("opportunity_available", probes.available_after_removal, i, deadline)
+        blocker = None
+        if degrees is not None and len(layout.pairs[i]) > 1:
+            pairs = layout.pairs[i]
+            blocker = measure("guided_blocker", v05_opportunity.graph_blocker, pairs, degrees)
+            if profile is not None and blocker != max(pairs, key=lambda j: (pairs[j], -j)):
+                profile.count("guided_blocker_changes")
+        for moved, shape in _candidates(layout, i, problem, offsets, step, angle_step, rng, slack, blocker):
             _check_time(deadline)
             coordinates = (moved.anchor_x_mm, moved.anchor_y_mm, moved.theta_rad)
             if coordinates in seen:
                 continue
             seen.add(coordinates)
             wall = _wall_penalty(shape, problem)
-            if 2 * wall >= best_score:
+            compare_ties = bool(available) and best is not None
+            if 2 * wall > best_score or (2 * wall == best_score and not compare_ties):
                 continue
             pairs = layout.incident(i, shape, deadline)
             score = layout.score(i, wall, pairs, deadline)
             if score < best_score:
                 best_score, best = score, (moved, shape, wall, pairs)
+                best_risk = None
+                opportunity_changed = False
+                if not score and available:
+                    best_risk = measure("opportunity_rank", v05_opportunity.blocker_risk,
+                                        shape.bounds, available, deadline)
+                    if best_risk:
+                        # The baseline stops here. Extra candidates may consume
+                        # RNG draws that should not affect later neighborhoods.
+                        rng_before_lookahead = rng.getstate()
+                        if profile is not None:
+                            lookahead_start = perf_counter_ns()
+                        continue
                 if not best_score:
                     break
+            elif compare_ties and score == best_score:
+                if best_risk is None:
+                    best_risk = measure("opportunity_rank", v05_opportunity.blocker_risk,
+                                        best[1].bounds, available, deadline)
+                risk = measure("opportunity_rank", v05_opportunity.blocker_risk, shape.bounds, available, deadline)
+                if risk < best_risk:
+                    best_risk, best = risk, (moved, shape, wall, pairs)
+                    opportunity_changed = True
+                    if not best_score and not risk:
+                        break
+        if rng_before_lookahead is not None:
+            rng.setstate(rng_before_lookahead)
+        if lookahead_start is not None:
+            profile._record_phase("opportunity_lookahead", lookahead_start)
         if best is not None:
             layout.move(i, *best, deadline=deadline)
+            if probes is not None and probes.probes:
+                measure("opportunity_update", probes.update, i, best[1].bounds, deadline)
+            if opportunity_changed and profile is not None:
+                profile.count("opportunity_move_changes")
             changed = True
     return changed
 
@@ -219,13 +287,18 @@ def _kick(problem, layout, frozen, vertices, rng, size, slack, deadline):
     return poses
 
 
-def _run_ils(problem, quotas, vertices, geometry, base_step, deadline, seed, source, profile):
+def _run_ils(problem, quotas, vertices, geometry, base_step, deadline, seed, source, profile, mechanisms=None):
     rng = Random(seed)
     build = _Layout if profile is None else profile.layout
     check = _proposal if profile is None else profile.proposal
 
     def measure(name, fn, *args):
         return fn(*args) if profile is None else profile.measure(name, fn, *args)
+
+    if profile is not None and mechanisms is not None:
+        for name in ("opportunity", "guided", "restart"):
+            if getattr(mechanisms, name):
+                profile.count(f"{name}_enabled")
 
     def initialize(initial, restart, cutoff):
         if profile is not None:
@@ -249,19 +322,30 @@ def _run_ils(problem, quotas, vertices, geometry, base_step, deadline, seed, sou
                 layout = build(problem, poses, vertices, cutoff)
                 if proposal := check(geometry, layout, cutoff):
                     return proposal, proposal
+            progress = None
+            if kicks and mechanisms is not None and mechanisms.restart:
+                start_loss = _loss(layout, cutoff) if basin else best_loss
+                progress = v05_opportunity.RestartProgress(start_loss)
             for level in range(7):
                 step = base_step / 2**level
                 angle_step = (math.pi / 6) / 1.5**level
+                level_loss = math.inf
                 for _ in range(2):
                     changed = measure("sweep", _directed_sweep, layout, frozen, problem, vertices, step,
-                                      angle_step, rng, slack if level == 0 else None, cutoff)
+                                      angle_step, rng, slack if level == 0 else None, cutoff, mechanisms, profile)
                     if changed and (proposal := check(geometry, layout, cutoff)):
                         return proposal, proposal
                     if (loss := _loss(layout, cutoff)) < best_loss:
                         best_poses, best_loss = tuple(layout.poses), loss
+                    level_loss = min(level_loss, loss)
                     measure("reweight", layout.reweight, cutoff)
                     if not changed:
                         break
+                if progress is not None and level < 6 and measure("restart_decision", progress.stalled, level_loss):
+                    if profile is not None:
+                        profile.count("restart_early_kick" if basin < kicks else "restart_early_reinitialize")
+                        profile.count("restart_levels_skipped", 6 - level)
+                    break
         return (), best_poses
 
     if source:

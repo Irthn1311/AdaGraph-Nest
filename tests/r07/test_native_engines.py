@@ -1,11 +1,12 @@
 """W4 adapter checks. Configure AGN_R07_D2_EXE and AGN_R07_D3_PYTHON for native probes."""
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from fractions import Fraction
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
+from tempfile import mkdtemp
 from time import monotonic
 
 import pytest
@@ -49,6 +50,69 @@ def test_native_closed_crop_checks_original_quota_and_contact():
 @pytest.mark.parametrize("second", [disk("b", 1, 9.99, 3), disk("b", 1, 9.99, 1498)])
 def test_native_crop_rejects_too_close_or_no_common_vertical_shift(second):
     assert native.crop_d3(TWO_DISKS, (disk("a", 0, 3, 3), second), deadline=monotonic() + 2) == ()
+
+
+def test_native_retained_y_fit_uses_only_complete_kits_and_keeps_strict_checks():
+    # Only the two near disks complete a kit inside the first optimal x window.
+    strip = (disk("a", 0, 3, 3), disk("b", 1, 10, 3), disk("surplus", 0, 7000, 1500))
+    assert native.crop_d3(TWO_DISKS, strip, deadline=monotonic() + 2) == ()
+    poses = native.crop_d3(TWO_DISKS, strip, deadline=monotonic() + 2, retained_y_only=True)
+    assert tuple(pose.uid for pose in poses) == ("a", "b")
+    assert verify_bytes(TWO_DISKS, serialize(TWO_DISKS, poses)).n == 1
+
+    for second in (disk("b", 1, 9.99, 3), disk("b", 1, 10, 1498)):
+        assert native.crop_d3(
+            TWO_DISKS, (strip[0], second, strip[2]), deadline=monotonic() + 2, retained_y_only=True,
+        ) == ()
+
+
+@dataclass
+class _Exited:
+    status: str = "exited"
+    returncode: int = 0
+    deadline_met: bool = True
+
+
+@pytest.mark.parametrize(("gap_shortfall", "byte_verdict"), [
+    (0, "VALID"), (2**-20, "VALID"), (2**-19, "INVALID"),
+])
+@pytest.mark.parametrize("enabled", [False, True])
+def test_d2_certificate_fallback_at_exact_gap_thresholds(tmp_path, monkeypatch, gap_shortfall, byte_verdict, enabled):
+    second_x = 10 - gap_shortfall
+    original = (disk("a", 0, 3, 3), disk("b", 1, second_x, 3))
+    raw = serialize(TWO_DISKS, original)
+    expected = verify_bytes(TWO_DISKS, raw)
+    assert expected.verdict == byte_verdict
+    assert native._strict_sheet(TWO_DISKS, original, monotonic() + 2) == (gap_shortfall == 0)
+
+    def fake_invocation(argv, *, cwd, **kwargs):
+        certificate = {"bins": [{"id": 0, "copies": 1, "items": [
+            {"id": pose.type_index, "x": pose.anchor_x_mm, "y": pose.anchor_y_mm,
+             "angle": 0, "mirror": False}
+            for pose in original
+        ]}]}
+        native._json_file(cwd / "backend-result.json", certificate)
+        return _Exited()
+
+    backend = tmp_path / "test-binary"
+    backend.touch()
+    monkeypatch.setattr(native.packing_direct, "WINDOWS_BINARY_SHA256", sha256(b"").hexdigest())
+    monkeypatch.setattr(native, "run_invocation", fake_invocation)
+    poses = native.run_d2(
+        TWO_DISKS, target_k=1, deadline=monotonic() + 2, seed=42, sandbox=tmp_path,
+        backend_path=backend, allow_verifier_fallback=enabled,
+    )
+    receipt = json.loads(next(tmp_path.glob("d2-*/receipt.json")).read_bytes())
+    assert bool(poses) == (gap_shortfall == 0 or enabled and byte_verdict == "VALID")
+    if enabled and gap_shortfall:
+        verification = receipt["local_byte_verification"]
+        assert verification["verdict"] == byte_verdict
+        assert verification["byte_sha256"] == sha256(raw).hexdigest()
+        assert verification["wa_interval"] == (list(map(str, expected.wa_interval)) if poses else None)
+    else:
+        assert "local_byte_verification" not in receipt
+    if poses:
+        assert serialize(TWO_DISKS, poses) == raw
 
 
 @pytest.mark.parametrize("run", [native.run_d2, native.run_d3])
@@ -170,3 +234,76 @@ def test_native_d3_short_deadline_reaps_and_rejects_late_results(tmp_path):
     assert receipt["invocation"]["termination_requested"]
     assert receipt["invocation"]["cleanup_confirmed"]
     assert receipt["invocation"]["job_memory_limit_bytes"] == native.JOB_MEMORY_BYTES
+
+
+@pytest.mark.parametrize(("profile", "fallback", "kits"), [
+    ("strict", False, 0), ("strict", True, 2), ("slack", False, 2),
+])
+def test_d2_pinned_set_000000_boundary(tmp_path, profile, fallback, kits):
+    source = os.environ.get("AGN_R07_D2_S5_CASE")
+    if not source:
+        pytest.skip("authorized set_000000 probe input is not configured")
+    problem = parse(Path(source).read_bytes())
+    assert problem.source_sha256 == "9ca66088c7a4171280de7b3fb00b8c330e8f3cbe343439dc042834d3dfc7972f"
+    backend, sandbox, existing = native_paths(tmp_path, "d2", f"d2-boundary-{profile}-fallback-{fallback}")
+    poses = native.run_d2(
+        problem, target_k=2, deadline=monotonic() + 6, seed=13, sandbox=sandbox,
+        backend_path=backend, profile=profile, allow_verifier_fallback=fallback,
+    )
+    (path,) = set(sandbox.glob("*/receipt.json")) - existing
+    receipt = json.loads(path.read_bytes())
+    assert receipt["invocation"]["returncode"] == 0
+    assert receipt["invocation"]["deadline_met"]
+    assert receipt["returned_k"] == kits
+    assert receipt["outcome"] == ("candidate" if kits else "no_strict_sheet_candidate")
+    if not kits:
+        assert poses == ()
+        return
+    raw = serialize(problem, poses)
+    verified = verify_bytes(problem, raw)
+    (path.parent / "candidate-bytes.json").write_bytes(raw)
+    (path.parent / "local-verification.json").write_text(json.dumps(asdict(verified), default=str), encoding="utf-8")
+    assert verified.verdict == "VALID" and verified.n == kits
+    if fallback:
+        assert receipt["candidate_acceptance"] == "local_byte_verifier"
+        assert receipt["local_byte_verification"]["byte_sha256"] == verified.byte_sha256
+
+
+@pytest.mark.parametrize(("height", "initialized"), [(1502, False), (1502.125, True)])
+def test_d3_pinned_fixed_orientation_exact_fit_probe(tmp_path, height, initialized):
+    python, sandbox, _ = native_paths(tmp_path, "d3", f"d3-fixed-exact-{height}")
+    sandbox.mkdir(parents=True, exist_ok=True)
+    folder = Path(mkdtemp(dir=sandbox)).resolve()
+    data = native._d3_input(EXACT, 2, 42, 1, gap_mm=1, wall_mm=0)
+    data["height_mm"] = height
+    data["items"][0]["allowed_orientations"] = [0]
+    data["config"]["max_evaluations"] = 100
+    native._json_file(folder / "instance.json", data)
+    package_root = Path(native.__file__).resolve().parents[2]
+    result = native.run_invocation(
+        [str(python.resolve()), "-I", "-c",
+         "import sys; sys.path.insert(0, sys.argv[1]); "
+         "from adagraph_nest.r07.native_engines import _spyrrow_child; _spyrrow_child()",
+         str(package_root)],
+        cwd=folder, stdout_path=folder / "stdout.log", stderr_path=folder / "stderr.log",
+        wall_seconds=5, job_memory_limit_bytes=native.JOB_MEMORY_BYTES,
+    )
+    native._json_file(folder / "invocation.json", asdict(result))
+    assert result.status == "exited" and result.deadline_met
+    if not initialized:
+        assert result.returncode != 0
+        assert "initial placement" in (folder / "stderr.log").read_text()
+        return
+    assert result.returncode == 0
+    strip = native._d3_candidate(EXACT, 2, (folder / "backend-result.json").read_bytes())
+    assert all(pose.theta_rad == 0 for pose in strip)
+    assert abs(Fraction(strip[0].anchor_x_mm) - Fraction(strip[1].anchor_x_mm)) > Fraction(6001, 2)
+    assert strip[0].anchor_y_mm != strip[1].anchor_y_mm
+    assert native.crop_d3(EXACT, strip, deadline=monotonic() + 2) == ()
+    poses = native.crop_d3(EXACT, strip, deadline=monotonic() + 2, retained_y_only=True)
+    assert len(poses) == 1 and poses[0].anchor_y_mm == 0
+    raw = serialize(EXACT, poses)
+    verified = verify_bytes(EXACT, raw)
+    (folder / "candidate.json").write_bytes(raw)
+    (folder / "local-verification.json").write_text(json.dumps(asdict(verified), default=str), encoding="utf-8")
+    assert verified.verdict == "VALID" and verified.n == 1

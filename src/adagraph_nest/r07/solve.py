@@ -18,7 +18,8 @@ from .isolated_verify import IsolatedVerifier
 from .phase_profile import PhaseProfile
 from .problem import MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, ContractError, parse
 from .runner import run_invocation
-from .supervisor import Budget, Limits, Phase, ProtocolError, Supervisor
+from .runtime_budget import VerificationTail, invocation_budget
+from .supervisor import Limits, Phase, ProtocolError, Supervisor
 from .target_schedule import ScheduledAction, TargetSchedule
 
 
@@ -43,12 +44,21 @@ def _run_action(args, supervisor, sandbox, problem_path, action, lease, worker_e
         argv.append("--phase-profile")
     if action.engine == "D5":
         argv.extend(("--d5-search", args.d5_search))
+        if args.d5_graph != "reference":
+            argv.extend(("--d5-graph", args.d5_graph))
+    if action.engine == "D6" and args.d6_variant != "base":
+        argv.extend(("--d6-variant", args.d6_variant))
+    if action.engine == "D2" and args.d2_verifier_fallback:
+        argv.append("--d2-verifier-fallback")
+    if action.engine == "D3" and args.d3_retained_crop:
+        argv.append("--d3-retained-crop")
     frame_path = sandbox / "proposal.bin"
     remaining = worker_end - monotonic()
     queued = False
     cleanup_confirmed = True
     outcome = "skipped"
     commit_at = None
+    verify_elapsed = None
     if remaining > 0:
         with phases.measure("worker_job"):
             result = run_invocation(
@@ -89,6 +99,7 @@ def _run_action(args, supervisor, sandbox, problem_path, action, lease, worker_e
     if cleanup_confirmed:
         supervisor.reaped(lease.action_id)
     if queued:
+        verify_started = monotonic()
         with phases.measure("verification_drain"):
             while supervisor.phase is not Phase.FINALIZE:
                 decision = supervisor.poll()
@@ -101,7 +112,8 @@ def _run_action(args, supervisor, sandbox, problem_path, action, lease, worker_e
                 sleep(0.001)
             else:
                 outcome = "verification_cutoff"
-    return outcome, commit_at
+        verify_elapsed = monotonic() - verify_started
+    return outcome, commit_at, verify_elapsed
 
 
 def _policy_model(path):
@@ -118,30 +130,43 @@ def _action_menu(args, planned, best_n, upper, allocation, archive):
     def source_available(engine, target):
         raw, receipt = archive.select(
             engine, target, enabled=args.sharing != "off", same_engine=args.sharing == "own",
+            ranking=args.source_ranking,
         )
-        return raw is not None, receipt.source_n or 0
+        mode = None
+        if args.exploration_rate > 0 or args.policy_model is not None:
+            mode = "cold" if raw is None else ("same_engine" if receipt.source_engine == engine else "cross_engine")
+        return raw is not None, receipt.source_n or 0, mode
 
-    available, best_source_n = source_available(planned.engine, planned.target_k)
-    first = Action(planned.engine, planned.target_k, planned.prefer_source and available, allocation)
-    if args.policy == "E0":
+    def option(engine, target, warm, seconds, mode):
+        return Action(engine, target, warm, seconds) if mode is None else Action(
+            engine, target, warm, seconds, source_mode=mode if warm else "cold",
+        )
+
+    available, best_source_n, mode = source_available(planned.engine, planned.target_k)
+    first = option(planned.engine, planned.target_k, planned.prefer_source and available, allocation, mode)
+    if args.policy == "E0" and args.exploration_rate == 0.0:
         return (first,), best_source_n
     options = [first]
     for engine in args.engine_list:
-        warm, source_n = source_available(engine, planned.target_k)
+        warm, source_n, mode = source_available(engine, planned.target_k)
         best_source_n = max(best_source_n, source_n)
-        options.append(Action(engine, planned.target_k, False, allocation))
+        options.append(option(engine, planned.target_k, False, allocation, mode))
         if warm:
-            options.append(Action(engine, planned.target_k, True, allocation))
+            options.append(option(engine, planned.target_k, True, allocation, mode))
+        short = round(0.65 * allocation, 6)
+        if args.exploration_rate > 0 and short >= (2.2 if engine == "D3" else 1.0):
+            options.append(option(engine, planned.target_k, False, short, mode))
+            if warm:
+                options.append(option(engine, planned.target_k, True, short, mode))
     alternate = min(upper, best_n + (2 if planned.target_k == best_n + 1 and best_n else 1))
     if alternate > best_n and alternate != planned.target_k:
-        warm, source_n = source_available(planned.engine, alternate)
+        warm, source_n, mode = source_available(planned.engine, alternate)
         best_source_n = max(best_source_n, source_n)
-        options.append(Action(planned.engine, alternate, warm, allocation))
+        options.append(option(planned.engine, alternate, warm, allocation, mode))
     short = round(0.72 * allocation, 6)
     if short >= (2.2 if planned.engine == "D3" else 1.0):
-        options.append(Action(planned.engine, planned.target_k, first.prefer_source, short))
+        options.append(option(planned.engine, planned.target_k, first.prefer_source, short, first.source_mode))
     return tuple(dict.fromkeys(options)), best_source_n
-
 
 def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, started, invocation_phases):
     # Lazy import keeps the fixed-target invocation independent of the archive.
@@ -155,7 +180,9 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
                 args.max_target_k if args.max_target_k is not None else sys.maxsize)
     schedule = TargetSchedule(args.engine_list, start=args.target_k, upper=upper, seed=args.seed)
     archive = CandidateArchive(problem, capacity=4)
-    policy = Policy(args.policy, args.seed, _policy_model(args.policy_model))
+    policy = Policy(args.policy, args.seed, _policy_model(args.policy_model),
+                    exploration_rate=args.exploration_rate)
+    stagnant_actions = 0
     static_features = {
         "kit_area_fraction": float(min(1, problem.a_kit_interval[0] / (problem.L * problem.W))),
         "piece_types": len(problem.pieces),
@@ -164,6 +191,7 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
         "vertex_count": sum(len(p.vertices or ()) for p in problem.pieces),
         "upper": local_upper,
     }
+    tail = VerificationTail(budget.verify_seconds) if args.runtime_profile == "measured" else None
     outcome = "skipped"
     stop_reason = "dispatch_reserve"
     while supervisor.phase is Phase.DISPATCH_OPEN:
@@ -173,7 +201,13 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
             stop_reason = "configured_target_cap" if upper == args.max_target_k else "local_model_bound"
             break
         now = monotonic()
-        lease_end = min(now + args.action_seconds, budget.deadline - budget.verify_seconds
+        verify_seconds = budget.verify_seconds if tail is None else tail.reserve(max(planned.target_k, min(upper, b_j + (1 if args.policy == "E0" else 2))))
+        if tail is not None:
+            supervisor.set_verification_reserve(verify_seconds)
+        action_seconds = args.action_seconds
+        if args.slice_profile == "adaptive" and b_j == 0:
+            action_seconds = min(action_seconds, max(2.75, action_seconds * 0.65))
+        lease_end = min(now + action_seconds, budget.deadline - verify_seconds
                         - budget.finish_reserve(len(supervisor.best.raw)) - 0.05)
         allocation = lease_end - now
         if allocation < 0.85:
@@ -186,7 +220,7 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
                 "gap_to_bound": None if local_upper is None else local_upper - b_j,
                 "seconds_remaining": budget.deadline - now,
                 "elapsed_fraction": min(1.0, (now - started) / args.seconds),
-                "available_source_n": source_n,
+                "available_source_n": source_n, "stagnation_actions": stagnant_actions,
             }
             decision = policy.choose(options, observed)
         selected = decision.action
@@ -200,10 +234,17 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
         trial = sandbox / f"action-{lease.action_id:04d}"
         trial.mkdir()
         with phases.measure("archive_select"):
-            source_raw, receipt = archive.select(
-                action.engine, action.target_k, enabled=args.sharing != "off" and action.prefer_source,
-                same_engine=args.sharing == "own",
-            )
+            enabled = args.sharing != "off" and action.prefer_source
+            if args.source_ranking == "pose_space":
+                source_raw, receipt, selection = archive.select_with_replay(
+                    action.engine, action.target_k, enabled=enabled, same_engine=args.sharing == "own",
+                    ranking=args.source_ranking,
+                )
+            else:
+                source_raw, receipt = archive.select(
+                    action.engine, action.target_k, enabled=enabled, same_engine=args.sharing == "own",
+                )
+                selection = None
         source_path = None
         source_confirmed = False
         if source_raw is not None:
@@ -212,16 +253,25 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
                 source_path.write_bytes(source_raw)
         _log("dispatch", action_id=lease.action_id, engine=action.engine, target_k=action.target_k,
              seed=action.seed, b_j=lease.b_j, allocation_seconds=selected.slice_seconds, transfer=asdict(receipt),
+             verification_reserve_seconds=verify_seconds,
              policy_profile=args.policy, policy_features=decision.features, propensity=decision.propensity,
              policy_reason=decision.reason, eligible_action_count=len(options), selected_at=now,
              prior_probability=decision.prior_probability,
-             offered_actions=[asdict(option) for option in options] if args.policy != "E0" else None)
+             action_probabilities=decision.action_probabilities, exploration_rate=decision.exploration_rate,
+             exploration_selected=decision.exploration_selected, model_estimate=decision.model_estimate,
+             source_selection=None if selection is None else asdict(selection),
+             offered_actions=[asdict(option) for option in options]
+             if args.policy != "E0" or args.exploration_rate > 0 else None)
         # Reserve a readback interval between job cleanup and lease expiry.
         harvest_reserve = min(0.10, selected.slice_seconds * 0.08)
         worker_end = lease.until - harvest_reserve
         search_end = worker_end - min(0.33, selected.slice_seconds * 0.22)
-        outcome, commit_at = _run_action(args, supervisor, trial, problem_path, action, lease, worker_end,
-                                         search_end, source_path, started, phases)
+        outcome, commit_at, verify_elapsed = _run_action(
+            args, supervisor, trial, problem_path, action, lease, worker_end, search_end,
+            source_path, started, phases,
+        )
+        if tail is not None:
+            tail.record(action.target_k, verify_elapsed, outcome)
         if source_raw is not None:
             try:
                 with phases.measure("source_receipt_read"):
@@ -235,6 +285,12 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
             except (OSError, ValueError, TypeError, KeyError):
                 _log("transfer_result", action_id=lease.action_id, status="unconfirmed")
         if outcome == "committed":
+            if source_confirmed and args.source_ranking == "pose_space":
+                archive.observe_retention(
+                    receipt.as_imported(), action_id=lease.action_id,
+                    passed_pose_count=observation.get("passed_pose_count"),
+                    retained_positions_in_proposal=observation.get("retained_positions_in_proposal"),
+                )
             try:
                 with phases.measure("archive_validate_store"):
                     stored = archive.record(
@@ -247,14 +303,16 @@ def _run_anytime(args, supervisor, budget, problem, problem_path, sandbox, start
                  b_C=supervisor.best.n, elapsed_seconds=monotonic()-started, source_archived=stored,
                  byte_sha256=supervisor.best.token.byte_sha256)
         gain = supervisor.best.n - lease.b_j
+        stagnant_actions = 0 if gain else stagnant_actions + 1
         duration = monotonic() - now
         censored = outcome in (
-            "worker_timeout", "verify_timeout", "worker_failure", "verify_error", "verification_cutoff", "skipped",
+            "worker_timeout", "verify_timeout", "worker_failure", "verify_error", "verification_cutoff", "verify_reserve", "skipped",
         )
         observation_seconds = commit_at - now if args.policy == "E4" and commit_at is not None else duration
         policy.observe(decision, gain=gain, seconds=observation_seconds, censored=censored)
         _log("action_outcome", action_id=lease.action_id, engine=action.engine, gain=gain, seconds=duration,
              time_to_gain=None if commit_at is None else commit_at - now, censored=censored, outcome=outcome,
+             verification_drain_seconds=verify_elapsed,
              source_requested=source_raw is not None, source_handoff=source_confirmed)
         phases.write(trial / "parent-action-phases.json")
         if supervisor.has_cleanup_pending:
@@ -273,7 +331,8 @@ def _run(args, started, sandbox):
     label = args.engine_list[0] if len(args.engine_list) == 1 else "portfolio"
     _log("invocation_start", engine=label, engines=args.engine_list, target_k=args.target_k, seed=args.seed,
          mode="anytime" if args.anytime else "fixed", native_profile=args.native_profile, sharing=args.sharing,
-         policy_profile=args.policy, d5_search=args.d5_search,
+         policy_profile=args.policy, d5_search=args.d5_search, d5_graph=args.d5_graph,
+         d6_variant=args.d6_variant,
          problem_digest=problem.problem_digest, source_sha256=problem.source_sha256,
          solver_wall_budget=args.seconds, worker_memory_mib=args.job_memory_mib)
     problem_path = sandbox / "problem.json"
@@ -281,12 +340,8 @@ def _run(args, started, sandbox):
         problem_path.write_bytes(raw)
     span = args.seconds
     memory = args.job_memory_mib << 20
-    budget = Budget(
-        deadline=started + span, dispatch_until=started + (0.90 if args.anytime else 0.40) * span,
-        verify_seconds=min(6.0, span * 0.20) if args.anytime else 0.26 * span,
-        reap_seconds=0.025 * span, emit_fixed_seconds=0.02 * span,
-        emit_seconds_per_byte=1.0e-8, safety_seconds=0.025 * span,
-    )
+    budget = invocation_budget(started, span, anytime=args.anytime, measured=args.runtime_profile == "measured")
+    _log("runtime_budget", profile=args.runtime_profile, slice_profile=args.slice_profile, **asdict(budget))
     with phases.measure("supervisor_bootstrap"):
         supervisor = Supervisor(
             problem, budget=budget, limits=Limits(worker_cpu_tokens=1, worker_memory_bytes=memory),
@@ -301,7 +356,7 @@ def _run(args, started, sandbox):
         outcome = "skipped"
         if lease is not None:
             source = args.source_snapshot.resolve() if args.source_snapshot is not None else None
-            outcome, _ = _run_action(args, supervisor, sandbox, problem_path, action, lease,
+            outcome, _, _ = _run_action(args, supervisor, sandbox, problem_path, action, lease,
                                      started + span * 0.58, started + span * 0.51, source, started, phases)
         else:
             _log("worker_skipped", reason="dispatch_reserve")
@@ -333,7 +388,15 @@ def _arguments():
     cli.add_argument("--phase-profile", action="store_true")
     cli.add_argument("--policy", choices=("E0", "E1", "E2", "E3", "E4"), default="E0")
     cli.add_argument("--policy-model", type=Path)
-    cli.add_argument("--d5-search", choices=("ordered", "quorum"), default="ordered")
+    cli.add_argument("--exploration-rate", type=float, default=0.0)
+    cli.add_argument("--source-ranking", choices=("incumbent", "pose_space"), default="incumbent")
+    cli.add_argument("--d3-retained-crop", action="store_true")
+    cli.add_argument("--d6-variant", choices=("base", "ils", "grid"), default="base")
+    cli.add_argument("--runtime-profile", choices=("base", "measured"), default="base")
+    cli.add_argument("--slice-profile", choices=("fixed", "adaptive"), default="fixed")
+    cli.add_argument("--d2-verifier-fallback", action="store_true")
+    cli.add_argument("--d5-graph", choices=("reference", "lazy", "spatial", "compact"), default="reference")
+    cli.add_argument("--d5-search", choices=("ordered", "quorum", "compact"), default="ordered")
     cli.add_argument("--job-memory-mib", type=int, default=512)
     cli.add_argument("--backend-path", type=Path, help="Backend executable for one selected native engine")
     cli.add_argument("--d2-path", type=Path)
@@ -342,6 +405,8 @@ def _arguments():
     cli.add_argument("--work-dir", type=Path, help="Existing directory for a retained run sandbox")
     cli.add_argument("--source-snapshot", type=Path, help="Source for a fixed-target action")
     args = cli.parse_args()
+    if not 0 <= args.exploration_rate <= 1 or (args.exploration_rate and not args.anytime):
+        cli.error("exploration requires anytime mode and a rate in [0, 1]")
     args.engine_list = (args.engine,) if args.engine else tuple(args.engines.split(","))
     if any(engine not in ENGINES for engine in args.engine_list) or len(set(args.engine_list)) != len(args.engine_list):
         cli.error("select distinct engine names from D0 through D6")

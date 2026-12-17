@@ -5,6 +5,7 @@ from collections import OrderedDict
 from contextlib import contextmanager
 from dataclasses import dataclass
 from fractions import Fraction
+from sys import getsizeof
 from time import perf_counter_ns
 from typing import Callable, Generic, Literal, TypeVar
 
@@ -12,8 +13,10 @@ from .problem import ContractError, Pose
 from .search_geometry import Relation, SearchGeometry, TransformedShape
 from .state import _pose_bits
 
-GraphMode = Literal["lazy", "eager", "spatial", "incremental", "reuse"]
-GRAPH_MODES = ("lazy", "eager", "spatial", "incremental", "reuse")
+GraphMode = Literal["lazy", "eager", "spatial", "incremental", "reuse", "compact"]
+GRAPH_MODES = ("lazy", "eager", "spatial", "incremental", "reuse", "compact")
+COMPACT_MAX_VERTICES = 2048
+COMPACT_MAX_PAIRS = 16384
 K = TypeVar("K")
 V = TypeVar("V")
 
@@ -56,6 +59,17 @@ class GraphMetrics:
     search_conflict_prunes: int = 0
     search_forward_prunes: int = 0
     search_unresolved_completions: int = 0
+    compact_build_ns: int = 0
+    compact_vertices: int = 0
+    compact_pair_checks: int = 0
+    compact_box_prunes: int = 0
+    compact_cache_hits: int = 0
+    compact_fallbacks: int = 0
+    compact_fallback_reason: str | None = None
+    compact_mask_bytes: int = 0
+    compact_conflict_edges: int = 0
+    compact_unknown_edges: int = 0
+    compact_search_extensions: int = 0
 
     @property
     def non_pair_ns(self) -> int:
@@ -111,15 +125,23 @@ class GraphWorkspace:
 
     Incremental retains immutable geometry only across builds. Reuse retains
     one graph with its own bounded edge table. A different exact domain evicts
-    the retained graph. The entry limit applies independently to primitives
-    and to each indexed edge table.
+    the retained graph. Compact combines spatial and primitive reuse, and
+    retains one completed mask table keyed by the ordered eligible geometry.
+    The entry limit applies independently to primitives and each edge cache.
     """
 
-    def __init__(self, mode: GraphMode, *, max_entries: int = 8192):
+    def __init__(
+        self, mode: GraphMode, *, max_entries: int = 8192,
+        compact_max_vertices: int = COMPACT_MAX_VERTICES, compact_max_pairs: int = COMPACT_MAX_PAIRS,
+    ):
         if mode not in GRAPH_MODES or type(max_entries) is not int or max_entries < 1:
             raise ContractError("invalid graph profile or entry limit")
+        if any(type(n) is not int or n < 1 for n in (compact_max_vertices, compact_max_pairs)):
+            raise ContractError("invalid compact graph limit")
         self._mode = mode
         self._max_entries = max_entries
+        self._compact_limits = (compact_max_vertices, compact_max_pairs)
+        self._compact: tuple[tuple, _CompactRows] | None = None
         self._primitives: _BoundedCache[tuple, TransformedShape | Relation] = _BoundedCache(max_entries)
         self._primitive_scope: tuple[str, str, str] | None = None
         self._graph = None
@@ -136,7 +158,47 @@ class GraphWorkspace:
         scope = ("r07-reference-pose-predicates-v1", problem_digest, policy_digest)
         if scope != self._primitive_scope:
             self._primitives.entries.clear()
+            self._compact = None
             self._primitive_scope = scope
+
+
+@dataclass(frozen=True, slots=True)
+class _CompactRows:
+    conflicts: tuple[int, ...]
+    unresolved: tuple[int, ...]
+    vertices: int
+    conflict_edges: int
+    unknown_edges: int
+
+    def record(self, metrics: GraphMetrics) -> None:
+        metrics.compact_vertices = self.vertices
+        metrics.compact_conflict_edges = self.conflict_edges
+        metrics.compact_unknown_edges = self.unknown_edges
+        # Count tuple storage and distinct row integer objects only.
+        rows = {id(row): row for table in (self.conflicts, self.unresolved) for row in table}
+        metrics.compact_mask_bytes = (
+            getsizeof(self.conflicts) + getsizeof(self.unresolved)
+            + sum(map(getsizeof, rows.values()))
+        )
+
+    def component_sizes(self) -> tuple[int, ...]:
+        """Count candidate-only interaction components, including UNKNOWN edges."""
+        remaining = sum(1 << i for i, (a, b) in enumerate(zip(self.conflicts, self.unresolved)) if a or b)
+        sizes = [1] * (self.vertices - remaining.bit_count())
+        while remaining:
+            pending = remaining & -remaining
+            remaining ^= pending
+            size = 0
+            while pending:
+                bit = pending & -pending
+                pending ^= bit
+                i = bit.bit_length() - 1
+                fresh = (self.conflicts[i] | self.unresolved[i]) & remaining
+                pending |= fresh
+                remaining ^= fresh
+                size += 1
+            sizes.append(size)
+        return tuple(sorted(sizes, reverse=True))
 
 
 def _pose_key(pose: Pose) -> tuple[int, str, str, str]:
@@ -171,6 +233,31 @@ class _SpatialIndex:
         return indices
 
 
+def _nearby_pairs(shapes, members, gap: Fraction, check, metrics: GraphMetrics | None):
+    """Yield potential neighbors in original predicate operand order."""
+    ordered = sorted(members, key=lambda i: shapes[i].bbox[0])
+    left = [shapes[i].bbox[0] for i in ordered]
+    for offset, i in enumerate(ordered):
+        check()
+        _, bottom, right, top = shapes[i].bbox
+        stop = bisect_left(left, right + gap, lo=offset + 1)
+        skipped = len(ordered) - stop
+        top_with_gap = top + gap
+        bottom_with_gap = bottom - gap
+        for cursor in range(offset + 1, stop):
+            check()
+            j = ordered[cursor]
+            _, other_bottom, _, other_top = shapes[j].bbox
+            if other_bottom >= top_with_gap or other_top <= bottom_with_gap:
+                skipped += 1
+            else:
+                yield (i, j) if i < j else (j, i)
+        if metrics is not None:
+            metrics.spatial_index_prunes += skipped
+            metrics.spatial_certificates += skipped
+            metrics.compatible_certificates += skipped
+
+
 class _ProfileGeometry:
     def __init__(self, geometry: SearchGeometry, workspace: GraphWorkspace, gap: Fraction):
         self.geometry = geometry
@@ -182,7 +269,7 @@ class _ProfileGeometry:
         ws = self.workspace
         # A graph can outlive the workspace's current geometry policy. It can
         # still evaluate fresh predicates, but cannot use a different partition.
-        if ws.mode == "incremental" and self.primitive_scope == ws._primitive_scope:
+        if ws.mode in ("incremental", "compact") and self.primitive_scope == ws._primitive_scope:
             return ws._primitives
         return None
 
@@ -232,7 +319,7 @@ class _ProfileGeometry:
                 if metrics is not None:
                     metrics.primitive_pair_hits += 1
                 return value
-        if self.workspace.mode == "spatial":
+        if self.workspace.mode in ("spatial", "compact"):
             # Outward rational boxes separated on either axis by the exact
             # gap certify compatibility. Overlap supplies no verdict.
             a, b, gap = first.bbox, second.bbox, self.gap

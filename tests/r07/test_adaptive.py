@@ -71,6 +71,34 @@ def test_e2_reward_uses_verified_gain_and_cost_with_context():
     assert policy.choose((COLD, OTHER), observation).action == COLD
 
 
+@pytest.mark.parametrize("profile,rate", [("E0", 1.0), ("E1", 0.5), ("E2", 0.5)])
+def test_deliberate_exploration_is_reproducible_with_joint_menu_support(profile, rate):
+    distinct = (COLD, WARM, OTHER, Action("D0", 6, False, 2.0), Action("D0", 5, False, 1.0))
+    menu = distinct + (WARM,)
+    first = Policy(profile, 23, exploration_rate=rate)
+    second = Policy(profile, 23, exploration_rate=rate)
+    n = len(distinct)
+    greedy = COLD if profile == "E0" else WARM
+    base_epsilon = 0.25 if profile == "E2" else 0.0
+    expected = tuple(rate / n + (1 - rate) * (
+        base_epsilon / n + (1 - base_epsilon) * (action == greedy)
+    ) for action in distinct)
+    decisions = [first.choose(menu, CONTEXT) for _ in range(160)]
+    assert decisions == [second.choose(menu, CONTEXT) for _ in decisions]
+    assert {decision.action for decision in decisions if decision.exploration_selected} == set(distinct)
+    for decision in decisions:
+        assert decision.action_probabilities == pytest.approx(expected)
+        assert decision.propensity == pytest.approx(expected[distinct.index(decision.action)])
+        assert (decision.reason == "deliberate_exploration") is decision.exploration_selected
+    assert first.choose((WARM, WARM), CONTEXT).propensity == 1.0
+
+
+def test_invalid_exploration_rate():
+    for rate in (-0.1, 1.1, True, float("nan")):
+        with pytest.raises(ValueError, match="exploration_rate"):
+            Policy("E1", 1, exploration_rate=rate)
+
+
 def test_features_are_allowlisted_and_match_the_scorer():
     called = []
 
@@ -175,3 +203,47 @@ def test_e4_calibration_bounds_after_many_observed_events():
     for _ in range(100):
         policy.observe(policy.choose((COLD,), CONTEXT), gain=0, seconds=2.0, censored=False)
     assert policy.choose((challenger, COLD), CONTEXT).action == COLD
+
+
+def test_trained_magnitude_changes_ranking_and_support_fallback_has_no_prior():
+    shared = Action("D6", 5, True, 2.0, source_mode="shared")
+
+    class Model:
+        def __call__(self, features):
+            return self.decision_estimate(features)["probability"]
+
+        def decision_estimate(self, features):
+            if features["target_gap"] != 1:
+                raise ValueError("unsupported target gap")
+            if features.get("source_mode") == "shared":
+                return {"probability": 0.25, "conditional_mean_gain": 2.0}
+            return {"probability": 0.40, "conditional_mean_gain": 1.0}
+
+    policy = Policy("E3", 1, Model())
+    decision = policy.choose((COLD, shared), CONTEXT)
+    assert decision.action == shared and decision.features["source_mode"] == "shared"
+    assert decision.prior_probability == 0.25
+    assert decision.model_estimate["decision_expected_gain_per_second"] == 0.25
+    fallback = policy.choose((COLD, Action("D0", 7, False, 2.0)), CONTEXT)
+    assert fallback.reason == "e3_model_unsupported_e1"
+    assert fallback.prior_probability is None and fallback.model_estimate is None
+
+
+def test_e4_does_not_share_updates_across_source_modes_and_ignores_late_gain_as_event():
+    shared = Action("D0", 5, True, 2.0, source_mode="shared")
+    own = Action("D0", 5, True, 2.0, source_mode="own")
+
+    class Model:
+        def __call__(self, features):
+            return 0.30
+
+        def decision_estimate(self, features):
+            return {"probability": 0.30, "conditional_mean_gain": 1.0}
+
+    policy = Policy("E4", 1, Model())
+    policy.observe(policy.choose((shared,), CONTEXT), gain=1, seconds=2.1, censored=False)
+    assert policy.choose((shared,), CONTEXT).model_estimate["online_hazard_multiplier"] < 1.0
+    assert policy.choose((own,), CONTEXT).model_estimate["online_hazard_multiplier"] == 1.0
+    assert Policy("E4", 1, Model()).choose(
+        (shared,), CONTEXT
+    ).model_estimate["online_hazard_multiplier"] == 1.0

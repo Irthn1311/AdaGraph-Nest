@@ -59,7 +59,11 @@ def main() -> int:
     cli.add_argument("--native-profile", choices=("strict", "slack"), default="strict")
     cli.add_argument("--source-snapshot", type=Path)
     cli.add_argument("--phase-profile", action="store_true")
-    cli.add_argument("--d5-search", choices=("ordered", "quorum"), default="ordered")
+    cli.add_argument("--d6-variant", choices=("base", "ils", "grid"), default="base")
+    cli.add_argument("--d2-verifier-fallback", action="store_true")
+    cli.add_argument("--d3-retained-crop", action="store_true")
+    cli.add_argument("--d5-graph", choices=("reference", "lazy", "spatial", "compact"), default="reference")
+    cli.add_argument("--d5-search", choices=("ordered", "quorum", "compact"), default="ordered")
     args = cli.parse_args()
     # The engine lease represents one compute lane. Set library defaults
     # before importing NumPy/GEOS-dependent engines inside this child only.
@@ -77,15 +81,35 @@ def main() -> int:
             return 0
         settings = {}
         search_metrics = None
+        build_metrics = None
+        d6_metrics = None
         if args.engine in ("D2", "D3"):
             settings.update(sandbox=Path.cwd(), backend_path=args.backend_path, profile=args.native_profile)
-        elif args.engine == "D5" and (args.d5_search != "ordered" or profile.enabled):
-            from .graph_profiles import GraphMetrics
+            if args.engine == "D2" and args.d2_verifier_fallback:
+                settings["allow_verifier_fallback"] = True
+            if args.engine == "D3" and args.d3_retained_crop:
+                settings["retained_y_only"] = True
+        elif args.engine == "D6" and (args.d6_variant != "base" or profile.enabled):
+            from .d6_ils import D6Profile
+
+            d6_metrics = D6Profile() if profile.enabled else None
+            settings.update(variant=args.d6_variant, profile=d6_metrics)
+        elif args.engine == "D5" and (
+            args.d5_search != "ordered" or args.d5_graph != "reference" or profile.enabled
+        ):
+            from .graph_profiles import GraphMetrics, GraphWorkspace
 
             search_metrics = GraphMetrics() if profile.enabled else None
-            settings.update(search_strategy=args.d5_search, metrics=search_metrics)
+            build_metrics = GraphMetrics() if profile.enabled else None
+            workspace = None if args.d5_graph == "reference" else GraphWorkspace(args.d5_graph)
+            settings.update(search_strategy=args.d5_search, metrics=search_metrics, workspace=workspace,
+                            build_metrics=build_metrics)
         with profile.measure("engine_search"):
             poses = run(problem, target_k=args.target_k, deadline=args.deadline, seed=args.seed, source=source, **settings)
+        if d6_metrics is not None:
+            Path("d6-search-phases.json").write_text(json.dumps(d6_metrics.as_dict()), encoding="utf-8")
+        if build_metrics is not None:
+            Path("d5-build-phases.json").write_text(json.dumps(asdict(build_metrics)), encoding="utf-8")
         if search_metrics is not None:
             Path("d5-search-phases.json").write_text(json.dumps(asdict(search_metrics)), encoding="utf-8")
         if source_sha256 is not None:

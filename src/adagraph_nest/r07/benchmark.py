@@ -256,7 +256,7 @@ def _read_manifest(raw, base):
     _fields(data, "manifest", (
         "version", "dataset", "setup", "wall_seconds", "solver_seconds", "seeds", "cases", "arms",
     ), ("cleanup_reserve_seconds", "job_memory_limit_bytes", "job_affinity_mask",
-        "dataset_metadata", "order", "recheck_seconds", "recheck_memory_limit_bytes", "code_commit"))
+        "dataset_metadata", "order", "recheck_seconds", "recheck_memory_limit_bytes", "code_commit", "sample_working_set"))
     if type(data["version"]) is not int or data["version"] != 1:
         raise ValueError("unsupported manifest version")
     _string(data["dataset"], "dataset")
@@ -297,7 +297,11 @@ def _read_manifest(raw, base):
     for label, values in (("seed", seeds), ("case id", [c.id for c in cases]), ("arm id", [a.id for a in arms])):
         if len(values) != len(set(values)):
             raise ValueError(f"duplicate {label}")
+    sample_working_set = data.get("sample_working_set", False)
+    if type(sample_working_set) is not bool:
+        raise ValueError("sample_working_set must be boolean")
     budget = dict(
+        **({"sample_working_set": True} if sample_working_set else {}),
         wall_seconds=wall, cleanup_reserve_seconds=reserve,
         job_memory_limit_bytes=cap, job_affinity_mask=mask,
     )

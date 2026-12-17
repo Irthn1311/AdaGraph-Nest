@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 import math
 from random import Random
 from time import monotonic
+from typing import TYPE_CHECKING
 
 from shapely.errors import GEOSException
 from shapely.geometry import Point, Polygon
@@ -12,6 +13,9 @@ from shapely.geometry import Point, Polygon
 from . import search_geometry
 from .problem import Pose, Problem
 from .state import GeometryPolicy
+
+if TYPE_CHECKING:
+    from .d6_ils import D6Profile
 
 
 # A small proxy buffer gives the search a gradient at uncertain boundaries.
@@ -208,10 +212,10 @@ def _proposal(
     return poses
 
 
-def _initialize(
+def _import_source(
     problem: Problem, quotas: tuple[int, ...], source: tuple[Pose, ...],
-    rng: Random, restart: int, deadline: float,
-) -> list[Pose]:
+    deadline: float,
+) -> tuple[list[Pose], list[int], set[str]]:
     poses = []
     remaining = list(quotas)
     used = set()
@@ -236,6 +240,14 @@ def _initialize(
         poses.append(pose)
         used.add(pose.uid)
         remaining[i] -= 1
+    return poses, remaining, used
+
+
+def _initialize(
+    problem: Problem, quotas: tuple[int, ...], source: tuple[Pose, ...],
+    rng: Random, restart: int, deadline: float,
+) -> list[Pose]:
+    poses, remaining, used = _import_source(problem, quotas, source, deadline)
 
     warm = bool(poses)
     total = sum(quotas)
@@ -292,13 +304,19 @@ def _improve_sweep(
 
 def run_d6(
     problem: Problem, *, target_k: int, deadline: float, seed: int, source: tuple[Pose, ...] = (),
+    variant: str = "base", profile: "D6Profile | None" = None,
 ) -> tuple[Pose, ...]:
     """Search for a strict full-quota proposal until the local monotonic deadline.
 
     The source supplies movable starting poses. Missing copies are added even
     if the result overlaps. An empty return carries no infeasibility claim.
     The parent still needs independent verification of the serialized bytes.
+    ``ils`` opts into directed iterated local search with warm-cluster attempts.
+    ``grid`` uses the base neighborhoods with a bounding-box broad phase for the proxy.
+    A fresh profile collects diagnostics for either variant within its budget.
     """
+    if variant not in ("base", "ils", "grid"):
+        raise ValueError(f"unknown D6 variant: {variant!r}")
     if type(target_k) is not int or target_k < 1 or not math.isfinite(deadline):
         return ()
     try:
@@ -324,21 +342,46 @@ def run_d6(
         policy = GeometryPolicy("sheet", (0, 0, problem.L, problem.W))
         geometry = search_geometry.SearchGeometry(problem, policy)
         base_step = max(2.0, min(problem.L, problem.W) / max(10, 4 * math.sqrt(sum(quotas))))
+        if variant == "ils":
+            from .d6_ils import _run_ils
+
+            return _run_ils(problem, quotas, vertices, geometry, base_step, deadline, seed, source, profile)
+
+        if variant == "grid":
+            from .d6_grid import GridLayout
+
+        check = _proposal if profile is None else profile.proposal
 
         def attempt(initial: tuple[Pose, ...], rng: Random, restart: int, cutoff: float) -> tuple[Pose, ...]:
-            poses = _initialize(problem, quotas, initial, rng, restart, cutoff)
-            layout = _Layout(problem, poses, vertices, cutoff)
-            if proposal := _proposal(geometry, layout, cutoff):
+            if profile is None:
+                poses = _initialize(problem, quotas, initial, rng, restart, cutoff)
+                layout = (GridLayout if variant == "grid" else _Layout)(problem, poses, vertices, cutoff)
+            else:
+                profile.count("warm_attempts" if initial else "cold_attempts")
+                poses = profile.measure("initialize", _initialize, problem, quotas, initial, rng, restart, cutoff)
+                if variant == "grid":
+                    layout = profile.measure("layout_build", GridLayout, problem, poses, vertices, cutoff, profile)
+                else:
+                    layout = profile.layout(problem, poses, vertices, cutoff)
+            if proposal := check(geometry, layout, cutoff):
                 return proposal
             order = list(range(len(poses)))
             for level in range(9):
                 step = base_step / 2**level
                 angle_step = (math.pi / 6) / 1.5**level
                 for _ in range(3):
-                    changed = _improve_sweep(layout, order, problem, vertices, step, angle_step, rng, cutoff)
-                    if changed and (proposal := _proposal(geometry, layout, cutoff)):
+                    if profile is None:
+                        changed = _improve_sweep(layout, order, problem, vertices, step, angle_step, rng, cutoff)
+                    else:
+                        changed = profile.measure(
+                            "sweep", _improve_sweep, layout, order, problem, vertices, step, angle_step, rng, cutoff,
+                        )
+                    if changed and (proposal := check(geometry, layout, cutoff)):
                         return proposal
-                    layout.reweight(cutoff)
+                    if profile is None:
+                        layout.reweight(cutoff)
+                    else:
+                        profile.measure("reweight", layout.reweight, cutoff)
                     if not changed:
                         break
             return ()

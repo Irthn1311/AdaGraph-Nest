@@ -6,7 +6,8 @@ from hashlib import sha256
 
 import pytest
 
-from adagraph_nest.r07.learning import _actions, fit_model, load_model
+from adagraph_nest.r07.adaptive import Action, Policy
+from adagraph_nest.r07.learning import _actions, _digest, fit_model, load_model
 
 
 def _features(engine="D0", horizon=3.0, prefer_source=False):
@@ -112,17 +113,29 @@ def test_fit_freezes_support_and_exact_exposure(campaign, tmp_path):
     assert trace["development"]["train"] == {
         "actions": 4, "verified_gains": 1, "reported_censor_flags": 1,
         "min_propensity": 0.25, "likelihood_events": 1, "likelihood_actions": 4,
-        "likelihood_exposure_seconds": pytest.approx(0.65 + 3.25 + 0.18 + 0.9),
+        "likelihood_exposure_seconds": pytest.approx(0.65 + 3 + 0.18 + 0.9),
     }
     cal = trace["development"]["calibration"]
     assert cal["actions"] == 3 and cal["likelihood_actions"] == 2
-    assert cal["likelihood_exposure_seconds"] == pytest.approx(0.41 + 3.25)
+    assert cal["likelihood_exposure_seconds"] == pytest.approx(0.41 + 3)
     loaded = load_model(output, expected_evidence_digest=model.evidence_digest)
     assert loaded == model
     p = loaded(_features(horizon=0.7))
     assert 0 < p < loaded(_features(horizon=1.4)) < 1
     assert loaded.expected_gain(_features(horizon=0.7)) == pytest.approx(2 * p)
     assert loaded.expected_gain(_features("D2", horizon=0.85)) is None
+    for phase, forecast in (
+        ("before", -__import__("math").expm1(__import__("math").log1p(-loaded(_features())) / loaded.calibration)),
+        ("after", loaded(_features())),
+    ):
+        metrics = trace["calibration_metrics"][phase]
+        assert metrics["events"] == 1 and metrics["at_risk_actions"] == 2
+        assert metrics["requested_horizon_observable_actions"] == 2
+        assert metrics["requested_horizon_exclusions"] == {"unsupported_horizon_or_source": 1}
+        assert metrics["observable_only_brier_score"] == pytest.approx(
+            ((1 - forecast) ** 2 + forecast ** 2) / 2
+        )
+        assert metrics["observable_only_reliability"][0]["mean_prediction"] == pytest.approx(forecast)
     for unsupported in (_features("D4"), _features(horizon=3.26), _features(prefer_source=True)):
         with pytest.raises(ValueError):
             loaded(unsupported)
@@ -215,3 +228,81 @@ def test_cli_loadable_artifact_and_finite_predictions(campaign, tmp_path):
     model = load_model(output, expected_evidence_digest=pins["evidence_digest"])
     assert model.model_digest == pins["model_digest"]
     assert 0.0 < model(_features()) <= 1.0
+
+
+def test_decision_guard_counts_gains_by_query_horizon_and_preserves_source_modes(campaign, tmp_path):
+    root, families = campaign
+    train = [
+        _action(1, seconds=0.5, gain=1, gain_at=0.25, prefer_source=True),
+        _action(2, seconds=1.1, gain=3, gain_at=0.9, prefer_source=True),
+        _action(3, seconds=2, prefer_source=True),
+        _action(4, seconds=0.1, reported_censor=True, prefer_source=True),
+        _action(5, seconds=2.2, gain=4, gain_at=2.1, prefer_source=True),
+    ]
+    cal = [_action(1, seconds=0.35, prefer_source=True)]
+    for rows in train + cal:
+        rows[0]["reported"]["policy_features"].update(source_mode="shared", slice_seconds=2.0)
+    _run(root, 4, "train-family", [row for rows in train for row in rows])
+    _run(root, 5, "cal-family", cal[0])
+    output = tmp_path / "frozen.json"
+    fit_model([root], families, output)
+    model = load_model(output)
+    features = {**_features(horizon=1.0, prefer_source=True), "source_mode": "shared"}
+    estimate = model.decision_estimate(features)
+    assert estimate["training_gains"] == 2 and estimate["known_training_outcomes"] == 4
+    assert estimate["conditional_mean_gain"] == 2.0
+    assert estimate["conditional_gain_standard_error"] == 1.0
+    assert estimate["expected_gain_per_second"] == pytest.approx(2 * model(features))
+    low, high = estimate["probability_hazard_sensitivity_interval"]
+    assert low < model(features) < high
+    with pytest.raises(ValueError, match="insufficient observed outcomes"):
+        model.decision_estimate({**features, "slice_seconds": 0.5})
+    with pytest.raises(ValueError, match="lack training exposure"):
+        model.decision_estimate({**features, "source_mode": "own"})
+    with pytest.raises(ValueError, match="target gap"):
+        model.decision_estimate({**features, "target_gap": 2, "target_k": 3})
+    with pytest.raises(ValueError, match="exceeds observed training exposure"):
+        model.decision_estimate({**features, "slice_seconds": 2.1})
+    decision = Policy("E3", 1, model).choose((Action("D0", 2, True, 1.0, "shared"),), features)
+    assert decision.model_estimate["expected_gain_per_second"] == estimate["expected_gain_per_second"]
+    evidence = json.loads(output.read_bytes())["evidence"]
+    assert evidence["calibration_metrics"]["after"]["requested_horizon_exclusions"] == {
+        "unsupported_horizon_or_source": 1, "censored_before_horizon": 1,
+    }
+
+
+def test_exploration_trace_checks_chosen_probability_against_offered_menu():
+    rows = _action(1, seconds=2)
+    dispatch = rows[0]["reported"]
+    chosen = {"engine": "D0", "target_k": 2, "prefer_source": False, "slice_seconds": 3.0}
+    dispatch.update(
+        offered_actions=[chosen, {**chosen, "engine": "D2"}, chosen],
+        exploration_rate=0.5, exploration_selected=True, action_probabilities=[0.25, 0.75],
+    )
+    assert list(_actions(_jsonl(rows)))[0].explored
+    dispatch["action_probabilities"].reverse()
+    with pytest.raises(ValueError, match="chosen propensity disagrees"):
+        list(_actions(_jsonl(rows)))
+
+
+def test_v1_artifact_and_additive_source_feature_keep_original_probability(tmp_path):
+    output = tmp_path / "legacy.json"
+    evidence = {"legacy": True}
+    payload = {
+        "arms": [["D0", False]], "support": [3.0], "gain_means": [2.0],
+        "scales": [1.0] * 14, "width": 1.0, "bins": 3, "intercept": 0.0,
+        "weights": [0.0] * 32, "calibration": 1.0,
+    }
+    fmt = "agn.r07.e3.v1"
+    pin = _digest(evidence)
+    output.write_text(json.dumps({
+        "format": fmt, "evidence": evidence, "evidence_digest": pin, "model": payload,
+        "model_digest": _digest([fmt, pin, payload]),
+    }))
+    model = load_model(output, expected_evidence_digest=pin)
+    features = _features(horizon=1.0)
+    assert model(features) == pytest.approx(0.6321205588)
+    assert model({**features, "source_mode": "cold"}) == model(features)
+    decision = Policy("E3", 0, model).choose((Action("D0", 2, False, 1.0, "cold"),), features)
+    assert decision.prior_probability == model(features)
+    assert decision.model_estimate is None

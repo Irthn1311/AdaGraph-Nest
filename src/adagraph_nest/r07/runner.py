@@ -43,6 +43,9 @@ class InvocationResult:
     total_processes: int | None
     job_memory_limit_bytes: int | None
     job_affinity_mask: int | None
+    sampled_peak_tree_working_set_bytes: int | None = None
+    working_set_samples: int = 0
+    working_set_sample_errors: int = 0
 
     @property
     def elapsed_seconds(self) -> float:
@@ -117,6 +120,16 @@ class _ExtendedLimitInformation(C.Structure):
     ]
 
 
+class _ProcessMemoryCounters(C.Structure):
+    _fields_ = [
+        ("cb", W.DWORD), ("PageFaultCount", W.DWORD),
+        ("PeakWorkingSetSize", C.c_size_t), ("WorkingSetSize", C.c_size_t),
+        ("QuotaPeakPagedPoolUsage", C.c_size_t), ("QuotaPagedPoolUsage", C.c_size_t),
+        ("QuotaPeakNonPagedPoolUsage", C.c_size_t), ("QuotaNonPagedPoolUsage", C.c_size_t),
+        ("PagefileUsage", C.c_size_t), ("PeakPagefileUsage", C.c_size_t),
+    ]
+
+
 class _BasicAccountingInformation(C.Structure):
     _fields_ = [
         ("TotalUserTime", C.c_int64), ("TotalKernelTime", C.c_int64),
@@ -147,6 +160,7 @@ def _kernel32():
         "CloseHandle": (W.BOOL, W.HANDLE),
         "OpenProcess": (W.HANDLE, W.DWORD, W.BOOL, W.DWORD),
         "IsProcessInJob": (W.BOOL, W.HANDLE, W.HANDLE, ptr),
+        "K32GetProcessMemoryInfo": (W.BOOL, W.HANDLE, ptr, W.DWORD),
     }
     for name, (restype, *argtypes) in signatures.items():
         function = getattr(api, name)
@@ -237,12 +251,15 @@ def _process_signaled(api, process, milliseconds):
     raise _win_error("WaitForSingleObject")
 
 
-def _observe_exit(api, process, cutoff):
+def _observe_exit(api, process, cutoff, sample=None):
     while True:
+        if sample is not None:
+            sample()
         remaining = cutoff - time.monotonic()
         if remaining <= 0:
             raise _ExecutionCutoff
-        milliseconds = int(min(remaining * 1000, _MAX_FINITE_WAIT_MS))
+        max_wait = _MAX_FINITE_WAIT_MS if sample is None else 100
+        milliseconds = int(min(remaining * 1000, max_wait))
         if _process_signaled(api, process, milliseconds):
             _require_execution_time(cutoff)
             code = W.DWORD()
@@ -307,6 +324,33 @@ def _job_member_handles(api, job, owner):
     return handles
 
 
+@dataclass
+class _WorkingSetSampler:
+    peak: int | None = None
+    samples: int = 0
+    errors: int = 0
+
+    def sample(self, api, job):
+        total = 0
+        try:
+            with ExitStack() as owner:
+                handles = _job_member_handles(api, job, owner)
+                for handle in handles:
+                    counters = _ProcessMemoryCounters()
+                    counters.cb = C.sizeof(counters)
+                    if api.K32GetProcessMemoryInfo(handle, C.byref(counters), counters.cb):
+                        total += counters.WorkingSetSize
+                    elif not _process_signaled(api, handle, 0):
+                        self.errors += 1
+                        return
+        except OSError:
+            self.errors += 1
+            return
+        if handles:
+            self.samples += 1
+            self.peak = max(self.peak or 0, total)
+
+
 def _cleanup_job(api, job, process, deadline, errors):
     try:
         if _job_drained(api, job, process):
@@ -351,6 +395,7 @@ def run_invocation(
     cleanup_reserve_seconds: float | None = None,
     job_memory_limit_bytes: int | None = None,
     job_affinity_mask: int | None = None,
+    sample_working_set: bool = False,
 ) -> InvocationResult:
     """Run one native executable. Resolve argv[0] against cwd and file paths against the caller's cwd.
 
@@ -376,6 +421,9 @@ def run_invocation(
     An explicit job affinity mask restricts the job to the given logical CPUs
     within one Windows processor group. Enclosing jobs can restrict it further.
     CPU time and the peak counter are queried after the cleanup attempt.
+    The optional working-set sampler polls the live tree about every 100 ms.
+    Its sampled maximum may miss short-lived peaks and sum shared pages more
+    than once. The hard memory cap and accounting still use job commit.
     Concurrent launchers in the same host process must avoid unrestricted
     handle inheritance while the runner prepares its standard streams.
     """
@@ -417,6 +465,7 @@ def run_invocation(
     termination_requested = False
     cleanup_confirmed = True
     cpu_seconds = peak_memory = total_processes = None
+    sampler = _WorkingSetSampler() if sample_working_set else None
     try:
         with ExitStack() as owner:
             try:
@@ -443,7 +492,8 @@ def run_invocation(
                     raise _win_error("ResumeThread")
                 if previous_count != 1:
                     raise OSError(f"Unexpected root thread suspend count: {previous_count}")
-                returncode = _observe_exit(api, process.hProcess, cutoff)
+                sample = None if sampler is None else lambda: sampler.sample(api, job)
+                returncode = _observe_exit(api, process.hProcess, cutoff, sample)
                 status = "exited"
             except _ExecutionCutoff:
                 status = "timed_out"
@@ -469,4 +519,6 @@ def run_invocation(
         time.monotonic(), status, process.dwProcessId or None, returncode,
         termination_requested, cleanup_confirmed, tuple(errors),
         cpu_seconds, peak_memory, total_processes, job_memory_limit_bytes, job_affinity_mask,
+        None if sampler is None else sampler.peak, 0 if sampler is None else sampler.samples,
+        0 if sampler is None else sampler.errors,
     )

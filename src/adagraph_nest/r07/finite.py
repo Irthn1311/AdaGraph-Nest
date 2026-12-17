@@ -3,11 +3,14 @@
 from dataclasses import dataclass, field, replace
 from functools import partial
 from itertools import combinations, islice
-from time import monotonic
+from time import monotonic, perf_counter_ns
 from typing import Any, Iterator, Literal, Protocol
 
 from .capacity import CapacityResult, CapacityScope, quota_capacity
-from .graph_profiles import GraphMetrics, GraphWorkspace, _BoundedCache, _ProfileGeometry, _SpatialIndex, phase
+from .graph_profiles import (
+    COMPACT_MAX_PAIRS, COMPACT_MAX_VERTICES, GraphMetrics, GraphWorkspace,
+    _BoundedCache, _CompactRows, _ProfileGeometry, _SpatialIndex, _nearby_pairs, _pose_key, phase,
+)
 from .problem import CONTRACT_VERSION, ContractError, Pose, Problem
 from .state import GeometryPolicy, _digest, snapshot
 
@@ -18,8 +21,8 @@ __all__ = (
 
 _Relation = Literal["COMPATIBLE", "CONFLICT", "UNKNOWN"]
 _SearchStatus = Literal["SAT", "UNSAT", "UNKNOWN"]
-D5SearchStrategy = Literal["ordered", "quorum"]
-D5_SEARCH_STRATEGIES = ("ordered", "quorum")
+D5SearchStrategy = Literal["ordered", "quorum", "compact"]
+D5_SEARCH_STRATEGIES = ("ordered", "quorum", "compact")
 
 
 class _Geometry(Protocol):
@@ -236,6 +239,7 @@ def _build_graph(
         reference_shapes = []
         seen_positions = set()
         reference_poses = fixed + old
+        compact_build = workspace is not None and workspace.mode == "compact"
         for pose in reference_poses:
             _check_time(deadline)
             position = _position(pose)
@@ -245,12 +249,21 @@ def _build_graph(
             seen_positions.add(position)
             shape = transformed(pose)
             reference = _relation(reference, wall_at(pose, shape))
-            for prior, other in zip(reference_poses, reference_shapes):
-                _check_time(deadline)
-                reference = _relation(reference, pair(prior, pose, other, shape))
+            if not compact_build:
+                for prior, other in zip(reference_poses, reference_shapes):
+                    _check_time(deadline)
+                    reference = _relation(reference, pair(prior, pose, other, shape))
             reference_shapes.append(shape)
             if reference == "CONFLICT":
                 break
+        if compact_build and reference != "CONFLICT":
+            check = partial(_check_time, deadline)
+            for i, j in _nearby_pairs(reference_shapes, range(len(reference_shapes)), policy.gap_mm, check, metrics):
+                reference = _relation(reference, pair(
+                    reference_poses[i], reference_poses[j], reference_shapes[i], reference_shapes[j],
+                ))
+                if reference == "CONFLICT":
+                    break
 
         nodes = []
         shapes = []
@@ -258,7 +271,7 @@ def _build_graph(
             fixed_shapes = reference_shapes[:len(fixed)]
             old_shapes = reference_shapes[len(fixed):]
             fixed_index = old_index = None
-            if workspace is not None and workspace.mode == "spatial":
+            if workspace is not None and workspace.mode in ("spatial", "compact"):
                 if fixed_shapes:
                     fixed_index = _SpatialIndex(tuple(fixed_shapes), policy.gap_mm)
                 if old_shapes:
@@ -357,6 +370,7 @@ class _PairView:
         self.graph = graph
         self.deadline = deadline
         self.metrics = metrics
+        self.rows: _CompactRows | None = None
         self.relations: dict[tuple[int, int], _Relation] = {}
         self.edges = graph._edges
         if self.edges is None and graph._profile is not None:
@@ -382,6 +396,17 @@ class _PairView:
             if uid in graph.candidates[b].unresolved:
                 return "UNKNOWN"
             return "COMPATIBLE"
+        if self.rows is not None and all(
+            "CONFLICT" not in (graph.candidates[i].wall, graph.candidates[i].core) for i in (a, b)
+        ):
+            if metrics is not None:
+                metrics.graph_relation_hits += 1
+            bit = 1 << b
+            if self.rows.conflicts[a] & bit:
+                return "CONFLICT"
+            if self.rows.unresolved[a] & bit:
+                return "UNKNOWN"
+            return "COMPATIBLE"
         key = (a, b)
         result = self.edges.get(key) if self.edges is not None else self.relations.get(key)
         if result is not None:
@@ -398,6 +423,91 @@ class _PairView:
         else:
             self.relations[key] = result
         return result
+
+
+def _compact_rows(view: _PairView, options: tuple[tuple[int, ...], ...]) -> _CompactRows | None:
+    """Materialize only relations among eligible new positions, or fall back."""
+    started = perf_counter_ns()
+    graph, metrics = view.graph, view.metrics
+    profile = graph._profile
+    workspace = None
+    if profile is not None and profile.workspace.mode == "compact":
+        if profile.primitive_scope == profile.workspace._primitive_scope:
+            workspace = profile.workspace
+    vertex_limit, pair_limit = workspace._compact_limits if workspace else (COMPACT_MAX_VERTICES, COMPACT_MAX_PAIRS)
+    # Reserve most of the current search budget for branch-and-bound.
+    now = monotonic()
+    deadline = now + (view.deadline - now) / 4
+    check = partial(_check_time, deadline)
+    rows = None
+    try:
+        if len(graph.candidates) > vertex_limit:
+            if metrics is not None:
+                metrics.compact_fallback_reason = "vertex_limit"
+            return None
+        check()
+        members = sorted(i for pool in options for i in pool if i >= len(graph.old))
+        key = (
+            graph.problem_digest, graph.policy_digest, len(graph.candidates),
+            tuple((i, _pose_key(graph.candidates[i].pose)) for i in members),
+        ) if workspace is not None else None
+        check()
+        if workspace is not None and workspace._compact is not None and workspace._compact[0] == key:
+            rows = workspace._compact[1]
+            if metrics is not None:
+                metrics.compact_cache_hits += 1
+            return rows
+
+        from .search_geometry import SearchGeometry
+
+        conflicts = [0] * len(graph.candidates)
+        unresolved = [0] * len(graph.candidates)
+        conflict_edges = unknown_edges = checked = 0
+        pruned_before = metrics.spatial_index_prunes if metrics is not None else 0
+        pairs = combinations(members, 2)
+        if type(graph._geometry) is SearchGeometry:
+            pairs = _nearby_pairs(graph._shapes, members, graph._geometry._gap, check, metrics)
+        try:
+            for a, b in pairs:
+                check()
+                if checked == pair_limit:
+                    if metrics is not None:
+                        metrics.compact_fallback_reason = "pair_limit"
+                    return None
+                checked += 1
+                evaluate = partial(
+                    _evaluate_pair, graph._geometry, profile, metrics, graph.candidates[a].pose,
+                    graph.candidates[b].pose, graph._shapes[a], graph._shapes[b],
+                )
+                verdict = metrics.pair(evaluate) if metrics is not None else evaluate()
+                if verdict == "CONFLICT":
+                    conflict_edges += 1
+                    conflicts[a] |= 1 << b
+                    conflicts[b] |= 1 << a
+                elif verdict == "UNKNOWN":
+                    unknown_edges += 1
+                    unresolved[a] |= 1 << b
+                    unresolved[b] |= 1 << a
+            check()
+        finally:
+            if metrics is not None:
+                metrics.compact_pair_checks += checked
+                metrics.compact_box_prunes += metrics.spatial_index_prunes - pruned_before
+        rows = _CompactRows(tuple(conflicts), tuple(unresolved), len(members), conflict_edges, unknown_edges)
+        if workspace is not None:
+            workspace._compact = key, rows
+        return rows
+    except _Deadline:
+        if metrics is not None:
+            metrics.compact_fallback_reason = "preprocessing_deadline"
+        return None
+    finally:
+        if metrics is not None:
+            metrics.compact_build_ns += perf_counter_ns() - started
+            if rows is None:
+                metrics.compact_fallbacks += 1
+            else:
+                rows.record(metrics)
 
 
 @dataclass(frozen=True, slots=True)
@@ -486,6 +596,7 @@ class _QuorumNode:
     possible_old: int
     certified_old: int
     certain: bool
+    unresolved_new: int = 0
 
 
 class _QuorumSearch:
@@ -500,6 +611,8 @@ class _QuorumSearch:
     def __init__(self, view: _PairView, options: tuple[tuple[int, ...], ...]):
         self.view = view
         self.metrics = view.metrics
+        self.rows = view.rows
+        self.unary_unknown = 0
         graph = view.graph
         old_count = len(graph.old)
         old_indices = {pose.uid: i for i, pose in enumerate(graph.old)}
@@ -516,6 +629,8 @@ class _QuorumSearch:
                     blocked = sum(1 << old_indices[uid] for uid in info.blockers)
                     unresolved = sum(1 << old_indices[uid] for uid in info.unresolved)
                     self.new_edges[i] = blocked, unresolved, info.wall == info.core == "COMPATIBLE"
+                    if self.rows is not None and not self.new_edges[i][2]:
+                        self.unary_unknown |= 1 << i
                     new_by_type[kind] |= 1 << i
         old_mask = (1 << old_count) - 1
         self.start = _QuorumNode((), graph.deficits, tuple(new_by_type), old_mask, old_mask, True)
@@ -524,7 +639,7 @@ class _QuorumSearch:
         self.conflicts: _BoundedCache[int, int] = _BoundedCache(256)
 
     def _required_type(
-        self, node: _QuorumNode, old_mask: int, min_kept: int,
+        self, node: _QuorumNode, old_mask: int, min_kept: int, allowed_new: int = -1,
     ) -> int | Literal["pruned"] | None:
         old_upper = 0
         tightest = None
@@ -535,7 +650,7 @@ class _QuorumSearch:
             old_upper += min(old, need)
             if old >= need:
                 continue
-            new = node.options[kind].bit_count()
+            new = (node.options[kind] & allowed_new).bit_count()
             slack = new + old - need
             if slack < 0:
                 if self.metrics is not None:
@@ -550,22 +665,27 @@ class _QuorumSearch:
             return "pruned"
         return None if tightest is None else tightest[2]
 
-    def _children(self, node: _QuorumNode, kind: int, min_kept: int) -> Iterator[_QuorumNode]:
+    def _children(self, node: _QuorumNode, kind: int, min_kept: int, allowed_new: int) -> Iterator[_QuorumNode]:
         metrics = self.metrics
         if self.target_size - len(node.selected) <= min_kept:
             if metrics is not None:
                 metrics.search_keep_prunes += 1
             return
-        remaining = node.options[kind]
+        remaining = node.options[kind] & allowed_new
         deficits = list(node.deficits)
         deficits[kind] -= 1
         next_deficits = tuple(deficits)
         next_need = next_deficits[kind]
         old_in_type = self.old_by_type[kind]
+        old_type_upper = (node.possible_old & old_in_type).bit_count() if self.rows is not None else 0
         while remaining:
             _check_time(self.view.deadline)
             bit = remaining & -remaining
             remaining ^= bit
+            if self.rows is not None and old_type_upper + remaining.bit_count() < next_need:
+                if metrics is not None:
+                    metrics.search_quota_prunes += 1
+                break
             candidate = bit.bit_length() - 1
             if metrics is not None:
                 metrics.search_branches += 1
@@ -580,36 +700,50 @@ class _QuorumSearch:
                     metrics.search_quota_prunes += 1
                 continue
             certain = node.certain and unary_ok
-            known_conflicts = self.conflicts.get(candidate) or 0
-            for selected in node.selected:
-                _check_time(self.view.deadline)
-                selected_bit = 1 << selected
-                if known_conflicts & selected_bit:
-                    break
-                relation = self.view.pair(selected, candidate)
-                if relation == "CONFLICT":
-                    self.conflicts.put(candidate, known_conflicts | selected_bit)
-                    self.conflicts.put(selected, (self.conflicts.get(selected) or 0) | bit)
-                    break
-                certain &= relation == "COMPATIBLE"
+            unresolved_new = node.unresolved_new
+            if self.rows is not None:
+                # Every previously selected row already filtered its known
+                # conflicts from these options. UNKNOWN remains available for
+                # a relaxed completion and may only invalidate certification.
+                known_conflicts = self.rows.conflicts[candidate]
+                certain &= not (unresolved_new & bit)
+                unresolved_new |= self.rows.unresolved[candidate]
+                if metrics is not None:
+                    metrics.compact_search_extensions += 1
             else:
-                # Only an observed CONFLICT removes a new position. The suffix
-                # owns combinations whose first remaining member of this type
-                # is this candidate, even when MRV switches types next.
-                options = list(node.options)
-                options[kind] = remaining
-                for i, need in enumerate(next_deficits):
-                    keep = options[i] & ~known_conflicts if need else 0
-                    if need and metrics is not None:
-                        metrics.search_forward_prunes += (options[i] ^ keep).bit_count()
-                    options[i] = keep
-                yield _QuorumNode(
-                    (*node.selected, candidate), next_deficits, tuple(options), possible,
-                    node.certified_old & ~(blocked | unresolved), certain,
-                )
-                continue
-            if metrics is not None:
-                metrics.search_conflict_prunes += 1
+                compatible, certain, known_conflicts = self._lazy_check(node, candidate, bit, certain)
+                if not compatible:
+                    if metrics is not None:
+                        metrics.search_conflict_prunes += 1
+                    continue
+            # The suffix owns combinations whose first remaining member of
+            # this type is this candidate, even when MRV switches types next.
+            options = list(node.options)
+            options[kind] = remaining
+            for i, need in enumerate(next_deficits):
+                keep = options[i] & ~known_conflicts if need else 0
+                if need and metrics is not None:
+                    metrics.search_forward_prunes += (options[i] ^ keep).bit_count()
+                options[i] = keep
+            yield _QuorumNode(
+                (*node.selected, candidate), next_deficits, tuple(options), possible,
+                node.certified_old & ~(blocked | unresolved), certain, unresolved_new,
+            )
+
+    def _lazy_check(self, node: _QuorumNode, candidate: int, bit: int, certain: bool) -> tuple[bool, bool, int]:
+        known_conflicts = self.conflicts.get(candidate) or 0
+        for selected in node.selected:
+            _check_time(self.view.deadline)
+            selected_bit = 1 << selected
+            if known_conflicts & selected_bit:
+                return False, certain, known_conflicts
+            relation = self.view.pair(selected, candidate)
+            if relation == "CONFLICT":
+                self.conflicts.put(candidate, known_conflicts | selected_bit)
+                self.conflicts.put(selected, (self.conflicts.get(selected) or 0) | bit)
+                return False, certain, known_conflicts
+            certain &= relation == "COMPATIBLE"
+        return True, certain, known_conflicts
 
     def search(self, *, min_kept: int) -> tuple[_SearchStatus, tuple[int, ...]]:
         unknown = False
@@ -627,13 +761,15 @@ class _QuorumSearch:
             if unknown and not node.certain:
                 continue
             old_mask = node.certified_old if unknown else node.possible_old
-            kind = self._required_type(node, old_mask, min_kept)
+            certified_new = ~(node.unresolved_new | self.unary_unknown)
+            allowed_new = certified_new if unknown else -1
+            kind = self._required_type(node, old_mask, min_kept, allowed_new)
             if kind is None:
                 # The possible old pools provide a relaxed completion. Check
                 # whether the certified pools can fill it, or require more new
                 # poses to reach a certified completion.
                 if node.certain:
-                    kind = self._required_type(node, node.certified_old, min_kept)
+                    kind = self._required_type(node, node.certified_old, min_kept, certified_new)
                     if kind is None:
                         kept = []
                         for need, positions in zip(node.deficits, self.old_by_type):
@@ -645,12 +781,13 @@ class _QuorumSearch:
                                 available ^= bit
                         return "SAT", (*sorted(kept), *node.selected)
                 unknown = True
+                allowed_new = certified_new
                 if metrics is not None:
                     metrics.search_unresolved_completions += 1
                 if not node.certain:
                     continue
             if kind != "pruned":
-                stack.append(self._children(node, kind, min_kept))
+                stack.append(self._children(node, kind, min_kept, allowed_new))
         _check_time(self.view.deadline)
         return ("UNKNOWN" if unknown else "UNSAT"), ()
 
@@ -725,7 +862,7 @@ def solve_d5_fixed_pool(
 ) -> RepairResult:
     """Select at exact quotas, seeking minimum old loss within this pool.
 
-    Both strategies certify the same domain. They may choose different
+    The strategies certify the same domain. They may choose different
     equivalent assignments and can exhaust a deadline at different points.
     """
     if search_strategy not in D5_SEARCH_STRATEGIES:
@@ -745,12 +882,14 @@ def _solve_d5_fixed_pool(graph, max_removed, deadline, use_capacity, metrics, se
             return RepairResult(scope, "UNSAT", "quota_or_old_budget")
         options = _pool_options(graph)
         view = _PairView(graph, deadline, metrics)
+        if search_strategy == "compact":
+            view.rows = _compact_rows(view, options)
         if use_capacity:
             capacity = _capacity(graph, scope, view, options)
             if capacity is not None and capacity.status == "CUT_UNSAT":
                 return RepairResult(scope, "UNSAT", "capacity_cut", capacity=capacity)
 
-        if search_strategy == "quorum":
+        if search_strategy in ("quorum", "compact"):
             search = _QuorumSearch(view, options).search
         else:
             start = _Node((), graph.deficits, options, 0, "COMPATIBLE")
@@ -773,6 +912,7 @@ def _solve_d5_fixed_pool(graph, max_removed, deadline, use_capacity, metrics, se
 def run_d5(
     problem: Problem, *, target_k: int, deadline: float, seed: int, source: tuple[Pose, ...] = (),
     search_strategy: D5SearchStrategy = "ordered", metrics: GraphMetrics | None = None,
+    workspace: GraphWorkspace | None = None, build_metrics: GraphMetrics | None = None,
 ) -> tuple[Pose, ...]:
     """Return an exact-target candidate, or empty; metrics cover fixed-pool search."""
     from .repair import _run
@@ -780,4 +920,4 @@ def run_d5(
     if search_strategy not in D5_SEARCH_STRATEGIES:
         raise ContractError("invalid D5 search strategy")
     solve = partial(solve_d5_fixed_pool, search_strategy=search_strategy, metrics=metrics)
-    return _run(problem, target_k, deadline, seed, source, solve)
+    return _run(problem, target_k, deadline, seed, source, solve, workspace=workspace, build_metrics=build_metrics)

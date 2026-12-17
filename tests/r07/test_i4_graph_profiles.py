@@ -1,5 +1,6 @@
 """Fixed-domain graph ablation checks against the exhaustive ternary oracle."""
 
+import json
 from functools import partial
 from itertools import combinations
 from time import monotonic
@@ -7,6 +8,7 @@ from time import monotonic
 import pytest
 
 from adagraph_nest.r07.finite import build_repair_graph, solve_d5_fixed_pool
+from adagraph_nest.r07.graph_diagnostics import profile_graph_fixture
 from adagraph_nest.r07.graph_profiles import GRAPH_MODES, GraphMetrics, GraphWorkspace
 from adagraph_nest.r07.problem import Pose, parse
 from adagraph_nest.r07.repair import solve_d4_fixed_pool
@@ -18,16 +20,17 @@ PROBLEM = parse(
     b'{"id":"poly","vertices":[[0,0],[4,0],[4,4],[0,4]],"quantity":1}]}'
 )
 POLICY = GeometryPolicy("sheet", (0, 0, PROBLEM.L, PROBLEM.W))
-SOLVERS = (solve_d4_fixed_pool, solve_d5_fixed_pool, partial(solve_d5_fixed_pool, search_strategy="quorum"))
+COMPACT = partial(solve_d5_fixed_pool, search_strategy="compact")
+SOLVERS = (solve_d4_fixed_pool, solve_d5_fixed_pool, partial(solve_d5_fixed_pool, search_strategy="quorum"), COMPACT)
 
 
 def _pose(uid, x, y=12, kind=0, angle=0):
     return Pose(uid, kind, x, y, angle, "fixture")
 
 
-def _build(workspace=None, *, problem=PROBLEM, policy=POLICY, **kwargs):
+def _build(workspace=None, *, problem=PROBLEM, policy=POLICY, target_k=1, **kwargs):
     graph = build_repair_graph(
-        problem, policy, target_k=1, deadline=monotonic() + 3, workspace=workspace, **kwargs,
+        problem, policy, target_k=target_k, deadline=monotonic() + 3, workspace=workspace, **kwargs,
     )
     assert graph is not None
     return graph
@@ -179,3 +182,55 @@ def test_graph_reuse_matches_only_exact_domain_and_bounds_retained_edges():
 def test_profiles_reject_geometry_injection():
     with pytest.raises(ValueError, match="built-in search geometry"):
         _build(GraphWorkspace("incremental"), geometry=SearchGeometry(PROBLEM, POLICY))
+
+
+def test_compact_reuses_pair_geometry_across_target_and_revision_only_when_key_matches():
+    ws = GraphWorkspace("compact", max_entries=32)
+    disk = _pose("disk", 5)
+    pool = (disk, _pose("maybe", 8, kind=1, angle=1e-36), _pose("clash", 6, kind=1), _pose("far", 40, kind=1))
+    first, warm, changed = GraphMetrics(), GraphMetrics(), GraphMetrics()
+    graph = _build(ws, candidates=pool)
+    solved = _solve(COMPACT, graph, metrics=first)
+    assert solved.status == "SAT"
+    assert first.compact_unknown_edges >= 1 and first.compact_conflict_edges >= 1
+    assert first.compact_box_prunes == 3
+    assert first.compact_search_extensions > 0 and first.compact_mask_bytes > 0
+    second_graph = _build(ws, candidates=pool, target_k=2, revision=2)
+    second = _solve(COMPACT, second_graph, metrics=warm)
+    assert second.status == "UNSAT" and second.scope.digest != solved.scope.digest
+    assert warm.compact_cache_hits == 1 and warm.compact_pair_checks == 0
+    assert warm.compact_mask_bytes == first.compact_mask_bytes
+    assert _solve(COMPACT, _build(ws, candidates=pool[::-1]), metrics=changed).status == "SAT"
+    assert changed.compact_cache_hits == 0 and changed.compact_pair_checks > 0
+    stricter = GeometryPolicy("sheet", POLICY.bounds_mm, gap_mm=2)
+    changed_policy = GraphMetrics()
+    assert _solve(COMPACT, _build(ws, policy=stricter, candidates=pool[::-1]), metrics=changed_policy).status == "SAT"
+    assert changed_policy.compact_cache_hits == 0
+
+
+@pytest.mark.parametrize(("limit", "reason"), [
+    ({"compact_max_vertices": 2}, "vertex_limit"),
+    ({"compact_max_pairs": 1}, "pair_limit"),
+])
+def test_compact_limits_fall_back_without_caching_partial_rows(limit, reason):
+    ws = GraphWorkspace("compact", **limit)
+    pool = (_pose("disk", 5), _pose("poly", 6, kind=1), _pose("other", 7, kind=1))
+    graph = _build(ws, candidates=pool)
+    metrics = GraphMetrics()
+    assert _solve(COMPACT, graph, metrics=metrics) == _solve(SOLVERS[2], graph)
+    assert metrics.compact_fallbacks == 1 and metrics.compact_fallback_reason == reason
+    assert ws._compact is None
+
+
+def test_graph_diagnostics_reports_fixture_phases_and_byte_verdict():
+    pool = (_pose("disk", 5), _pose("conflict", 6, kind=1), _pose("poly", 80, kind=1))
+    report = profile_graph_fixture(
+        PROBLEM, POLICY, target_k=1, max_removed=0, deadline=monotonic() + 3, candidates=pool,
+        workspace=GraphWorkspace("compact"), search_strategy="compact", track_allocations=True,
+    )
+    assert report["status"] == "SAT" and report["verification"]["verdict"] == "VALID"
+    assert report["verification"]["n"] == 1 and report["generation"]["wall_ns"] == 0
+    assert report["build"]["transform_calls"] == 3 and report["component_sizes"] == [2, 1]
+    assert report["search"]["compact_pair_checks"] == 1 and report["search"]["compact_box_prunes"] == 2
+    assert report["python_allocations"]["peak_bytes"] >= report["python_allocations"]["current_bytes"] > 0
+    json.dumps(report)

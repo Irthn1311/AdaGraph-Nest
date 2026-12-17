@@ -1,0 +1,237 @@
+{
+  "excluded_sources": [
+    {
+      "reason": "The project CAD is available, but no explicit CAD redistribution grant was established.",
+      "source": "https://spin.media.mit.edu/build_modified"
+    },
+    {
+      "reason": "No redistribution grant for the cut files found.",
+      "source": "https://github.com/HullPixelbot/Hardware"
+    },
+    {
+      "reason": "The article license was verified; a downloadable outline release and a grant for TRU geometry were not established.",
+      "source": "https://publica-rest.fraunhofer.de/server/api/core/bitstreams/f79c7f73-ec50-4c25-a94d-5ec8763dbe08/content"
+    },
+    {
+      "reason": "CC BY-NC 4.0 limits permission to non-commercial use.",
+      "source": "https://openfurniture.design/plans"
+    },
+    {
+      "reason": "CC BY 4.0 dataset and CERN-OHL-P-2.0 design-file citation found; source SVG retrieval was unavailable in the preparation environment.",
+      "source": "https://doi.org/10.17632/6zpxp6rxsx.1"
+    }
+  ],
+  "families": {
+    "hvgene-plasma-lab-instrument": {
+      "credit": "Teo Serra",
+      "license_url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/LICENSE",
+      "project": "https://doi.org/10.5281/zenodo.21889909",
+      "rights_evidence": {
+        "file": "hvgene/LICENSE",
+        "sha256": "6e471d647db50527d0c75ee5f1a55a74012ab177c73282bef0bdc7f6562b7ded",
+        "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/LICENSE"
+      },
+      "spdx": "CERN-OHL-P-2.0",
+      "split": "development"
+    },
+    "orp-robotics-plates": {
+      "credit": "Nikodem Bartnik (nikodembartnik), Open Robotic Platform",
+      "license_url": "https://openroboticplatform.com/designrules",
+      "project": "https://openroboticplatform.com/part:3",
+      "rights_evidence_url": "https://openroboticplatform.com/designrules",
+      "spdx": "MIT",
+      "split": "heldout"
+    },
+    "stanford-snf-vpd": {
+      "credit": "Alex Denton, Trevor, and Thomas Rimer, Stanford Nanofabrication Facility",
+      "license_url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/LICENSE",
+      "project": "https://github.com/SNF-Root/VPD-ICPMS/blob/c279805041e3bfe168e8797334f4f95f42fb423a/README.md",
+      "rights_evidence": {
+        "file": "vpd/LICENSE",
+        "sha256": "0d0c0c5a94cb889fc33236b61d55d53b9d4597567e0affd4b00ed97fcf852f1c",
+        "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/LICENSE"
+      },
+      "spdx": "MIT",
+      "split": "development"
+    },
+    "wikihouse-skylark-timber": {
+      "credit": "WikiHouse team, Open Systems Lab",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "project": "https://github.com/wikihouseproject/Skylark/tree/3684e1669ac2b70e8afe8c859a6178c9982e3502",
+      "rights_evidence": {
+        "file": "skylark/README.md",
+        "sha256": "245eefa1433a187215a418bf3b587676211547b82697b51d763cd864a2ca33f0",
+        "url": "https://raw.githubusercontent.com/wikihouseproject/Skylark/3684e1669ac2b70e8afe8c859a6178c9982e3502/README.md"
+      },
+      "spdx": "CC-BY-SA-4.0",
+      "split": "heldout"
+    }
+  },
+  "jobs": [
+    {
+      "family": "stanford-snf-vpd",
+      "format": "dxf-panel",
+      "id": "stanford-vpd-enclosure",
+      "inputs": [
+        {
+          "file": "vpd/back_panel.dxf",
+          "sha256": "98fe6e0014db938d19a7723a71444bc3522b67590eec9524f5ba4f7e8dd87054",
+          "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/Laser%20Cutter%20Files/DXFs/back_panel.dxf"
+        },
+        {
+          "file": "vpd/bottom_panel.dxf",
+          "sha256": "625414724a03815fe4bddf9b5f2289f00edcc89581a404d8c7376b018f44124c",
+          "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/Laser%20Cutter%20Files/DXFs/bottom_panel.dxf"
+        },
+        {
+          "file": "vpd/front_bottom_panel.dxf",
+          "sha256": "0ef80d93d9eda68aed60e1bf9b8645734619e7f0a44a407e9de1abf281924ef3",
+          "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/Laser%20Cutter%20Files/DXFs/front_bottom_panel.dxf"
+        },
+        {
+          "file": "vpd/front_middle_panel.dxf",
+          "sha256": "f344753ab019d9b049ace1bbe75d8859433d52f35b442719b085112fff9e24c8",
+          "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/Laser%20Cutter%20Files/DXFs/front_middle_panel.dxf"
+        },
+        {
+          "file": "vpd/front_top_panel.dxf",
+          "sha256": "85796d4a43040a0a1c6242143235805c508df2e5890656726f847524c479cde4",
+          "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/Laser%20Cutter%20Files/DXFs/front_top_panel.dxf"
+        },
+        {
+          "file": "vpd/left_panel.dxf",
+          "sha256": "c983ab87926cac9aae77e84a0f2c79e3e809bbc6d51ef725d024a59c440a4dbd",
+          "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/Laser%20Cutter%20Files/DXFs/left_panel.dxf"
+        },
+        {
+          "file": "vpd/right_panel.dxf",
+          "sha256": "e4d25d1b0cedfdc45b9bb8152fb6098598ec8ff433ac9ee95ec221dba39d184d",
+          "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/Laser%20Cutter%20Files/DXFs/right_panel.dxf"
+        },
+        {
+          "file": "vpd/top_panel.dxf",
+          "sha256": "651ad810e9ebeef8ada5b46b2c86fd29809c7d3da5549d6ce738143f92338c1d",
+          "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/Laser%20Cutter%20Files/DXFs/top_panel.dxf"
+        }
+      ],
+      "mm_per_unit": 25.4
+    },
+    {
+      "family": "hvgene-plasma-lab-instrument",
+      "format": "svg-fusion",
+      "id": "hvgene-hv-lv-enclosure",
+      "inputs": [
+        {
+          "file": "hvgene/PLATE_HV_BACK.svg",
+          "sha256": "119d5a0082a98a0328018b34c05c98aeedebc43e633dcb221f601540cdd490a4",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_HV_BACK.svg"
+        },
+        {
+          "file": "hvgene/PLATE_HV_BOTTOM.svg",
+          "sha256": "d37a706bca8ded33e0b9eaada59ae99ff38c859c49610892fe9bbae9be379a89",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_HV_BOTTOM.svg"
+        },
+        {
+          "file": "hvgene/PLATE_HV_FRONT.svg",
+          "sha256": "5cd69a85d95f376bf3ef1d72cb656e60a89793654e7c0a5b97df01866ccd4045",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_HV_FRONT.svg"
+        },
+        {
+          "file": "hvgene/PLATE_HV_SIDE.svg",
+          "sha256": "45dd143889b9d6cc7b12001b2f6b922cbb9d4126f4000dee53151baea33d2784",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_HV_SIDE.svg"
+        },
+        {
+          "file": "hvgene/PLATE_HV_TOP.svg",
+          "sha256": "3a575c7cb1552feab9795ea23ea42b1c01ccd5932823358df130914962160095",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_HV_TOP.svg"
+        },
+        {
+          "file": "hvgene/PLATE_LV_BACK.svg",
+          "sha256": "5c761c3d1c430c7c394b50f83d73e71b524090dceb16c1870491be9316ff164b",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_LV_BACK.svg"
+        },
+        {
+          "file": "hvgene/PLATE_LV_BOTTOM.svg",
+          "sha256": "69105c4ce9d0363085f6bf5ed89e7a6b43f1ca48ff6d7bf0271165946d9d5e4e",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_LV_BOTTOM.svg"
+        },
+        {
+          "file": "hvgene/PLATE_LV_FRONT.svg",
+          "sha256": "9f699b84cd441684516ecfedd4b776468f78fe7e584a1d5c53f15ca9b7beb588",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_LV_FRONT.svg"
+        },
+        {
+          "file": "hvgene/PLATE_LV_SIDE.svg",
+          "sha256": "ea255ffb50f05a0850641bb6c00856d04b75add1bdf51de3faaf1479fd88aea0",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_LV_SIDE.svg"
+        },
+        {
+          "file": "hvgene/PLATE_LV_SIDE_CON.svg",
+          "sha256": "74790b89b209e4fc1bc9386b17b9db6fab708a83e0b1b5e361232f1f2e12a30f",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_LV_SIDE_CON.svg"
+        },
+        {
+          "file": "hvgene/PLATE_LV_TOP.svg",
+          "sha256": "1f5bed19e651b0ffdf831e4c246bf8ce778e3f6d3c553ba3c60ca5506dbc4e34",
+          "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/Cutting/PLATE_LV_TOP.svg"
+        }
+      ]
+    },
+    {
+      "family": "wikihouse-skylark-timber",
+      "format": "dxf-cnc",
+      "id": "skylark-floor-s-0",
+      "inputs": [
+        {
+          "file": "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf",
+          "sha256": "0081a35e81fab92a1e1a24a0470a45b68adaf5a24914b4e6a08670bbf7018608",
+          "url": "https://raw.githubusercontent.com/wikihouseproject/Skylark/3684e1669ac2b70e8afe8c859a6178c9982e3502/SKYLARK200/Floors/SKYLARK200_FLOOR-S-0/SKYLARK200_FLOOR-S-0_cnc.dxf"
+        }
+      ],
+      "layer": "4_ANYTOOL_CUTTHROUGH_OUTSI",
+      "mm_per_unit": 1
+    },
+    {
+      "family": "wikihouse-skylark-timber",
+      "format": "dxf-cnc",
+      "id": "skylark-wall-s",
+      "inputs": [
+        {
+          "file": "skylark/SKYLARK200_WALL-S_cnc.dxf",
+          "sha256": "4df3d473e0cdf8cc7adc9621b6ddb3de2093f73c2b1aa74337200709c4ee9d1c",
+          "url": "https://raw.githubusercontent.com/wikihouseproject/Skylark/3684e1669ac2b70e8afe8c859a6178c9982e3502/SKYLARK200/Walls/SKYLARK200_WALL-S/SKYLARK200_WALL-S_cnc.dxf"
+        }
+      ],
+      "layer": "4_ANYTOOL_CUTTHROUGH_OUTSI",
+      "mm_per_unit": 1
+    },
+    {
+      "family": "wikihouse-skylark-timber",
+      "format": "dxf-cnc",
+      "id": "skylark-door-s2",
+      "inputs": [
+        {
+          "file": "skylark/SKYLARK200_DOOR-S2_cnc.dxf",
+          "sha256": "fff2987f08491037112bc485b5c6a60fc734f3f0aa50daa551a3a7640786f032",
+          "url": "https://raw.githubusercontent.com/wikihouseproject/Skylark/3684e1669ac2b70e8afe8c859a6178c9982e3502/SKYLARK200/Windows%20and%20doorways/SKYLARK200_DOOR-S2/SKYLARK200_DOOR-S2_cnc.dxf"
+        }
+      ],
+      "layer": "4_ANYTOOL_CUTTHROUGH_OUTSI",
+      "mm_per_unit": 1
+    },
+    {
+      "family": "orp-robotics-plates",
+      "format": "dxf-circle",
+      "id": "orp-160mm-circular-plate",
+      "inputs": [
+        {
+          "file": "orp/plate_160mm.dxf",
+          "sha256": "9ac54fd3bb0eb4b070caee14897c5414ed71acd3b27592a2623b267c646f4a15",
+          "url": "https://openroboticplatform.com/static/uploads/files/nikodembartnik-3-plate_160mm.dxf"
+        }
+      ],
+      "mm_per_unit": 1
+    }
+  ]
+}

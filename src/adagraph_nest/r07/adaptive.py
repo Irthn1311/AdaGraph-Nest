@@ -7,7 +7,7 @@ Only feed back an executed decision, once its outcome has been observed.
 
 from collections import Counter
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import expm1, isfinite, log1p
 from numbers import Real
 from random import Random
@@ -38,6 +38,7 @@ class Action:
     target_k: int
     prefer_source: bool
     slice_seconds: float
+    source_mode: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.engine, str) or not self.engine:
@@ -48,6 +49,10 @@ class Action:
             raise ValueError("prefer_source must be boolean")
         if not _finite_number(self.slice_seconds) or self.slice_seconds <= 0:
             raise ValueError("slice_seconds must be positive and finite")
+        if self.source_mode is not None and (
+            not isinstance(self.source_mode, str) or not self.source_mode.strip()
+        ):
+            raise ValueError("source_mode must be a nonempty pre-dispatch label")
         object.__setattr__(self, "slice_seconds", float(self.slice_seconds))
 
 
@@ -58,6 +63,10 @@ class Decision:
     reason: str
     features: dict[str, FeatureValue]
     prior_probability: float | None = None
+    action_probabilities: tuple[float, ...] = ()
+    exploration_rate: float = 0.0
+    exploration_selected: bool = False
+    model_estimate: dict[str, object] | None = None
 
 
 @dataclass(slots=True)
@@ -115,12 +124,17 @@ def _features(action: Action, context: dict[str, int | float | None]) -> dict[st
         "slice_seconds": action.slice_seconds,
         "target_gap": action.target_k - context["n"],
         **context,
+        **({"source_mode": action.source_mode} if action.source_mode is not None else {}),
     }
 
 
 def _group(action: Action, n: int) -> tuple[str, bool, bool]:
     """Share local feedback across slice sizes and across targets of similar distance."""
     return action.engine, action.prefer_source, action.target_k == n + 1
+
+
+def _calibration_group(action: Action, n: int) -> tuple[str, bool, str | None, int]:
+    return action.engine, action.prefer_source, action.source_mode, action.target_k - n
 
 
 def _cumulative_hazard(probability: float) -> float:
@@ -138,18 +152,24 @@ class Policy:
     the requested slice). ValueError from that scorer denotes unsupported input.
     """
 
-    def __init__(self, profile: str, seed: int, model: Scorer | None = None):
+    def __init__(
+        self, profile: str, seed: int, model: Scorer | None = None, *, exploration_rate: float = 0.0,
+    ):
         if profile not in ("E0", "E1", "E2", "E3", "E4"):
             raise ValueError(f"unknown adaptive profile {profile!r}")
         if profile in ("E3", "E4") and not callable(model):
             raise ValueError(f"{profile} requires a trained hazard scorer")
+        if not _finite_number(exploration_rate) or not 0.0 <= exploration_rate <= 1.0:
+            raise ValueError("exploration_rate must be finite and in [0, 1]")
         self.profile = profile
         self._model = model
         self._rng = Random(seed)
+        self._exploration_rng = Random(f"r07-deliberate-exploration:{seed}")
+        self._exploration_rate = float(exploration_rate)
         self._attempt_n = None
         self._attempts = Counter()
         self._rewards: dict[tuple[str, bool, bool], _Reward] = {}
-        self._calibration: dict[tuple[str, bool, bool], _Calibration] = {}
+        self._calibration: dict[tuple[str, bool, str | None, int], _Calibration] = {}
 
     def _rule_key(self, action: Action, context: dict[str, int | float | None]) -> tuple:
         n = context["n"]
@@ -166,7 +186,7 @@ class Policy:
         )
 
     def choose(self, options: tuple[Action, ...], observation: Mapping[str, object]) -> Decision:
-        """Select an offered action and snapshot the decision-time features."""
+        """Select from the distinct legal menu and report marginal probabilities in menu order."""
         menu = tuple(dict.fromkeys(options))
         if not menu:
             raise ValueError("action menu is empty")
@@ -175,6 +195,29 @@ class Policy:
         if self._attempt_n != n:
             self._attempt_n = n
             self._attempts.clear()
+        base = self._choose_base(menu, context)
+        base_probs = base.action_probabilities or tuple(float(a == base.action) for a in menu)
+        rate = self._exploration_rate
+        probabilities = tuple((1.0 - rate) * p + rate / len(menu) for p in base_probs)
+        explore = rate > 0 and self._exploration_rng.random() < rate
+        if explore:
+            action = self._exploration_rng.choice(menu)
+            if action == base.action:
+                base = replace(base, reason="deliberate_exploration")
+            elif base.prior_probability is not None:
+                chosen = self._choose_trained((action,), context)
+                if chosen is not None:
+                    base = replace(chosen, reason="deliberate_exploration")
+                else:
+                    base = Decision(action, 0.0, "deliberate_exploration", _features(action, context))
+            else:
+                base = Decision(action, 0.0, "deliberate_exploration", _features(action, context))
+        return replace(base, propensity=probabilities[menu.index(base.action)],
+                       action_probabilities=probabilities, exploration_rate=rate,
+                       exploration_selected=explore)
+
+    def _choose_base(self, menu, context):
+        n = context["n"]
         if self.profile == "E0":
             action = menu[0]
             return Decision(action, 1.0, "e0_static", _features(action, context))
@@ -197,11 +240,13 @@ class Policy:
         greedy = min(menu, key=rank)
         explore = self._rng.random() < _EXPLORATION
         action = self._rng.choice(menu) if explore else greedy
-        propensity = _EXPLORATION / len(menu)
-        if action == greedy:
-            propensity += 1.0 - _EXPLORATION
+        probabilities = tuple(
+            _EXPLORATION / len(menu) + (1.0 - _EXPLORATION) * (candidate == greedy)
+            for candidate in menu
+        )
         reason = "e2_explore" if explore else "e2_exploit"
-        return Decision(action, propensity, reason, _features(action, context))
+        return Decision(action, probabilities[menu.index(action)], reason, _features(action, context),
+                        action_probabilities=probabilities)
 
     def _choose_trained(
         self, menu: tuple[Action, ...], context: dict[str, int | float | None],
@@ -209,25 +254,35 @@ class Policy:
         best_rate = -1.0
         best = None
         reason = "e3_frozen_hazard" if self.profile == "E3" else "e4_trained_prior"
-        if self.profile == "E4" and self._calibration:
-            reason = "e4_online_hazard"
+        estimator = getattr(self._model, "decision_estimate", None)
+        if estimator is not None and not getattr(self._model, "has_decision_support", True):
+            estimator = None
         for action in menu:
             features = _features(action, context)
             try:
-                prior = self._model(features.copy())
+                estimate = estimator(features.copy()) if estimator is not None else None
+                prior = estimate["probability"] if estimate is not None else self._model(features.copy())
             except ValueError:
                 return None
             if not _finite_number(prior) or not 0.0 <= prior <= 1.0:
                 raise ValueError("the model must supply a finite probability in [0, 1]")
             probability = float(prior)
-            if self.profile == "E4":
-                local = self._calibration.get(_group(action, context["n"]))
-                if local is not None and probability < 1.0:
-                    probability = -expm1(log1p(-probability) * local.multiplier)
-            rate = probability / action.slice_seconds
+            local = self._calibration.get(_calibration_group(action, context["n"]))
+            multiplier = local.multiplier if local is not None else 1.0
+            if local is not None and probability < 1.0:
+                probability = -expm1(log1p(-probability) * multiplier)
+            magnitude = 1.0 if estimate is None else estimate["conditional_mean_gain"]
+            if not _finite_number(magnitude) or magnitude <= 0:
+                raise ValueError("the model must supply a positive finite conditional gain")
+            rate = probability * magnitude / action.slice_seconds
             if rate > best_rate:
                 best_rate = rate
-                best = Decision(action, 1.0, reason, features, float(prior))
+                audit = None if estimate is None else {
+                    **estimate, "decision_probability": probability,
+                    "decision_expected_gain_per_second": rate, "online_hazard_multiplier": multiplier,
+                }
+                best = Decision(action, 1.0, "e4_online_hazard" if local is not None else reason,
+                                features, float(prior), model_estimate=audit)
         return best
 
     def observe(self, decision: Decision, *, gain: int, seconds: float, censored: bool) -> None:
@@ -258,6 +313,6 @@ class Policy:
             # execution contributes only its observed exposure, capped at the
             # scored horizon. The prior and all other invocations stay frozen.
             fraction = min(1.0, seconds / decision.action.slice_seconds)
-            calibration = self._calibration.setdefault(group, _Calibration())
-            calibration.events += int(gain > 0)
+            calibration = self._calibration.setdefault(_calibration_group(decision.action, n), _Calibration())
+            calibration.events += int(gain > 0 and seconds <= decision.action.slice_seconds)
             calibration.exposure += _cumulative_hazard(decision.prior_probability) * fraction

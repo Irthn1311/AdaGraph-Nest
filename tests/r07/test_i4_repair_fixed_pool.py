@@ -56,7 +56,8 @@ def _graph(problem, geometry, *, old=(), candidates=(), fixed=(), k=1, policy=No
 
 
 QUORUM = partial(finite.solve_d5_fixed_pool, search_strategy="quorum")
-SOLVERS = (repair.solve_d4_fixed_pool, finite.solve_d5_fixed_pool, QUORUM)
+COMPACT = partial(finite.solve_d5_fixed_pool, search_strategy="compact")
+SOLVERS = (repair.solve_d4_fixed_pool, finite.solve_d5_fixed_pool, QUORUM, COMPACT)
 
 
 def _solve(solver, graph, budget, **kwargs):
@@ -202,16 +203,15 @@ def test_i6_exhaustive_ternary_domains_match_scope_and_minimum_loss():
             for budget in (0, 1):
                 expected, loss = _subsets_oracle(problem, geo, fixed, source, new, 1, budget)
                 ordered = _solve(finite.solve_d5_fixed_pool, graph, budget)
-                quorum = _solve(QUORUM, graph, budget)
-                assert quorum.scope.digest == ordered.scope.digest
-                assert quorum.status == ordered.status == expected
-                if expected == "SAT":
-                    assert len(quorum.removed_old) == len(ordered.removed_old) == loss
-                    assert _subsets_oracle(
-                        problem, geo, quorum.poses, (), (), 1, 0,
-                    ) == ("SAT", 0)
-                else:
-                    assert not quorum.poses
+                for strategy in (QUORUM, COMPACT):
+                    result = _solve(strategy, graph, budget)
+                    assert result.scope.digest == ordered.scope.digest
+                    assert result.status == ordered.status == expected
+                    if expected == "SAT":
+                        assert len(result.removed_old) == len(ordered.removed_old) == loss
+                        assert _subsets_oracle(problem, geo, result.poses, (), (), 1, 0) == ("SAT", 0)
+                    else:
+                        assert not result.poses
 
 
 def test_i6_quorum_prunes_old_combinations_on_same_pool():
@@ -293,7 +293,10 @@ def test_i4_deadline_during_geometry(monkeypatch):
     ) is None
 
 
-@pytest.mark.parametrize("run", (repair.run_d4, finite.run_d5, partial(finite.run_d5, search_strategy="quorum")))
+@pytest.mark.parametrize("run", (
+    repair.run_d4, finite.run_d5, partial(finite.run_d5, search_strategy="quorum"),
+    partial(finite.run_d5, search_strategy="compact"),
+))
 def test_i4_standalone_shared_geometry_round_trip(run):
     problem = parse(
         b'{"L":6000,"W":1500,"pieces":[{"id":"disk","radius":2,"quantity":1},'

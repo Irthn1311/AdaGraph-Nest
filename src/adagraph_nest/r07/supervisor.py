@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections import deque
 from concurrent.futures import Future
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from hashlib import sha256
 from math import isfinite
@@ -239,6 +239,16 @@ class Supervisor:
     def close_dispatch(self) -> None:
         if self.phase is Phase.DISPATCH_OPEN:
             self._phase = Phase.DRAIN_VERIFY
+
+    def set_verification_reserve(self, seconds: float) -> None:
+        """Adjust the next serial action while no lease or verification is active."""
+        pending = self._check
+        if pending is not None and pending.timeout_reported and not pending.check.thread.is_alive():
+            self._check = None
+            self._pending_bytes -= len(pending.raw)
+        if self._phase is not Phase.DISPATCH_OPEN or self._leases or self._queue or self._check:
+            raise ProtocolError("verification reserve requires idle dispatch")
+        self._budget = replace(self._budget, verify_seconds=seconds)
 
     def dispatch(self, *, until: float, cpu_tokens: int, memory_bytes: int) -> ActionLease | None:
         """Reserve an action up to an absolute subdeadline and capture current n."""

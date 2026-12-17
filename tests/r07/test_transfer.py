@@ -1,12 +1,13 @@
-from dataclasses import FrozenInstanceError, asdict
+from dataclasses import FrozenInstanceError, asdict, replace
 from hashlib import sha256
 import json
+from time import monotonic
 
 import pytest
 
-from adagraph_nest.r07.engine_worker import ENGINES, _read_source
+from adagraph_nest.r07.engine_worker import ENGINES, _engine, _read_source
 from adagraph_nest.r07.problem import CONTRACT_VERSION, Pose, parse, serialize
-from adagraph_nest.r07.transfer import CAPABILITIES, CandidateArchive
+from adagraph_nest.r07.transfer import CAPABILITIES, CandidateArchive, replay_source_selection
 from adagraph_nest.r07.verifier import verify_bytes
 
 
@@ -227,3 +228,107 @@ def test_wire_digest_and_canonical_state_digest(problem):
     _, b = second.select("D1", 1, enabled=True)
     assert a.source_snapshot_digest != b.source_snapshot_digest
     assert a.source_state_digest == b.source_state_digest
+
+
+def _verified_source(archive, problem, poses, *, engine, target_k, action_id):
+    raw = serialize(problem, poses)
+    token = verify_bytes(problem, raw)
+    assert token.verdict == "VALID", token.diagnostic
+    sidecar = json.dumps({
+        "contract_version": CONTRACT_VERSION, "problem_digest": problem.problem_digest,
+        "engine": engine, "target_k": target_k, "poses": [asdict(pose) for pose in poses],
+    }).encode()
+    assert archive.record(raw, sidecar, verified_digest=token.byte_sha256, n=token.n, action_id=action_id)
+    return sidecar
+
+
+def test_pose_space_can_select_lower_n_and_replay_exact_same_menu():
+    problem = parse(b'{"L":6000,"W":1500,"pieces":[{"id":"disk","quantity":2,"radius":10}]}')
+    archive = CandidateArchive(problem, capacity=2)
+    compact = tuple(Pose(str(i), 0, x, 11.0, 0.0, "D6") for i, x in enumerate((11.0, 35.0)))
+    spread = tuple(Pose(str(i), 0, 1200.0 * i, 300.0 * i, 0.0, "D4") for i in range(1, 5))
+    a = _verified_source(archive, problem, compact, engine="D6", target_k=1, action_id=1)
+    b = _verified_source(archive, problem, spread, engine="D4", target_k=2, action_id=2)
+
+    assert archive.select("D4", 3, enabled=True)[0] == b
+    raw, receipt, selection = archive.select_with_replay("D4", 3, enabled=True, ranking="pose_space")
+    assert archive.select("D4", 3, enabled=True, ranking="pose_space") == (raw, receipt)
+    assert raw == a and receipt.source_action_id == selection.selected_action_id == 1
+    assert receipt.source_snapshot_digest == sha256(a).hexdigest()
+    assert receipt.mode == "source_requested"
+    compact_feature, spread_feature = selection.candidates
+    assert (compact_feature.free_x_bp, compact_feature.free_y_bp) == (9923, 9853)
+    assert (spread_feature.free_x_bp, spread_feature.free_y_bp) == (1982, 1927)
+
+    # Completing the requested quota takes precedence, and the same-engine
+    # mask applies before ranking.
+    assert archive.select("D4", 2, enabled=True, ranking="pose_space")[0] == b
+    assert archive.select("D4", 3, enabled=True, same_engine=True, ranking="pose_space")[0] == b
+    _verified_source(archive, problem, compact, engine="D6", target_k=1, action_id=3)
+    assert archive.select("D4", 3, enabled=True, ranking="pose_space")[1].source_action_id == 3
+    logged = json.loads(json.dumps(asdict(selection)))
+    assert replay_source_selection(logged) == 1
+    assert replay_source_selection(logged, ranking="incumbent") == 2
+
+
+def test_replay_excludes_out_of_scope_sources_and_keeps_cold_receipts(problem):
+    archive = CandidateArchive(problem)
+    assert _record(archive, _proposal(problem, engine="D6", target_k=2))
+    assert _record(archive, _proposal(problem, engine="D4", target_k=3), action_id=2)
+    for engine, target, enabled, same_engine, mode, reason in (
+        ("D0", 3, False, False, "cold", "transfer_disabled"),
+        ("D2", 3, True, False, "unsupported", "canonical_source_unsupported"),
+        ("D3", 3, True, False, "unsupported", "canonical_source_unsupported"),
+        ("D0", 1, True, False, "cold", "no_eligible_source"),
+        ("D4", 2, True, True, "cold", "no_eligible_source"),
+    ):
+        raw, receipt, menu = archive.select_with_replay(
+            engine, target, enabled=enabled, same_engine=same_engine, ranking="pose_space",
+        )
+        assert raw is None and (receipt.mode, receipt.reason) == (mode, reason)
+        assert menu.candidates == () and replay_source_selection(menu) is None
+
+
+def test_retention_requires_import_lineage_and_affects_only_later_matching_decisions(problem):
+    archive = CandidateArchive(problem)
+    for action_id in (1, 2):
+        assert _record(archive, _proposal(problem), action_id=action_id)
+    _, receipt, before = archive.select_with_replay("D5", 2, enabled=True)
+    assert before.selected_action_id == 1
+    imported = receipt.as_imported()
+    feedback = {"action_id": 3, "passed_pose_count": 3, "retained_positions_in_proposal": 0}
+    assert not archive.observe_retention(receipt, **feedback)
+    assert not archive.observe_retention(replace(imported, source_verified_digest="0" * 64), **feedback)
+    assert not archive.observe_retention(replace(imported, source_action_id=3), **feedback)
+    assert not archive.observe_retention(imported, **{**feedback, "action_id": 1})
+    assert not archive.observe_retention(imported, **{**feedback, "passed_pose_count": 2})
+    assert not archive.observe_retention(imported, **{**feedback, "retained_positions_in_proposal": 4})
+    assert archive.observe_retention(imported, **feedback)
+    assert not archive.observe_retention(imported, **feedback)
+    assert replay_source_selection(before, ranking="pose_space") == 1
+    _, after_receipt, after = archive.select_with_replay("D5", 2, enabled=True, ranking="pose_space")
+    assert after_receipt.source_action_id == 2 and after_receipt.mode == "source_requested"
+    assert after.candidates[0].retention.action_id == 3
+    assert replay_source_selection(json.loads(json.dumps(asdict(after)))) == 2
+    assert replay_source_selection(after, ranking="incumbent") == 1
+    for engine, target in (("D4", 2), ("D5", 3)):
+        _, other, replay = archive.select_with_replay(engine, target, enabled=True, ranking="pose_space")
+        assert other.source_action_id == 1 and replay.candidates[0].retention is None
+
+
+def test_verified_d6_source_can_seed_both_repair_engines(tmp_path):
+    problem = parse(b'{"L":6000,"W":1500,"pieces":[{"id":"disk","quantity":1,"radius":10}]}')
+    archive = CandidateArchive(problem)
+    initial = _engine("D6")(problem, target_k=1, deadline=monotonic() + 5, seed=17)
+    sidecar = _verified_source(archive, problem, initial, engine="D6", target_k=1, action_id=1)
+    path = tmp_path / "source.json"
+    for engine in ("D4", "D5"):
+        raw, receipt = archive.select(engine, 2, enabled=True, ranking="pose_space")
+        assert raw == sidecar
+        path.write_bytes(raw)
+        poses, digest = _read_source(problem, path)
+        assert digest == receipt.source_snapshot_digest
+        repaired = _engine(engine)(problem, target_k=2, deadline=monotonic() + 5, seed=17, source=poses)
+        result = verify_bytes(problem, serialize(problem, repaired))
+        assert (result.verdict, result.n) == ("VALID", 2)
+        assert all(pose in repaired for pose in initial)

@@ -10,7 +10,7 @@ from .finite import (
     RepairGraph, RepairResult, _Deadline, _Node, _PairView, _check_time,
     _old_surplus, _pool_options, _scope, _search, _selection, build_repair_graph,
 )
-from .graph_profiles import GraphMetrics, phase
+from .graph_profiles import GraphMetrics, GraphWorkspace, phase
 from .problem import ContractError, Pose, Problem
 from .search_geometry import Box, SearchGeometry
 from .state import GeometryPolicy, snapshot
@@ -141,7 +141,8 @@ def _generated_pool(
 
 def _run(
     problem: Problem, target_k: int, deadline: float, seed: int, source: tuple[Pose, ...],
-    solve: Callable[..., RepairResult],
+    solve: Callable[..., RepairResult], *, workspace: GraphWorkspace | None = None,
+    build_metrics: GraphMetrics | None = None,
 ) -> tuple[Pose, ...]:
     try:
         _check_time(deadline)
@@ -155,13 +156,14 @@ def _run(
         if not any(ref.deficits) and not any(ref.surplus):
             graph = build_repair_graph(
                 problem, policy, target_k=target_k, deadline=deadline, old=source, geometry=geometry,
+                workspace=workspace, metrics=build_metrics,
             )
             _check_time(deadline)
             return source if graph is not None and graph.reference == "COMPATIBLE" else ()
         pool = _generated_pool(problem, policy, geometry, source, target_k, deadline, seed)
         graph = build_repair_graph(
             problem, policy, target_k=target_k, deadline=deadline,
-            old=source, candidates=pool, geometry=geometry,
+            old=source, candidates=pool, geometry=geometry, workspace=workspace, metrics=build_metrics,
         )
         if graph is None:
             return ()

@@ -3,7 +3,9 @@
 The PackingSolver CLI exposes no initial-certificate input. Spyrrow accepts
 a same-target solution object produced by its solver, but rejects partial
 demand and exposes no constructor for importing an external pose layout.
-Both profiles check returned poses on the original 1 mm, zero-inset sheet.
+By default both profiles check returned poses on the original 1 mm,
+zero-inset sheet. D2 can explicitly fall back to the unchanged local byte
+verifier after a strict-pose rejection.
 
 Each call preserves its input, available native result, logs, and receipt in
 a new subdirectory of the caller sandbox. An empty result conveys no
@@ -21,11 +23,12 @@ from tempfile import mkdtemp
 from time import monotonic
 
 from . import packing_direct
-from .problem import ContractError, Pose, Problem
+from .problem import ContractError, Pose, Problem, serialize
 from .runner import run_invocation
 from .search_geometry import SearchGeometry
 from .state import GeometryPolicy, snapshot
 from .strip_crop import StripInterval, best_window
+from .verifier import verify_bytes
 
 JOB_MEMORY_BYTES = 512 << 20
 SPYRROW_VERSION = "0.10.0"
@@ -83,7 +86,7 @@ def _strict_sheet(problem: Problem, poses: tuple[Pose, ...], deadline: float) ->
 
 def _fit_window(
     problem: Problem, poses: tuple[Pose, ...], deadline: float, *,
-    crop: bool, wall_mm: Fraction = Fraction(),
+    crop: bool, wall_mm: Fraction = Fraction(), retained_y_only: bool = False,
 ) -> tuple[Pose, ...]:
     if not poses:
         return ()
@@ -92,9 +95,11 @@ def _fit_window(
     for pose in poses:
         _check_deadline(deadline)
         boxes.append(geometry.transformed(pose).bbox)
-    bottom, top = min(box[1] for box in boxes), max(box[3] for box in boxes)
-    if top - bottom > problem.W - 2 * wall_mm:
-        return ()
+    if not retained_y_only:
+        bottom = min(box[1] for box in boxes)
+        top = max(box[3] for box in boxes)
+        if top - bottom > problem.W - 2 * wall_mm:
+            return ()
     if crop:
         quotas = tuple(piece.quantity for piece in problem.pieces)
         intervals = tuple(
@@ -114,6 +119,11 @@ def _fit_window(
                 remaining[i] -= 1
     else:
         indices = range(len(poses))
+    if retained_y_only:
+        bottom = min(boxes[index][1] for index in indices)
+        top = max(boxes[index][3] for index in indices)
+        if top - bottom > problem.W - 2 * wall_mm:
+            return ()
     left = min(boxes[index][0] for index in indices)
     right = max(boxes[index][2] for index in indices)
     if right - left > problem.L:
@@ -136,13 +146,14 @@ def _fit_window(
 
 def crop_d3(
     problem: Problem, strip_poses: tuple[Pose, ...], *, deadline: float,
+    retained_y_only: bool = False,
 ) -> tuple[Pose, ...]:
     """Try the best closed x window for the original strip extents.
 
-    All input poses must share a feasible y shift. The retained subset is
-    quota-trimmed and checked under the strict sheet policy. The sweep ranks
-    windows by counts on enclosing extents, with no geometry claim for
-    discarded poses or alternative windows.
+    By default all input poses must share a feasible y shift. With
+    retained_y_only, only the quota-trimmed subset must share that shift.
+    Returned poses always pass the strict sheet policy. The sweep ranks
+    windows by counts on enclosing extents and tries one window.
     """
     if not math.isfinite(deadline):
         return ()
@@ -151,7 +162,7 @@ def crop_d3(
         strip_poses = snapshot(
             problem, _sheet_policy(problem), strip_poses, target_k=0, action_id="d3-crop",
         ).poses
-        return _fit_window(problem, strip_poses, deadline, crop=True)
+        return _fit_window(problem, strip_poses, deadline, crop=True, retained_y_only=retained_y_only)
     except (ContractError, _Expired):
         return ()
 
@@ -292,6 +303,7 @@ def _d3_candidate(problem: Problem, target_k: int, raw: bytes) -> tuple[Pose, ..
 def _run_native(
     problem: Problem, *, engine: str, target_k: int, deadline: float, seed: int,
     source: tuple[Pose, ...], sandbox: Path, backend_path: Path, profile: str,
+    allow_verifier_fallback: bool = False, retained_y_only: bool = False,
 ) -> tuple[Pose, ...]:
     sandbox = Path(sandbox).resolve()
     sandbox.mkdir(parents=True, exist_ok=True)
@@ -318,6 +330,8 @@ def _run_native(
             "gap_mm": 1, "wall_mm": 0, "geometry_policy_digest": _sheet_policy(problem).digest,
             "scope": "original_sheet_poses",
         }
+        if allow_verifier_fallback:
+            receipt["acceptance_policy"]["local_byte_verifier_fallback"] = True
         if type(target_k) is not int or target_k <= 0 or not math.isfinite(deadline):
             raise ContractError("invalid native target or deadline")
         if source:
@@ -360,6 +374,8 @@ def _run_native(
                 "original_crop_width_mm": problem.L - 2 * wall_mm,
                 "original_crop_height_mm": problem.W - 2 * wall_mm,
             }
+            if retained_y_only:
+                receipt["strip_mapping"]["vertical_fit_scope"] = "retained_poses"
             package_root = Path(__file__).resolve().parents[2]
             argv = [
                 str(backend), "-I", "-c",
@@ -389,14 +405,25 @@ def _run_native(
         if len(raw) > packing_direct.MAX_CERTIFICATE_BYTES:
             raise ContractError("native output exceeds the certificate byte cap")
         if engine == "d2":
-            poses = packing_direct.complete_candidate(problem, target_k, raw)
-            poses = _zero_angle_half_turns(problem, poses)
+            original = packing_direct.complete_candidate(problem, target_k, raw)
+            poses = _zero_angle_half_turns(problem, original)
             if not _strict_sheet(problem, poses, deadline):
                 poses = _fit_window(problem, poses, deadline, crop=False)
+            if not poses and allow_verifier_fallback:
+                _check_deadline(deadline)
+                verified = verify_bytes(problem, serialize(problem, original))
+                _check_deadline(deadline)
+                receipt["local_byte_verification"] = asdict(verified)
+                if verified.wa_interval is not None:
+                    receipt["local_byte_verification"]["wa_interval"] = list(map(str, verified.wa_interval))
+                if verified.verdict == "VALID" and verified.n == target_k:
+                    poses = original
+                    receipt["candidate_acceptance"] = "local_byte_verifier"
         else:
             strip = _d3_candidate(problem, target_k, raw)
             receipt["backend_sha256"] = SPYRROW_BINARY_SHA256
-            poses = _fit_window(problem, strip, deadline, crop=True, wall_mm=Fraction(wall_mm))
+            poses = _fit_window(problem, strip, deadline, crop=True, wall_mm=Fraction(wall_mm),
+                                retained_y_only=retained_y_only)
         if not poses:
             receipt["outcome"] = "no_strict_sheet_candidate"
             return ()
@@ -423,20 +450,24 @@ def _run_native(
 def run_d2(
     problem: Problem, *, target_k: int, deadline: float, seed: int,
     source: tuple[Pose, ...] = (), sandbox: Path, backend_path: Path, profile: str = "strict",
+    allow_verifier_fallback: bool = False,
 ) -> tuple[Pose, ...]:
-    """Run pinned PackingSolver cold and return exactly target_k kits or ()."""
+    """Return a complete native proposal or (). Opt in to local-byte fallback."""
     return _run_native(
         problem, engine="d2", target_k=target_k, deadline=deadline, seed=seed,
         source=source, sandbox=sandbox, backend_path=backend_path, profile=profile,
+        allow_verifier_fallback=allow_verifier_fallback,
     )
 
 
 def run_d3(
     problem: Problem, *, target_k: int, deadline: float, seed: int,
     source: tuple[Pose, ...] = (), sandbox: Path, backend_path: Path, profile: str = "strict",
+    retained_y_only: bool = False,
 ) -> tuple[Pose, ...]:
     """Run pinned Spyrrow cold and return complete sheet kits up to target_k or ()."""
     return _run_native(
         problem, engine="d3", target_k=target_k, deadline=deadline, seed=seed,
         source=source, sandbox=sandbox, backend_path=backend_path, profile=profile,
+        retained_y_only=retained_y_only,
     )

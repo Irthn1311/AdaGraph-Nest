@@ -1,0 +1,117 @@
+{
+  "arms": [
+    {
+      "argv": [
+        "{reference_python}",
+        "-m",
+        "adagraph_nest.r07.solve",
+        "{input}",
+        "--seconds",
+        "{seconds}",
+        "--seed",
+        "{seed}",
+        "--work-dir",
+        "{work_dir}",
+        "--job-memory-mib",
+        "512",
+        "--anytime",
+        "--policy",
+        "E0",
+        "--action-seconds",
+        "7.5",
+        "--sharing",
+        "off",
+        "--engine",
+        "D6"
+      ],
+      "artifact_sha256": {},
+      "id": "D6-base",
+      "mode": "anytime"
+    },
+    {
+      "argv": [
+        "{reference_python}",
+        "-m",
+        "adagraph_nest.r07.solve",
+        "{input}",
+        "--seconds",
+        "{seconds}",
+        "--seed",
+        "{seed}",
+        "--work-dir",
+        "{work_dir}",
+        "--job-memory-mib",
+        "512",
+        "--anytime",
+        "--policy",
+        "E0",
+        "--action-seconds",
+        "7.5",
+        "--sharing",
+        "off",
+        "--engines",
+        "D0,D6,D2,D4,D3,D1,D5",
+        "--d2-path",
+        "{packingsolver_d2}",
+        "--d3-path",
+        "{spyrrow_python}"
+      ],
+      "artifact_sha256": {
+        "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+        "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+        "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+      },
+      "id": "E0-cold",
+      "mode": "anytime"
+    },
+    {
+      "argv": [
+        "{reference_python}",
+        "-m",
+        "adagraph_nest.r07.solve",
+        "{input}",
+        "--seconds",
+        "{seconds}",
+        "--seed",
+        "{seed}",
+        "--work-dir",
+        "{work_dir}",
+        "--job-memory-mib",
+        "512",
+        "--anytime",
+        "--policy",
+        "E0",
+        "--action-seconds",
+        "7.5",
+        "--sharing",
+        "own",
+        "--engine",
+        "D6",
+        "--d6-variant",
+        "ils"
+      ],
+      "artifact_sha256": {},
+      "id": "D6-ils-warm",
+      "mode": "anytime"
+    }
+  ],
+  "code_commit": "39fde17a54feabe32039b265e923c9e6e3f0ee35",
+  "dataset_register_sha256": "63b230b0e5eb5cc8fd8d1ae145c347e6f5c7d32689659a0488d0cf686433b935",
+  "development_ledgers": {
+    "development-120": "b13c4dd546cbf904e29bab58040a711be6a431d93e222795e66b6d629e1ac8f9",
+    "screen-medium": "55568810e7468e7f9539c32fccb6a9a97286334718c5ba2eea2bfbb0b60b7fd8"
+  },
+  "development_only_selection": "D6-ils-warm",
+  "method": "per input and seed paired n/WA; stratify and cluster on upstream jobs; one registered kit per job",
+  "rule": "lowest total WA difference vs D6-base among designated medium mechanism arms, all paired valid",
+  "seeds": [
+    397,
+    419
+  ],
+  "selection_120": "lexically first case per family; all registered jobs at 30 and 60",
+  "wall_budgets": [
+    30,
+    60,
+    120
+  ]
+}

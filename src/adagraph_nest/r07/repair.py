@@ -153,9 +153,10 @@ def _run(
         except ContractError:
             return ()
         geometry = SearchGeometry(problem, policy)
+        graph_geometry = geometry if workspace is None else None
         if not any(ref.deficits) and not any(ref.surplus):
             graph = build_repair_graph(
-                problem, policy, target_k=target_k, deadline=deadline, old=source, geometry=geometry,
+                problem, policy, target_k=target_k, deadline=deadline, old=source, geometry=graph_geometry,
                 workspace=workspace, metrics=build_metrics,
             )
             _check_time(deadline)
@@ -163,7 +164,7 @@ def _run(
         pool = _generated_pool(problem, policy, geometry, source, target_k, deadline, seed)
         graph = build_repair_graph(
             problem, policy, target_k=target_k, deadline=deadline,
-            old=source, candidates=pool, geometry=geometry, workspace=workspace, metrics=build_metrics,
+            old=source, candidates=pool, geometry=graph_geometry, workspace=workspace, metrics=build_metrics,
         )
         if graph is None:
             return ()

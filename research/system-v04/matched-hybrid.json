@@ -1,0 +1,311 @@
+[
+  {
+    "code_commit": null,
+    "dest": "D4",
+    "family": "almacam-metalworking-shipbuilding",
+    "mode": "cold",
+    "n": 2,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D4",
+    "family": "almacam-metalworking-shipbuilding",
+    "mode": "warm",
+    "n": 2,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 28,
+      "retained_positions_in_proposal": 28,
+      "source_snapshot_sha256": "39e31188d49ffe083d0dfbcbb18ef0379f27824e602d0310c7333e5cc127c157"
+    }
+  },
+  {
+    "code_commit": null,
+    "dest": "D5",
+    "family": "almacam-metalworking-shipbuilding",
+    "mode": "cold",
+    "n": 0,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "worker_failure",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D5",
+    "family": "almacam-metalworking-shipbuilding",
+    "mode": "warm",
+    "n": 0,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "worker_failure",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D4",
+    "family": "garment",
+    "mode": "cold",
+    "n": 2,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D4",
+    "family": "garment",
+    "mode": "warm",
+    "n": 2,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 40,
+      "retained_positions_in_proposal": 40,
+      "source_snapshot_sha256": "2107e8532d6987b290745a458952b04dd9c56d6ed50dfa738efd95bde9589c4c"
+    }
+  },
+  {
+    "code_commit": null,
+    "dest": "D5",
+    "family": "garment",
+    "mode": "cold",
+    "n": 0,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "worker_failure",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D5",
+    "family": "garment",
+    "mode": "warm",
+    "n": 0,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "worker_failure",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "hvgene-plasma-lab-instrument",
+    "mode": "cold",
+    "n": 0,
+    "source_engine": "D0",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "no_proposal",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "hvgene-plasma-lab-instrument",
+    "mode": "warm",
+    "n": 0,
+    "source_engine": "D0",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "no_proposal",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 11,
+      "retained_positions_in_proposal": 0,
+      "source_snapshot_sha256": "643969c008bb7eedb1155a7b902607aa2467eb34f96ec956f5ce2977792f588d"
+    }
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "hvgene-plasma-lab-instrument",
+    "mode": "cold",
+    "n": 0,
+    "source_engine": "D1",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "no_proposal",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "hvgene-plasma-lab-instrument",
+    "mode": "warm",
+    "n": 0,
+    "source_engine": "D1",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "no_proposal",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 11,
+      "retained_positions_in_proposal": 0,
+      "source_snapshot_sha256": "e788a116a7a4fe046dd24bb440ac1cc9285050cf7449ef0f7b42e4ea3435eeeb"
+    }
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "stanford-snf-vpd",
+    "mode": "cold",
+    "n": 0,
+    "source_engine": "D0",
+    "source_n": 2,
+    "target": 3,
+    "trace_outcome": "no_proposal",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "stanford-snf-vpd",
+    "mode": "warm",
+    "n": 0,
+    "source_engine": "D0",
+    "source_n": 2,
+    "target": 3,
+    "trace_outcome": "no_proposal",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 16,
+      "retained_positions_in_proposal": 0,
+      "source_snapshot_sha256": "57a671f5b723624765f94ab36ddf161b392c691c29b6da87da6379cf9cf1b537"
+    }
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "stanford-snf-vpd",
+    "mode": "cold",
+    "n": 0,
+    "source_engine": "D1",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "no_proposal",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "stanford-snf-vpd",
+    "mode": "warm",
+    "n": 0,
+    "source_engine": "D1",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "no_proposal",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 8,
+      "retained_positions_in_proposal": 0,
+      "source_snapshot_sha256": "a5da8874e3435982debab178f57cb544ccbd319a2b28c4b899e35e75028ff188"
+    }
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "contest-training",
+    "mode": "cold",
+    "n": 2,
+    "source_engine": "D1",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "contest-training",
+    "mode": "warm",
+    "n": 2,
+    "source_engine": "D1",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 31,
+      "retained_positions_in_proposal": 10,
+      "source_snapshot_sha256": "0ea2d483b067d08d1153a854a81456a9433d59e547b200980c6e61039c5c11d0"
+    }
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "contest-training",
+    "mode": "cold",
+    "n": 3,
+    "source_engine": "D0",
+    "source_n": 2,
+    "target": 3,
+    "trace_outcome": "committed",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "contest-training",
+    "mode": "warm",
+    "n": 3,
+    "source_engine": "D0",
+    "source_n": 2,
+    "target": 3,
+    "trace_outcome": "committed",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 32,
+      "retained_positions_in_proposal": 22,
+      "source_snapshot_sha256": "7e449fb453196b854bf00a4078dd0a6966288fe5218805956237a8b6a655b42a"
+    }
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "almacam-metalworking-shipbuilding",
+    "mode": "cold",
+    "n": 2,
+    "source_engine": "D0",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": null,
+    "dest": "D6",
+    "family": "almacam-metalworking-shipbuilding",
+    "mode": "warm",
+    "n": 2,
+    "source_engine": "D0",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 28,
+      "retained_positions_in_proposal": 0,
+      "source_snapshot_sha256": "07cdba3619a0e5884671e9152c767819a0009ae17f6dc45e7a223652ca397d7e"
+    }
+  }
+]

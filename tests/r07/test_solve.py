@@ -12,8 +12,12 @@ from adagraph_nest.r07.verifier import verify_bytes
 
 
 @pytest.mark.skipif(os.name != "nt", reason="requires Windows Job Objects")
-@pytest.mark.parametrize("engine", ["D0", "D1", "D6"])
-def test_standalone_worker_frame_through_isolated_verifier(tmp_path, monkeypatch, engine):
+@pytest.mark.parametrize(("engine", "flags"), [
+    ("D0", ()), ("D1", ()), ("D6", ()),
+    ("D5", ("--d5-graph", "spatial", "--d5-search", "quorum")),
+    ("D5", ("--d5-graph", "compact", "--d5-search", "compact")),
+])
+def test_standalone_worker_frame_through_isolated_verifier(tmp_path, monkeypatch, engine, flags):
     monkeypatch.setenv("PYTHONPATH", str(Path(__file__).resolve().parents[2] / "src"))
     source = b'{"L":6000,"W":1500,"pieces":[{"id":"C","quantity":1,"radius":2}]}'
     input_path = tmp_path / "input.json"
@@ -21,7 +25,7 @@ def test_standalone_worker_frame_through_isolated_verifier(tmp_path, monkeypatch
     stdout, stderr = tmp_path / "stdout", tmp_path / "stderr"
     result = run_invocation(
         [sys.executable, "-m", "adagraph_nest.r07.solve", str(input_path), "--engine", engine,
-         "--target-k", "2", "--seconds", "6", "--seed", "13", "--work-dir", str(tmp_path)],
+         "--target-k", "2", "--seconds", "6", "--seed", "13", "--work-dir", str(tmp_path), *flags],
         cwd=tmp_path, stdout_path=stdout, stderr_path=stderr, wall_seconds=8,
         job_memory_limit_bytes=768 << 20,
     )

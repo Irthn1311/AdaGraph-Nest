@@ -1,3 +1,7 @@
+# AdaGraph-Nest system v0.4 evidence
+
+[Vietnamese campaign report](research/system-v04/REPORT_VI.md) ? [Run reproduction](research/system-v04/PUBLIC_REPRODUCE.md) ? [Frozen holdout](research/system-v04/holdout-freeze.json)
+
 # AdaGraph-Nest
 
 Set-Aware Adaptive Graph-Guided Search for Irregular 2D Nesting.

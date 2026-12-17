@@ -1,0 +1,6093 @@
+{
+  "coverage-D0-results": {
+    "arms": {
+      "coverage-D0": {
+        "action_outcomes": {
+          "committed": 2,
+          "no_proposal": 22,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 2.0291790000010224,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 6.0859375,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D0": 25
+        },
+        "exploration_selected": 17,
+        "first_positive_median_seconds": 2.0291790000010224,
+        "job_peak_commit_bytes_max": 42672128,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 2,
+          "110": 2,
+          "120": 2,
+          "18": 2,
+          "3": 2,
+          "30": 2,
+          "5": 2,
+          "60": 2,
+          "90": 2
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "deliberate_exploration": 17,
+          "e2_exploit": 8
+        },
+        "reserve_max": 2.0500000000000003,
+        "reserve_min": 2.0500000000000003,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 25
+        },
+        "stagnation_before_dispatch": {
+          "0": 10,
+          "1-2": 15
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 2,
+        "total_wa_upper_m2": 70.51628856418452,
+        "transfer": {
+          "False/False": 25
+        },
+        "valid": 8,
+        "verification_drain_max": 0.3936161000019638,
+        "verification_drain_p50": 0.388400650001131,
+        "verification_drain_p95": 0.3930945550018805,
+        "wall_p50": 7.306139500000427,
+        "wall_p95": 7.35151611999463,
+        "worker_status": {
+          "exited": 24,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "coverage-D2-results": {
+    "arms": {
+      "coverage-D2": {
+        "action_outcomes": {
+          "committed": 5,
+          "no_proposal": 21,
+          "verify_timeout": 4
+        },
+        "best_gain_median_seconds": 4.402591049998591,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 5.59375,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D2": 30
+        },
+        "exploration_selected": 22,
+        "first_positive_median_seconds": 3.677447000001848,
+        "job_peak_commit_bytes_max": 78884864,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 5,
+          "110": 5,
+          "120": 5,
+          "18": 5,
+          "3": 1,
+          "30": 5,
+          "5": 3,
+          "60": 5,
+          "90": 5
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "deliberate_exploration": 22,
+          "e2_exploit": 8
+        },
+        "reserve_max": 2.0500000000000003,
+        "reserve_min": 2.0500000000000003,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 30
+        },
+        "stagnation_before_dispatch": {
+          "0": 12,
+          "1-2": 17,
+          "3+": 1
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 5,
+        "total_wa_upper_m2": 62.47221470363209,
+        "transfer": {
+          "False/False": 30
+        },
+        "valid": 8,
+        "verification_drain_max": 1.8264710000003106,
+        "verification_drain_p50": 1.2805948000022909,
+        "verification_drain_p95": 1.8249754399977973,
+        "wall_p50": 7.248845950001851,
+        "wall_p95": 7.358591859999069,
+        "worker_status": {
+          "exited": 30
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "coverage-D4-results": {
+    "arms": {
+      "coverage-D4": {
+        "action_outcomes": {
+          "no_proposal": 24
+        },
+        "best_gain_median_seconds": null,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 6.2265625,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D4": 24
+        },
+        "exploration_selected": 16,
+        "first_positive_median_seconds": null,
+        "job_peak_commit_bytes_max": 70963200,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 0,
+          "110": 0,
+          "120": 0,
+          "18": 0,
+          "3": 0,
+          "30": 0,
+          "5": 0,
+          "60": 0,
+          "90": 0
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "deliberate_exploration": 16,
+          "e2_exploit": 8
+        },
+        "reserve_max": 2.0500000000000003,
+        "reserve_min": 2.0500000000000003,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 24
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 16
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 0,
+        "total_wa_upper_m2": 72.0,
+        "transfer": {
+          "False/False": 24
+        },
+        "valid": 8,
+        "verification_drain_max": null,
+        "verification_drain_p50": null,
+        "verification_drain_p95": null,
+        "wall_p50": 7.324799950001761,
+        "wall_p95": 7.339268029999948,
+        "worker_status": {
+          "exited": 24
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "coverage-D5-results": {
+    "arms": {
+      "coverage-D5": {
+        "action_outcomes": {
+          "no_proposal": 24
+        },
+        "best_gain_median_seconds": null,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 6.2265625,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D5": 24
+        },
+        "exploration_selected": 16,
+        "first_positive_median_seconds": null,
+        "job_peak_commit_bytes_max": 69545984,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 0,
+          "110": 0,
+          "120": 0,
+          "18": 0,
+          "3": 0,
+          "30": 0,
+          "5": 0,
+          "60": 0,
+          "90": 0
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "deliberate_exploration": 16,
+          "e2_exploit": 8
+        },
+        "reserve_max": 2.0500000000000003,
+        "reserve_min": 2.0500000000000003,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 24
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 16
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 0,
+        "total_wa_upper_m2": 72.0,
+        "transfer": {
+          "False/False": 24
+        },
+        "valid": 8,
+        "verification_drain_max": null,
+        "verification_drain_p50": null,
+        "verification_drain_p95": null,
+        "wall_p50": 7.323379249999562,
+        "wall_p95": 7.36462487999961,
+        "worker_status": {
+          "exited": 24
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "coverage-D6-results": {
+    "arms": {
+      "coverage-D6": {
+        "action_outcomes": {
+          "committed": 8,
+          "no_proposal": 18,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 3.6084983000037028,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 5.875,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D6": 27
+        },
+        "exploration_selected": 19,
+        "first_positive_median_seconds": 2.014590250000765,
+        "job_peak_commit_bytes_max": 45535232,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 8,
+          "110": 8,
+          "120": 8,
+          "18": 8,
+          "3": 6,
+          "30": 8,
+          "5": 8,
+          "60": 8,
+          "90": 8
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "deliberate_exploration": 19,
+          "e2_exploit": 8
+        },
+        "reserve_max": 2.0500000000000003,
+        "reserve_min": 2.0500000000000003,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 27
+        },
+        "stagnation_before_dispatch": {
+          "0": 16,
+          "1-2": 11
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 8,
+        "total_wa_upper_m2": 63.72210707840316,
+        "transfer": {
+          "False/False": 27
+        },
+        "valid": 8,
+        "verification_drain_max": 1.1857970999990357,
+        "verification_drain_p50": 0.6489496999965922,
+        "verification_drain_p95": 1.152896399999736,
+        "wall_p50": 7.330362700002297,
+        "wall_p95": 7.382188180001322,
+        "worker_status": {
+          "exited": 26,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "coverage-warm-results": {
+    "arms": {
+      "E2-profile-on": {
+        "action_outcomes": {
+          "committed": 8,
+          "no_proposal": 15,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 4.308552500002406,
+        "cleanup_confirmed": 6,
+        "cpu_p50": 8.90625,
+        "deadline_met": 6,
+        "engines_sampled": {
+          "D4": 4,
+          "D5": 1,
+          "D6": 19
+        },
+        "exploration_selected": 6,
+        "first_positive_median_seconds": 1.9405414499997278,
+        "job_peak_commit_bytes_max": 61124608,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 8,
+          "110": 8,
+          "120": 8,
+          "18": 8,
+          "3": 5,
+          "30": 8,
+          "5": 7,
+          "60": 8,
+          "90": 8
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "deliberate_exploration": 6,
+          "e2_exploit": 18
+        },
+        "reserve_max": 3.0500000000000003,
+        "reserve_min": 3.0500000000000003,
+        "runs": 6,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 24
+        },
+        "stagnation_before_dispatch": {
+          "0": 14,
+          "1-2": 10
+        },
+        "statuses": {
+          "valid": 6
+        },
+        "total_n": 8,
+        "total_wa_upper_m2": 45.72210707840316,
+        "transfer": {
+          "False/False": 24
+        },
+        "valid": 6,
+        "verification_drain_max": 0.9854278999991948,
+        "verification_drain_p50": 0.5576806000026409,
+        "verification_drain_p95": 0.947693454999171,
+        "wall_p50": 10.94596559999627,
+        "wall_p95": 10.986716825002077,
+        "worker_status": {
+          "exited": 23,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E2-profile-own": {
+        "action_outcomes": {
+          "committed": 8,
+          "no_proposal": 15
+        },
+        "best_gain_median_seconds": 4.151068699997268,
+        "cleanup_confirmed": 6,
+        "cpu_p50": 8.796875,
+        "deadline_met": 6,
+        "engines_sampled": {
+          "D4": 4,
+          "D5": 1,
+          "D6": 18
+        },
+        "exploration_selected": 6,
+        "first_positive_median_seconds": 1.8105779500037897,
+        "job_peak_commit_bytes_max": 65871872,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 8,
+          "110": 8,
+          "120": 8,
+          "18": 8,
+          "3": 5,
+          "30": 8,
+          "5": 7,
+          "60": 8,
+          "90": 8
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "deliberate_exploration": 6,
+          "e2_exploit": 17
+        },
+        "reserve_max": 3.0500000000000003,
+        "reserve_min": 3.0500000000000003,
+        "runs": 6,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 23
+        },
+        "stagnation_before_dispatch": {
+          "0": 14,
+          "1-2": 9
+        },
+        "statuses": {
+          "valid": 6
+        },
+        "total_n": 8,
+        "total_wa_upper_m2": 45.72210707840316,
+        "transfer": {
+          "False/False": 23
+        },
+        "valid": 6,
+        "verification_drain_max": 0.9296864999996615,
+        "verification_drain_p50": 0.5833521500026109,
+        "verification_drain_p95": 0.8992893850001564,
+        "wall_p50": 10.929235899999185,
+        "wall_p95": 10.956162725000468,
+        "worker_status": {
+          "exited": 23
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "development-120-results": {
+    "arms": {
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 20
+        },
+        "best_gain_median_seconds": 15.560378300004231,
+        "cleanup_confirmed": 2,
+        "cpu_p50": 86.6484375,
+        "deadline_met": 2,
+        "engines_sampled": {
+          "D6": 24
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.5132694999992964,
+        "job_peak_commit_bytes_max": 46714880,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 3,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 2,
+          "30": 4,
+          "5": 3,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 24
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 2,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 24
+        },
+        "stagnation_before_dispatch": {
+          "0": 6,
+          "1-2": 4,
+          "3+": 14
+        },
+        "statuses": {
+          "valid": 2
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 15.032577128369033,
+        "transfer": {
+          "False/False": 24
+        },
+        "valid": 2,
+        "verification_drain_max": 1.6911980000004405,
+        "verification_drain_p50": 0.659752399995341,
+        "verification_drain_p95": 1.5418218049995627,
+        "wall_p50": 103.58985290000055,
+        "wall_p95": 103.60417937000348,
+        "worker_status": {
+          "exited": 24
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-measured": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 21
+        },
+        "best_gain_median_seconds": 14.649776199999906,
+        "cleanup_confirmed": 2,
+        "cpu_p50": 90.0390625,
+        "deadline_met": 2,
+        "engines_sampled": {
+          "D6": 25
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3460892000002787,
+        "job_peak_commit_bytes_max": 46948352,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 3,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 2,
+          "30": 4,
+          "5": 3,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 25
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 2,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 25
+        },
+        "stagnation_before_dispatch": {
+          "0": 6,
+          "1-2": 4,
+          "3+": 15
+        },
+        "statuses": {
+          "valid": 2
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 15.032577128369033,
+        "transfer": {
+          "False/False": 25
+        },
+        "valid": 2,
+        "verification_drain_max": 1.5468232999992324,
+        "verification_drain_p50": 0.5806495000033465,
+        "verification_drain_p95": 1.4170899349996031,
+        "wall_p50": 110.09318015000099,
+        "wall_p95": 110.11584075499741,
+        "worker_status": {
+          "exited": 25
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E0-cold": {
+        "action_outcomes": {
+          "committed": 5,
+          "no_proposal": 24
+        },
+        "best_gain_median_seconds": 65.63842839999779,
+        "cleanup_confirmed": 2,
+        "cpu_p50": 87.5625,
+        "deadline_met": 2,
+        "engines_sampled": {
+          "D0": 4,
+          "D1": 4,
+          "D2": 4,
+          "D3": 4,
+          "D4": 4,
+          "D5": 4,
+          "D6": 5
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 43.06096379999872,
+        "job_peak_commit_bytes_max": 119492608,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 1,
+          "110": 5,
+          "120": 5,
+          "18": 2,
+          "3": 1,
+          "30": 3,
+          "5": 1,
+          "60": 4,
+          "90": 5
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 29
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 2,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 29
+        },
+        "stagnation_before_dispatch": {
+          "0": 7,
+          "1-2": 9,
+          "3+": 13
+        },
+        "statuses": {
+          "valid": 2
+        },
+        "total_n": 5,
+        "total_wa_upper_m2": 12.578239145905034,
+        "transfer": {
+          "False/False": 29
+        },
+        "valid": 2,
+        "verification_drain_max": 1.5538282000052277,
+        "verification_drain_p50": 0.6286642999984906,
+        "verification_drain_p95": 1.371512000003713,
+        "wall_p50": 103.6003157999985,
+        "wall_p95": 103.6504908899955,
+        "worker_status": {
+          "exited": 29
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": [
+      {
+        "arm": "D6-measured",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn4": 0.0,
+            "gardeyn8": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": 0.0
+      },
+      {
+        "arm": "E0-cold",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 1,
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn4": -2.454337982464,
+            "gardeyn8": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": -2.454337982464
+      }
+    ]
+  },
+  "exploration-15-results": {
+    "arms": {
+      "E2-explore-own": {
+        "action_outcomes": {
+          "committed": 8,
+          "no_proposal": 25
+        },
+        "best_gain_median_seconds": 6.261144050000439,
+        "cleanup_confirmed": 9,
+        "cpu_p50": 8.40625,
+        "deadline_met": 9,
+        "engines_sampled": {
+          "D0": 9,
+          "D4": 4,
+          "D6": 20
+        },
+        "exploration_selected": 1,
+        "first_positive_median_seconds": 6.14622435000274,
+        "job_peak_commit_bytes_max": 59772928,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 8,
+          "110": 8,
+          "120": 8,
+          "18": 8,
+          "3": 0,
+          "30": 8,
+          "5": 0,
+          "60": 8,
+          "90": 8
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "deliberate_exploration": 1,
+          "e2_exploit": 32
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 9,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 33
+        },
+        "stagnation_before_dispatch": {
+          "0": 17,
+          "1-2": 16
+        },
+        "statuses": {
+          "valid": 9
+        },
+        "total_n": 8,
+        "total_wa_upper_m2": 69.98601076478955,
+        "transfer": {
+          "False/False": 33
+        },
+        "valid": 9,
+        "verification_drain_max": 1.2341617999991286,
+        "verification_drain_p50": 0.571375250001438,
+        "verification_drain_p95": 1.079163039999912,
+        "wall_p50": 10.21282870000141,
+        "wall_p95": 10.246787160000531,
+        "worker_status": {
+          "exited": 33
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "exploration-9-results": {
+    "arms": {
+      "E2-explore": {
+        "action_outcomes": {
+          "committed": 2,
+          "no_proposal": 51
+        },
+        "best_gain_median_seconds": 3.237902849999955,
+        "cleanup_confirmed": 18,
+        "cpu_p50": 4.640625,
+        "deadline_met": 18,
+        "engines_sampled": {
+          "D0": 18,
+          "D1": 7,
+          "D2": 9,
+          "D3": 9,
+          "D4": 10
+        },
+        "exploration_selected": 44,
+        "first_positive_median_seconds": 3.237902849999955,
+        "job_peak_commit_bytes_max": 74579968,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 2,
+          "110": 2,
+          "120": 2,
+          "18": 2,
+          "3": 0,
+          "30": 2,
+          "5": 2,
+          "60": 2,
+          "90": 2
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "deliberate_exploration": 44,
+          "e2_explore": 9
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 18,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 52,
+          "same_engine": 1
+        },
+        "stagnation_before_dispatch": {
+          "0": 20,
+          "1-2": 33
+        },
+        "statuses": {
+          "valid": 18
+        },
+        "total_n": 2,
+        "total_wa_upper_m2": 159.89872453251652,
+        "transfer": {
+          "False/False": 52,
+          "True/True": 1
+        },
+        "valid": 18,
+        "verification_drain_max": 1.3192208999971626,
+        "verification_drain_p50": 0.8315327999989677,
+        "verification_drain_p95": 1.270452089997343,
+        "wall_p50": 5.838606749999599,
+        "wall_p95": 5.907701584998722,
+        "worker_status": {
+          "exited": 53
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "grid-profile-results": {
+    "arms": {
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 8,
+          "no_proposal": 8,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 2.8789355000008072,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 10.484375,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 18
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3332142000035674,
+        "job_peak_commit_bytes_max": 45486080,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 8,
+          "110": 8,
+          "120": 8,
+          "18": 8,
+          "3": 6,
+          "30": 8,
+          "5": 8,
+          "60": 8,
+          "90": 8
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 18
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 18
+        },
+        "stagnation_before_dispatch": {
+          "0": 12,
+          "1-2": 6
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 8,
+        "total_wa_upper_m2": 28.920797315053548,
+        "transfer": {
+          "False/False": 8,
+          "True/True": 10
+        },
+        "valid": 4,
+        "verification_drain_max": 0.9105618000030518,
+        "verification_drain_p50": 0.5644465499972284,
+        "verification_drain_p95": 0.8642000650022964,
+        "wall_p50": 12.457435799999075,
+        "wall_p95": 12.499813110004833,
+        "worker_status": {
+          "exited": 16,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-grid": {
+        "action_outcomes": {
+          "committed": 9,
+          "no_proposal": 7,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 3.107918300000165,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 10.828125,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 18
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3356782000009844,
+        "job_peak_commit_bytes_max": 48025600,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 8,
+          "110": 9,
+          "120": 9,
+          "18": 9,
+          "3": 6,
+          "30": 9,
+          "5": 8,
+          "60": 9,
+          "90": 9
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 18
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 18
+        },
+        "stagnation_before_dispatch": {
+          "0": 12,
+          "1-2": 6
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 9,
+        "total_wa_upper_m2": 28.17894159714581,
+        "transfer": {
+          "False/False": 8,
+          "True/False": 1,
+          "True/True": 9
+        },
+        "valid": 4,
+        "verification_drain_max": 1.5125187000012374,
+        "verification_drain_p50": 0.571835499998997,
+        "verification_drain_p95": 1.291378980000445,
+        "wall_p50": 12.484725700000126,
+        "wall_p95": 13.635416414998325,
+        "worker_status": {
+          "exited": 16,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-ils": {
+        "action_outcomes": {
+          "committed": 14,
+          "no_proposal": 8
+        },
+        "best_gain_median_seconds": 5.809519800000999,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 9.9296875,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 22
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.2266511999987415,
+        "job_peak_commit_bytes_max": 47042560,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 14,
+          "110": 14,
+          "120": 14,
+          "18": 14,
+          "3": 8,
+          "30": 14,
+          "5": 10,
+          "60": 14,
+          "90": 14
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 22
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 22
+        },
+        "stagnation_before_dispatch": {
+          "0": 18,
+          "1-2": 4
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 14,
+        "total_wa_upper_m2": 22.180949124238065,
+        "transfer": {
+          "False/False": 6,
+          "True/True": 16
+        },
+        "valid": 4,
+        "verification_drain_max": 1.071899399998074,
+        "verification_drain_p50": 0.6060433499987994,
+        "verification_drain_p95": 1.010931805000655,
+        "wall_p50": 12.397361100000126,
+        "wall_p95": 12.411472634998791,
+        "worker_status": {
+          "exited": 22
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": [
+      {
+        "arm": "D6-grid",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 3,
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -0.37092785895387087
+          },
+          "garment": {
+            "gardeyn1": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": -0.7418557179077417
+      },
+      {
+        "arm": "D6-ils",
+        "baseline": "D6-base",
+        "by_pair": {
+          "win": 4
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -0.7418557179077417
+          },
+          "garment": {
+            "gardeyn1": -2.6280683775
+          }
+        },
+        "sum_upper_wa_delta_m2": -6.739848190815484
+      }
+    ]
+  },
+  "holdout-120-results": {
+    "arms": {
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 12,
+          "no_proposal": 56,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 7.127593850000267,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 88.359375,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 70
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.4320424500001536,
+        "job_peak_commit_bytes_max": 45928448,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 1,
+          "10": 10,
+          "110": 12,
+          "120": 12,
+          "18": 11,
+          "3": 9,
+          "30": 11,
+          "5": 10,
+          "60": 11,
+          "90": 12
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 70
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": 80371712,
+        "source_modes": {
+          "legacy": 70
+        },
+        "stagnation_before_dispatch": {
+          "0": 16,
+          "1-2": 10,
+          "3+": 44
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 12,
+        "total_wa_upper_m2": 18.025543921544266,
+        "transfer": {
+          "False/False": 70
+        },
+        "valid": 4,
+        "verification_drain_max": 2.5248988999956055,
+        "verification_drain_p50": 0.2763051000001724,
+        "verification_drain_p95": 2.1598254000000447,
+        "wall_p50": 103.64802524999686,
+        "wall_p95": 103.69925453499854,
+        "worker_status": {
+          "exited": 68,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 3815
+      },
+      "D6-ils-warm": {
+        "action_outcomes": {
+          "committed": 16,
+          "no_proposal": 56,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 5.694625099997211,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 86.390625,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 73
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.22913525000331,
+        "job_peak_commit_bytes_max": 46366720,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 15,
+          "110": 16,
+          "120": 16,
+          "18": 15,
+          "3": 9,
+          "30": 16,
+          "5": 14,
+          "60": 16,
+          "90": 16
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 73
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": 81895424,
+        "source_modes": {
+          "legacy": 73
+        },
+        "stagnation_before_dispatch": {
+          "0": 20,
+          "1-2": 10,
+          "3+": 43
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 16,
+        "total_wa_upper_m2": 12.542688552292264,
+        "transfer": {
+          "False/False": 30,
+          "True/True": 43
+        },
+        "valid": 4,
+        "verification_drain_max": 0.9696312000014586,
+        "verification_drain_p50": 0.38093164999736473,
+        "verification_drain_p95": 0.9521210250004515,
+        "wall_p50": 103.60301439999967,
+        "wall_p95": 103.70088938499721,
+        "worker_status": {
+          "exited": 72,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 3812
+      },
+      "E0-cold": {
+        "action_outcomes": {
+          "committed": 15,
+          "no_proposal": 99,
+          "not_improved": 12
+        },
+        "best_gain_median_seconds": 30.89782064999963,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 86.6875,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D0": 20,
+          "D1": 16,
+          "D2": 19,
+          "D3": 16,
+          "D4": 19,
+          "D5": 16,
+          "D6": 20
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.5286937000018952,
+        "job_peak_commit_bytes_max": 79081472,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 2,
+          "10": 10,
+          "110": 15,
+          "120": 15,
+          "18": 13,
+          "3": 10,
+          "30": 13,
+          "5": 10,
+          "60": 14,
+          "90": 15
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 126
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": 106561536,
+        "source_modes": {
+          "legacy": 126
+        },
+        "stagnation_before_dispatch": {
+          "0": 19,
+          "1-2": 13,
+          "3+": 94
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 15,
+        "total_wa_upper_m2": 13.913402394605264,
+        "transfer": {
+          "False/False": 126
+        },
+        "valid": 4,
+        "verification_drain_max": 4.877564499998698,
+        "verification_drain_p50": 0.28509440000198083,
+        "verification_drain_p95": 2.796921940002357,
+        "wall_p50": 103.41203619999942,
+        "wall_p95": 103.5879517749996,
+        "worker_status": {
+          "exited": 126
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 3796
+      }
+    },
+    "paired": [
+      {
+        "arm": "D6-ils-warm",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "orp-robotics-plates": {
+            "orp-160mm-circular-plate": 0.0
+          },
+          "wikihouse-skylark-timber": {
+            "skylark-door-s2": -2.741427684626
+          }
+        },
+        "sum_upper_wa_delta_m2": -5.482855369252
+      },
+      {
+        "arm": "E0-cold",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "orp-robotics-plates": {
+            "orp-160mm-circular-plate": 0.0
+          },
+          "wikihouse-skylark-timber": {
+            "skylark-door-s2": -2.0560707634695
+          }
+        },
+        "sum_upper_wa_delta_m2": -4.112141526939
+      }
+    ]
+  },
+  "holdout-30-results": {
+    "arms": {
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 20,
+          "no_proposal": 21
+        },
+        "best_gain_median_seconds": 4.510194799997407,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 16.375,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D6": 41
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.521578550000413,
+        "job_peak_commit_bytes_max": 47489024,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 19,
+          "110": 20,
+          "120": 20,
+          "18": 20,
+          "3": 10,
+          "30": 20,
+          "5": 17,
+          "60": 20,
+          "90": 20
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 41
+        },
+        "reserve_max": 5.6000000000000005,
+        "reserve_min": 5.6000000000000005,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": 82362368,
+        "source_modes": {
+          "legacy": 41
+        },
+        "stagnation_before_dispatch": {
+          "0": 28,
+          "1-2": 13
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 20,
+        "total_wa_upper_m2": 46.80362825384376,
+        "transfer": {
+          "False/False": 41
+        },
+        "valid": 8,
+        "verification_drain_max": 2.3249072000035085,
+        "verification_drain_p50": 0.5045950499988976,
+        "verification_drain_p95": 2.1730206299998827,
+        "wall_p50": 20.273993599999812,
+        "wall_p95": 20.424204189998637,
+        "worker_status": {
+          "exited": 41
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 1502
+      },
+      "D6-ils-warm": {
+        "action_outcomes": {
+          "committed": 30,
+          "no_proposal": 19,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 5.490052550001565,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 15.96875,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D6": 50
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3144132499983243,
+        "job_peak_commit_bytes_max": 49463296,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 29,
+          "110": 32,
+          "120": 32,
+          "18": 32,
+          "3": 14,
+          "30": 32,
+          "5": 24,
+          "60": 32,
+          "90": 32
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 50
+        },
+        "reserve_max": 5.6000000000000005,
+        "reserve_min": 5.6000000000000005,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": 84930560,
+        "source_modes": {
+          "legacy": 50
+        },
+        "stagnation_before_dispatch": {
+          "0": 38,
+          "1-2": 12
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 32,
+        "total_wa_upper_m2": 33.31610538355277,
+        "transfer": {
+          "False/False": 13,
+          "True/True": 37
+        },
+        "valid": 8,
+        "verification_drain_max": 3.2322915000040666,
+        "verification_drain_p50": 0.44575685000017984,
+        "verification_drain_p95": 1.1635498499988894,
+        "wall_p50": 20.306968099997903,
+        "wall_p95": 20.34008487500323,
+        "worker_status": {
+          "exited": 49,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 1491
+      },
+      "E0-cold": {
+        "action_outcomes": {
+          "committed": 23,
+          "no_proposal": 29,
+          "not_improved": 2
+        },
+        "best_gain_median_seconds": 10.01987774999725,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 16.3046875,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D0": 10,
+          "D1": 4,
+          "D2": 10,
+          "D3": 8,
+          "D4": 10,
+          "D5": 2,
+          "D6": 10
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.8208592499977385,
+        "job_peak_commit_bytes_max": 112975872,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 2,
+          "10": 18,
+          "110": 23,
+          "120": 23,
+          "18": 23,
+          "3": 11,
+          "30": 23,
+          "5": 14,
+          "60": 23,
+          "90": 23
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 54
+        },
+        "reserve_max": 5.6000000000000005,
+        "reserve_min": 5.6000000000000005,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": 140156928,
+        "source_modes": {
+          "legacy": 54
+        },
+        "stagnation_before_dispatch": {
+          "0": 31,
+          "1-2": 13,
+          "3+": 10
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 23,
+        "total_wa_upper_m2": 43.474238560243265,
+        "transfer": {
+          "False/False": 54
+        },
+        "valid": 8,
+        "verification_drain_max": 2.3529188000029535,
+        "verification_drain_p50": 0.38851830000203336,
+        "verification_drain_p95": 2.0188979400001688,
+        "wall_p50": 20.268365149997408,
+        "wall_p95": 20.35431863500162,
+        "worker_status": {
+          "exited": 54
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 1498
+      }
+    },
+    "paired": [
+      {
+        "arm": "D6-ils-warm",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 6
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "orp-robotics-plates": {
+            "orp-160mm-circular-plate": 0.0
+          },
+          "wikihouse-skylark-timber": {
+            "skylark-door-s2": -2.741427684626,
+            "skylark-floor-s-0": -2.238447723596,
+            "skylark-wall-s": -1.7638860269235002
+          }
+        },
+        "sum_upper_wa_delta_m2": -13.487522870291
+      },
+      {
+        "arm": "E0-cold",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 5,
+          "win": 3
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "orp-robotics-plates": {
+            "orp-160mm-circular-plate": 0.0
+          },
+          "wikihouse-skylark-timber": {
+            "skylark-door-s2": -1.370713842313,
+            "skylark-floor-s-0": 0.0,
+            "skylark-wall-s": -0.29398100448725
+          }
+        },
+        "sum_upper_wa_delta_m2": -3.3293896936005
+      }
+    ]
+  },
+  "holdout-60-results": {
+    "arms": {
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 21,
+          "no_proposal": 48,
+          "worker_timeout": 3
+        },
+        "best_gain_median_seconds": 5.038609249997535,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 39.234375,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D6": 72
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.7257172999998147,
+        "job_peak_commit_bytes_max": 47550464,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 18,
+          "110": 21,
+          "120": 21,
+          "18": 20,
+          "3": 10,
+          "30": 20,
+          "5": 16,
+          "60": 21,
+          "90": 21
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 72
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": 82661376,
+        "source_modes": {
+          "legacy": 72
+        },
+        "stagnation_before_dispatch": {
+          "0": 29,
+          "1-2": 16,
+          "3+": 27
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 21,
+        "total_wa_upper_m2": 46.21566624486926,
+        "transfer": {
+          "False/False": 72
+        },
+        "valid": 8,
+        "verification_drain_max": 2.4647040000054403,
+        "verification_drain_p50": 0.61302660000365,
+        "verification_drain_p95": 2.2137491000030423,
+        "wall_p50": 47.799132749998535,
+        "wall_p95": 47.857238655001126,
+        "worker_status": {
+          "exited": 69,
+          "timed_out": 3
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 3511
+      },
+      "D6-ils-warm": {
+        "action_outcomes": {
+          "committed": 32,
+          "no_proposal": 49
+        },
+        "best_gain_median_seconds": 6.769337900001119,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 39.3359375,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D6": 81
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.4080404000014823,
+        "job_peak_commit_bytes_max": 49512448,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 29,
+          "110": 34,
+          "120": 34,
+          "18": 32,
+          "3": 16,
+          "30": 33,
+          "5": 25,
+          "60": 34,
+          "90": 34
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 81
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": 84406272,
+        "source_modes": {
+          "legacy": 81
+        },
+        "stagnation_before_dispatch": {
+          "0": 40,
+          "1-2": 20,
+          "3+": 21
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 34,
+        "total_wa_upper_m2": 31.357429532265265,
+        "transfer": {
+          "False/False": 27,
+          "True/True": 54
+        },
+        "valid": 8,
+        "verification_drain_max": 3.5180720999996993,
+        "verification_drain_p50": 0.45023590000346303,
+        "verification_drain_p95": 2.235501580000344,
+        "wall_p50": 47.78093389999776,
+        "wall_p95": 47.81011311500261,
+        "worker_status": {
+          "exited": 81
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 3512
+      },
+      "E0-cold": {
+        "action_outcomes": {
+          "committed": 25,
+          "no_proposal": 68,
+          "not_improved": 6,
+          "worker_timeout": 4
+        },
+        "best_gain_median_seconds": 11.389593400002923,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 38.9375,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D0": 20,
+          "D1": 12,
+          "D2": 14,
+          "D3": 12,
+          "D4": 14,
+          "D5": 12,
+          "D6": 19
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.8438799500036112,
+        "job_peak_commit_bytes_max": 120901632,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 2,
+          "10": 18,
+          "110": 27,
+          "120": 27,
+          "18": 23,
+          "3": 12,
+          "30": 27,
+          "5": 14,
+          "60": 27,
+          "90": 27
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 103
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": 147636224,
+        "source_modes": {
+          "legacy": 103
+        },
+        "stagnation_before_dispatch": {
+          "0": 33,
+          "1-2": 23,
+          "3+": 47
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 27,
+        "total_wa_upper_m2": 41.12239052434526,
+        "transfer": {
+          "False/False": 103
+        },
+        "valid": 8,
+        "verification_drain_max": 2.3958086999991792,
+        "verification_drain_p50": 0.3650649999981397,
+        "verification_drain_p95": 1.8865918500050611,
+        "wall_p50": 47.78777065000031,
+        "wall_p95": 47.883322950004,
+        "worker_status": {
+          "exited": 99,
+          "timed_out": 4
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 3512
+      }
+    },
+    "paired": [
+      {
+        "arm": "D6-ils-warm",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 6
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "orp-robotics-plates": {
+            "orp-160mm-circular-plate": 0.0
+          },
+          "wikihouse-skylark-timber": {
+            "skylark-door-s2": -3.4267846057825,
+            "skylark-floor-s-0": -2.238447723596,
+            "skylark-wall-s": -1.7638860269235
+          }
+        },
+        "sum_upper_wa_delta_m2": -14.858236712604
+      },
+      {
+        "arm": "E0-cold",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 4,
+          "win": 4
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "orp-robotics-plates": {
+            "orp-160mm-circular-plate": 0.0
+          },
+          "wikihouse-skylark-timber": {
+            "skylark-door-s2": -1.370713842313,
+            "skylark-floor-s-0": 0.0,
+            "skylark-wall-s": -1.175924017949
+          }
+        },
+        "sum_upper_wa_delta_m2": -5.093275720524
+      }
+    ]
+  },
+  "learned-expanded-results": {
+    "arms": {
+      "E0-expanded": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 12
+        },
+        "best_gain_median_seconds": 1.577950700000656,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 8.0,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 16
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.577950700000656,
+        "job_peak_commit_bytes_max": 45068288,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 4,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 4,
+          "30": 4,
+          "5": 4,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 16
+        },
+        "reserve_max": 2.6500000000000004,
+        "reserve_min": 2.6500000000000004,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 16
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 8
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 28.484553137965065,
+        "transfer": {
+          "False/False": 16
+        },
+        "valid": 4,
+        "verification_drain_max": 0.7165507999961847,
+        "verification_drain_p50": 0.5474718499972369,
+        "verification_drain_p95": 0.6969991099958861,
+        "wall_p50": 9.413532950002264,
+        "wall_p95": 9.452664594997623,
+        "worker_status": {
+          "exited": 16
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E1-expanded": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 12
+        },
+        "best_gain_median_seconds": 1.705202150002151,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 7.9453125,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 16
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.705202150002151,
+        "job_peak_commit_bytes_max": 45068288,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 4,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 4,
+          "30": 4,
+          "5": 4,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e1_rules": 16
+        },
+        "reserve_max": 2.6500000000000004,
+        "reserve_min": 2.6500000000000004,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 16
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 8
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 28.484553137965065,
+        "transfer": {
+          "False/False": 16
+        },
+        "valid": 4,
+        "verification_drain_max": 0.8290202999996836,
+        "verification_drain_p50": 0.6108302000029653,
+        "verification_drain_p95": 0.8109600900002988,
+        "wall_p50": 9.448471900002914,
+        "wall_p95": 9.45641803000144,
+        "worker_status": {
+          "exited": 16
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E3-expanded": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 12
+        },
+        "best_gain_median_seconds": 1.6583833000040613,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 7.953125,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 16
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.6583833000040613,
+        "job_peak_commit_bytes_max": 45162496,
+        "model_scored_dispatches": 4,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 4,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 4,
+          "30": 4,
+          "5": 4,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e3_frozen_hazard": 4,
+          "e3_model_unsupported_e1": 12
+        },
+        "reserve_max": 2.6500000000000004,
+        "reserve_min": 2.6500000000000004,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 16
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 8
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 28.484553137965065,
+        "transfer": {
+          "False/False": 16
+        },
+        "valid": 4,
+        "verification_drain_max": 0.7027154999959748,
+        "verification_drain_p50": 0.5890718500013463,
+        "verification_drain_p95": 0.6865156349969765,
+        "wall_p50": 9.428355800002464,
+        "wall_p95": 9.472815220000848,
+        "worker_status": {
+          "exited": 16
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E4-expanded": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 12
+        },
+        "best_gain_median_seconds": 1.6042641500025638,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 7.9921875,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 16
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.6042641500025638,
+        "job_peak_commit_bytes_max": 45441024,
+        "model_scored_dispatches": 4,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 4,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 4,
+          "30": 4,
+          "5": 4,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e4_model_unsupported_e1": 12,
+          "e4_trained_prior": 4
+        },
+        "reserve_max": 2.6500000000000004,
+        "reserve_min": 2.6500000000000004,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 16
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 8
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 28.484553137965065,
+        "transfer": {
+          "False/False": 16
+        },
+        "valid": 4,
+        "verification_drain_max": 0.7303277999963029,
+        "verification_drain_p50": 0.5405191499994544,
+        "verification_drain_p95": 0.7079686649969517,
+        "wall_p50": 9.411365900003148,
+        "wall_p95": 9.486499785002161,
+        "worker_status": {
+          "exited": 16
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "learned-repeat-results": {
+    "arms": {
+      "E0-repeat": {
+        "action_outcomes": {
+          "no_proposal": 12
+        },
+        "best_gain_median_seconds": null,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 6.203125,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 12
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": null,
+        "job_peak_commit_bytes_max": 44158976,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 0,
+          "110": 0,
+          "120": 0,
+          "18": 0,
+          "3": 0,
+          "30": 0,
+          "5": 0,
+          "60": 0,
+          "90": 0
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 12
+        },
+        "reserve_max": 2.0500000000000003,
+        "reserve_min": 2.0500000000000003,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 12
+        },
+        "stagnation_before_dispatch": {
+          "0": 4,
+          "1-2": 8
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 0,
+        "total_wa_upper_m2": 36.0,
+        "transfer": {
+          "False/False": 12
+        },
+        "valid": 4,
+        "verification_drain_max": null,
+        "verification_drain_p50": null,
+        "verification_drain_p95": null,
+        "wall_p50": 7.2636947499995586,
+        "wall_p95": 7.268025509998552,
+        "worker_status": {
+          "exited": 12
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E1-repeat": {
+        "action_outcomes": {
+          "no_proposal": 12
+        },
+        "best_gain_median_seconds": null,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 6.1171875,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 12
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": null,
+        "job_peak_commit_bytes_max": 44085248,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 0,
+          "110": 0,
+          "120": 0,
+          "18": 0,
+          "3": 0,
+          "30": 0,
+          "5": 0,
+          "60": 0,
+          "90": 0
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e1_rules": 12
+        },
+        "reserve_max": 2.0500000000000003,
+        "reserve_min": 2.0500000000000003,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 12
+        },
+        "stagnation_before_dispatch": {
+          "0": 4,
+          "1-2": 8
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 0,
+        "total_wa_upper_m2": 36.0,
+        "transfer": {
+          "False/False": 12
+        },
+        "valid": 4,
+        "verification_drain_max": null,
+        "verification_drain_p50": null,
+        "verification_drain_p95": null,
+        "wall_p50": 7.2664529499998025,
+        "wall_p95": 7.278160299998854,
+        "worker_status": {
+          "exited": 12
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E3-repeat": {
+        "action_outcomes": {
+          "no_proposal": 16,
+          "worker_timeout": 4
+        },
+        "best_gain_median_seconds": null,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 6.0,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 20
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": null,
+        "job_peak_commit_bytes_max": 44085248,
+        "model_scored_dispatches": 16,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 0,
+          "110": 0,
+          "120": 0,
+          "18": 0,
+          "3": 0,
+          "30": 0,
+          "5": 0,
+          "60": 0,
+          "90": 0
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e3_frozen_hazard": 16,
+          "e3_model_unsupported_e1": 4
+        },
+        "reserve_max": 2.0500000000000003,
+        "reserve_min": 2.0500000000000003,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 4,
+          "1-2": 8,
+          "3+": 8
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 0,
+        "total_wa_upper_m2": 36.0,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": null,
+        "verification_drain_p50": null,
+        "verification_drain_p95": null,
+        "wall_p50": 7.396619199997076,
+        "wall_p95": 7.408513369999492,
+        "worker_status": {
+          "exited": 16,
+          "timed_out": 4
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E4-repeat": {
+        "action_outcomes": {
+          "no_proposal": 16,
+          "worker_timeout": 4
+        },
+        "best_gain_median_seconds": null,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 6.109375,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 20
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": null,
+        "job_peak_commit_bytes_max": 44048384,
+        "model_scored_dispatches": 16,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 0,
+          "110": 0,
+          "120": 0,
+          "18": 0,
+          "3": 0,
+          "30": 0,
+          "5": 0,
+          "60": 0,
+          "90": 0
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e4_model_unsupported_e1": 4,
+          "e4_online_hazard": 12,
+          "e4_trained_prior": 4
+        },
+        "reserve_max": 2.0500000000000003,
+        "reserve_min": 2.0500000000000003,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 4,
+          "1-2": 8,
+          "3+": 8
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 0,
+        "total_wa_upper_m2": 36.0,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": null,
+        "verification_drain_p50": null,
+        "verification_drain_p95": null,
+        "wall_p50": 7.410032249998039,
+        "wall_p95": 7.4311263699990375,
+        "worker_status": {
+          "exited": 16,
+          "timed_out": 4
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": []
+  },
+  "learned-results": {
+    "arms": {
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 2,
+          "no_proposal": 18
+        },
+        "best_gain_median_seconds": 1.530830750001769,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 7.40625,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D6": 20
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.530830750001769,
+        "job_peak_commit_bytes_max": 44249088,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 2,
+          "110": 2,
+          "120": 2,
+          "18": 2,
+          "3": 2,
+          "30": 2,
+          "5": 2,
+          "60": 2,
+          "90": 2
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 20
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 6,
+          "1-2": 8,
+          "3+": 6
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 2,
+        "total_wa_upper_m2": 32.66574305566525,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": 0.5083225999987917,
+        "verification_drain_p50": 0.464644200001203,
+        "verification_drain_p95": 0.5039547599990328,
+        "wall_p50": 10.276679750004405,
+        "wall_p95": 10.299091454998415,
+        "worker_status": {
+          "exited": 20
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E0-cold": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 16
+        },
+        "best_gain_median_seconds": 10.577847150001617,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 8.5078125,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D0": 4,
+          "D2": 4,
+          "D4": 4,
+          "D5": 4,
+          "D6": 4
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.4754602499997418,
+        "job_peak_commit_bytes_max": 65531904,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 2,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 2,
+          "30": 4,
+          "5": 2,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 20
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 6,
+          "1-2": 8,
+          "3+": 6
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 29.331486111330506,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": 1.0895269000029657,
+        "verification_drain_p50": 0.7051702000026125,
+        "verification_drain_p95": 1.0695812050027598,
+        "wall_p50": 10.312029400003667,
+        "wall_p95": 10.742965805004133,
+        "worker_status": {
+          "exited": 20
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E1-broad": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 16
+        },
+        "best_gain_median_seconds": 10.548376999999164,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 8.2421875,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D0": 4,
+          "D2": 4,
+          "D4": 4,
+          "D5": 4,
+          "D6": 4
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 3.5456267000008665,
+        "job_peak_commit_bytes_max": 65429504,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 2,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 0,
+          "30": 4,
+          "5": 2,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e1_rules": 20
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 6,
+          "1-2": 10,
+          "3+": 4
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 29.331486111330506,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": 1.105555699999968,
+        "verification_drain_p50": 0.7313647000009951,
+        "verification_drain_p95": 1.0939022000002296,
+        "wall_p50": 10.275418199998967,
+        "wall_p95": 10.67272623499739,
+        "worker_status": {
+          "exited": 20
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E1-reduced": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 15,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 6.465485500000796,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 7.859375,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D0": 8,
+          "D2": 4,
+          "D6": 8
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 3.6739462000005005,
+        "job_peak_commit_bytes_max": 74129408,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 4,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 0,
+          "30": 4,
+          "5": 2,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e1_rules": 20
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 8,
+          "3+": 4
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 29.331486111330506,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": 1.4092573000016273,
+        "verification_drain_p50": 0.7143575499976578,
+        "verification_drain_p95": 1.3377734050009165,
+        "wall_p50": 10.292046700003993,
+        "wall_p95": 10.344549189999816,
+        "worker_status": {
+          "exited": 19,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E3-broad": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 15,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 10.516080249995866,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 8.390625,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D0": 4,
+          "D2": 4,
+          "D4": 4,
+          "D5": 4,
+          "D6": 4
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 3.5664969999997993,
+        "job_peak_commit_bytes_max": 65490944,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 2,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 0,
+          "30": 4,
+          "5": 2,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e3_model_unsupported_e1": 20
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 6,
+          "1-2": 10,
+          "3+": 4
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 29.331486111330506,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": 1.1193402999997488,
+        "verification_drain_p50": 0.7018846999999369,
+        "verification_drain_p95": 1.1018775099993945,
+        "wall_p50": 10.3204759500004,
+        "wall_p95": 10.579498724997029,
+        "worker_status": {
+          "exited": 19,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E3-reduced": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 16
+        },
+        "best_gain_median_seconds": 6.089383250000537,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 8.1796875,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D0": 8,
+          "D2": 4,
+          "D6": 8
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 3.527489650001371,
+        "job_peak_commit_bytes_max": 70737920,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 4,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 0,
+          "30": 4,
+          "5": 2,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e3_model_unsupported_e1": 20
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 8,
+          "3+": 4
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 29.331486111330506,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": 1.1750180999952136,
+        "verification_drain_p50": 0.6675886499979242,
+        "verification_drain_p95": 1.1361960899957921,
+        "wall_p50": 10.197099549997802,
+        "wall_p95": 10.24211304000455,
+        "worker_status": {
+          "exited": 20
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E4-broad": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 16
+        },
+        "best_gain_median_seconds": 10.547158900000795,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 8.25,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D0": 4,
+          "D2": 4,
+          "D4": 4,
+          "D5": 4,
+          "D6": 4
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 3.584378400002606,
+        "job_peak_commit_bytes_max": 65536000,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 2,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 0,
+          "30": 4,
+          "5": 2,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e4_model_unsupported_e1": 20
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 6,
+          "1-2": 10,
+          "3+": 4
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 29.331486111330506,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": 1.0391441000028863,
+        "verification_drain_p50": 0.7204515999983414,
+        "verification_drain_p95": 1.0338870350020444,
+        "wall_p50": 10.264584849999665,
+        "wall_p95": 10.677009300000282,
+        "worker_status": {
+          "exited": 20
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E4-reduced": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 16
+        },
+        "best_gain_median_seconds": 6.692753049999737,
+        "cleanup_confirmed": 4,
+        "cpu_p50": 7.640625,
+        "deadline_met": 4,
+        "engines_sampled": {
+          "D0": 8,
+          "D2": 4,
+          "D6": 8
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 3.72736194999743,
+        "job_peak_commit_bytes_max": 72536064,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 4,
+          "110": 4,
+          "120": 4,
+          "18": 4,
+          "3": 0,
+          "30": 4,
+          "5": 2,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e4_model_unsupported_e1": 20
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 4,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "cold": 20
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 8,
+          "3+": 4
+        },
+        "statuses": {
+          "valid": 4
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 29.331486111330506,
+        "transfer": {
+          "False/False": 20
+        },
+        "valid": 4,
+        "verification_drain_max": 1.4208714999986114,
+        "verification_drain_p50": 0.8015159999995376,
+        "verification_drain_p95": 1.3765314699987357,
+        "wall_p50": 10.23843824999858,
+        "wall_p95": 10.293248855001366,
+        "worker_status": {
+          "exited": 20
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": [
+      {
+        "arm": "E0-cold",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -1.6671284721673738
+          },
+          "garment": {
+            "gardeyn2": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": -3.3342569443347476
+      },
+      {
+        "arm": "E1-broad",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -1.6671284721673738
+          },
+          "garment": {
+            "gardeyn2": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": -3.3342569443347476
+      },
+      {
+        "arm": "E1-reduced",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -1.6671284721673738
+          },
+          "garment": {
+            "gardeyn2": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": -3.3342569443347476
+      },
+      {
+        "arm": "E3-broad",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -1.6671284721673738
+          },
+          "garment": {
+            "gardeyn2": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": -3.3342569443347476
+      },
+      {
+        "arm": "E3-reduced",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -1.6671284721673738
+          },
+          "garment": {
+            "gardeyn2": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": -3.3342569443347476
+      },
+      {
+        "arm": "E4-broad",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -1.6671284721673738
+          },
+          "garment": {
+            "gardeyn2": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": -3.3342569443347476
+      },
+      {
+        "arm": "E4-reduced",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -1.6671284721673738
+          },
+          "garment": {
+            "gardeyn2": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": -3.3342569443347476
+      }
+    ]
+  },
+  "long-phase-profile-results": {
+    "arms": {
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 10
+        },
+        "best_gain_median_seconds": 19.59086910000042,
+        "cleanup_confirmed": 1,
+        "cpu_p50": 93.328125,
+        "deadline_met": 1,
+        "engines_sampled": {
+          "D6": 14
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.2121352999965893,
+        "job_peak_commit_bytes_max": 46510080,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 3,
+          "110": 4,
+          "120": 4,
+          "18": 3,
+          "3": 2,
+          "30": 4,
+          "5": 3,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 14
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 1,
+        "sampled_peak_tree_working_set_bytes_max": 80752640,
+        "source_modes": {
+          "legacy": 14
+        },
+        "stagnation_before_dispatch": {
+          "0": 5,
+          "1-2": 3,
+          "3+": 6
+        },
+        "statuses": {
+          "valid": 1
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 6.032577128369033,
+        "transfer": {
+          "False/False": 14
+        },
+        "valid": 1,
+        "verification_drain_max": 1.435164899994561,
+        "verification_drain_p50": 0.5233290500000294,
+        "verification_drain_p95": 1.3088823899961421,
+        "wall_p50": 103.51622700000007,
+        "wall_p95": 103.51622700000007,
+        "worker_status": {
+          "exited": 14
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 958
+      },
+      "D6-grid-measured": {
+        "action_outcomes": {
+          "committed": 4,
+          "no_proposal": 10
+        },
+        "best_gain_median_seconds": 18.687417000001005,
+        "cleanup_confirmed": 1,
+        "cpu_p50": 101.671875,
+        "deadline_met": 1,
+        "engines_sampled": {
+          "D6": 14
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3260615999970469,
+        "job_peak_commit_bytes_max": 47878144,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 3,
+          "110": 4,
+          "120": 4,
+          "18": 3,
+          "3": 2,
+          "30": 4,
+          "5": 3,
+          "60": 4,
+          "90": 4
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 14
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 1,
+        "sampled_peak_tree_working_set_bytes_max": 82587648,
+        "source_modes": {
+          "legacy": 14
+        },
+        "stagnation_before_dispatch": {
+          "0": 5,
+          "1-2": 3,
+          "3+": 6
+        },
+        "statuses": {
+          "valid": 1
+        },
+        "total_n": 4,
+        "total_wa_upper_m2": 6.032577128369033,
+        "transfer": {
+          "False/False": 14
+        },
+        "valid": 1,
+        "verification_drain_max": 1.345461000004434,
+        "verification_drain_p50": 0.535751249997702,
+        "verification_drain_p95": 1.230898740003249,
+        "wall_p50": 109.71288189999905,
+        "wall_p95": 109.71288189999905,
+        "worker_status": {
+          "exited": 14
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 998
+      },
+      "D6-ils-warm": {
+        "action_outcomes": {
+          "committed": 6,
+          "no_proposal": 9
+        },
+        "best_gain_median_seconds": 93.22076670000388,
+        "cleanup_confirmed": 1,
+        "cpu_p50": 94.078125,
+        "deadline_met": 1,
+        "engines_sampled": {
+          "D6": 15
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.2371401999989757,
+        "job_peak_commit_bytes_max": 47386624,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 4,
+          "110": 6,
+          "120": 6,
+          "18": 5,
+          "3": 2,
+          "30": 5,
+          "5": 3,
+          "60": 5,
+          "90": 5
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 15
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 1,
+        "sampled_peak_tree_working_set_bytes_max": 83079168,
+        "source_modes": {
+          "legacy": 15
+        },
+        "stagnation_before_dispatch": {
+          "0": 7,
+          "1-2": 3,
+          "3+": 5
+        },
+        "statuses": {
+          "valid": 1
+        },
+        "total_n": 6,
+        "total_wa_upper_m2": 4.54886569255355,
+        "transfer": {
+          "False/False": 4,
+          "True/True": 11
+        },
+        "valid": 1,
+        "verification_drain_max": 1.737631500000134,
+        "verification_drain_p50": 0.5803730500047095,
+        "verification_drain_p95": 1.528914900000018,
+        "wall_p50": 103.43355819999852,
+        "wall_p95": 103.43355819999852,
+        "worker_status": {
+          "exited": 15
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 946
+      },
+      "D6-warm": {
+        "action_outcomes": {
+          "committed": 5,
+          "no_proposal": 10
+        },
+        "best_gain_median_seconds": 81.58844500000123,
+        "cleanup_confirmed": 1,
+        "cpu_p50": 92.453125,
+        "deadline_met": 1,
+        "engines_sampled": {
+          "D6": 15
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.163424100006523,
+        "job_peak_commit_bytes_max": 46415872,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 4,
+          "110": 5,
+          "120": 5,
+          "18": 4,
+          "3": 2,
+          "30": 4,
+          "5": 3,
+          "60": 4,
+          "90": 5
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 15
+        },
+        "reserve_max": 6.0,
+        "reserve_min": 6.0,
+        "runs": 1,
+        "sampled_peak_tree_working_set_bytes_max": 81215488,
+        "source_modes": {
+          "legacy": 15
+        },
+        "stagnation_before_dispatch": {
+          "0": 6,
+          "1-2": 4,
+          "3+": 5
+        },
+        "statuses": {
+          "valid": 1
+        },
+        "total_n": 5,
+        "total_wa_upper_m2": 5.290721410461291,
+        "transfer": {
+          "False/False": 5,
+          "True/True": 10
+        },
+        "valid": 1,
+        "verification_drain_max": 1.7035971000004793,
+        "verification_drain_p50": 0.6896427999963635,
+        "verification_drain_p95": 1.5741596399995612,
+        "wall_p50": 103.52761860000464,
+        "wall_p95": 103.52761860000464,
+        "worker_status": {
+          "exited": 15
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 957
+      }
+    },
+    "paired": [
+      {
+        "arm": "D6-grid-measured",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": 0.0
+      },
+      {
+        "arm": "D6-ils-warm",
+        "baseline": "D6-base",
+        "by_pair": {
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -1.4837114358154835
+          }
+        },
+        "sum_upper_wa_delta_m2": -1.4837114358154835
+      },
+      {
+        "arm": "D6-warm",
+        "baseline": "D6-base",
+        "by_pair": {
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": -0.7418557179077417
+          }
+        },
+        "sum_upper_wa_delta_m2": -0.7418557179077417
+      }
+    ]
+  },
+  "pipeline-profile-results": {
+    "arms": {
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 5,
+          "no_proposal": 3
+        },
+        "best_gain_median_seconds": 5.063978199999838,
+        "cleanup_confirmed": 2,
+        "cpu_p50": 7.9140625,
+        "deadline_met": 2,
+        "engines_sampled": {
+          "D6": 8
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.6024228499991295,
+        "job_peak_commit_bytes_max": 45989888,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 5,
+          "110": 5,
+          "120": 5,
+          "18": 5,
+          "3": 3,
+          "30": 5,
+          "5": 3,
+          "60": 5,
+          "90": 5
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 8
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 2,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 8
+        },
+        "stagnation_before_dispatch": {
+          "0": 7,
+          "1-2": 1
+        },
+        "statuses": {
+          "valid": 2
+        },
+        "total_n": 5,
+        "total_wa_upper_m2": 13.718542939619033,
+        "transfer": {
+          "False/False": 3,
+          "True/True": 5
+        },
+        "valid": 2,
+        "verification_drain_max": 1.2542348999995738,
+        "verification_drain_p50": 0.5865806000001612,
+        "verification_drain_p95": 1.1844940799986943,
+        "wall_p50": 10.26941214999897,
+        "wall_p95": 10.29779297499881,
+        "worker_status": {
+          "exited": 8
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-ils": {
+        "action_outcomes": {
+          "committed": 6,
+          "no_proposal": 3
+        },
+        "best_gain_median_seconds": 4.824804650004808,
+        "cleanup_confirmed": 2,
+        "cpu_p50": 7.78125,
+        "deadline_met": 2,
+        "engines_sampled": {
+          "D6": 9
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.458894200000941,
+        "job_peak_commit_bytes_max": 47611904,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 6,
+          "110": 6,
+          "120": 6,
+          "18": 6,
+          "3": 3,
+          "30": 6,
+          "5": 5,
+          "60": 6,
+          "90": 6
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 9
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 2,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 9
+        },
+        "stagnation_before_dispatch": {
+          "0": 8,
+          "1-2": 1
+        },
+        "statuses": {
+          "valid": 2
+        },
+        "total_n": 6,
+        "total_wa_upper_m2": 12.404508750869033,
+        "transfer": {
+          "False/False": 3,
+          "True/True": 6
+        },
+        "valid": 2,
+        "verification_drain_max": 0.7845162000012351,
+        "verification_drain_p50": 0.5818843500019284,
+        "verification_drain_p95": 0.7748895750009979,
+        "wall_p50": 10.245451250004407,
+        "wall_p95": 10.276427855003567,
+        "worker_status": {
+          "exited": 9
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-measured": {
+        "action_outcomes": {
+          "committed": 5,
+          "no_proposal": 3
+        },
+        "best_gain_median_seconds": 5.309193199995207,
+        "cleanup_confirmed": 2,
+        "cpu_p50": 7.9296875,
+        "deadline_met": 2,
+        "engines_sampled": {
+          "D6": 8
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.629396349995659,
+        "job_peak_commit_bytes_max": 46424064,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 5,
+          "110": 5,
+          "120": 5,
+          "18": 5,
+          "3": 3,
+          "30": 5,
+          "5": 3,
+          "60": 5,
+          "90": 5
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 8
+        },
+        "reserve_max": 2.85,
+        "reserve_min": 2.85,
+        "runs": 2,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 8
+        },
+        "stagnation_before_dispatch": {
+          "0": 7,
+          "1-2": 1
+        },
+        "statuses": {
+          "valid": 2
+        },
+        "total_n": 5,
+        "total_wa_upper_m2": 13.718542939619033,
+        "transfer": {
+          "False/False": 3,
+          "True/True": 5
+        },
+        "valid": 2,
+        "verification_drain_max": 1.3919616999992286,
+        "verification_drain_p50": 0.6792230000064592,
+        "verification_drain_p95": 1.3131287799988058,
+        "wall_p50": 10.399756399998296,
+        "wall_p95": 10.405024999997476,
+        "worker_status": {
+          "exited": 8
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": [
+      {
+        "arm": "D6-ils",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 1,
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": 0.0
+          },
+          "garment": {
+            "gardeyn1": -1.31403418875
+          }
+        },
+        "sum_upper_wa_delta_m2": -1.31403418875
+      },
+      {
+        "arm": "D6-measured",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": null,
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn8": 0.0
+          },
+          "garment": {
+            "gardeyn1": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": 0.0
+      }
+    ]
+  },
+  "screen-medium-results": {
+    "arms": {
+      "D5-compact": {
+        "action_outcomes": {
+          "committed": 14,
+          "no_proposal": 13,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 5.107684599999629,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 10.0625,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D5": 28
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 3.3485316000005696,
+        "job_peak_commit_bytes_max": 91967488,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 12,
+          "110": 14,
+          "120": 14,
+          "18": 14,
+          "3": 2,
+          "30": 14,
+          "5": 7,
+          "60": 14,
+          "90": 14
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 28
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 28
+        },
+        "stagnation_before_dispatch": {
+          "0": 22,
+          "1-2": 6
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 14,
+        "total_wa_upper_m2": 56.38842377218505,
+        "transfer": {
+          "False/False": 28
+        },
+        "valid": 8,
+        "verification_drain_max": 0.658858999995573,
+        "verification_drain_p50": 0.42953470000065863,
+        "verification_drain_p95": 0.6123034000025654,
+        "wall_p50": 12.463637349999772,
+        "wall_p95": 12.563347549998799,
+        "worker_status": {
+          "exited": 27,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-D4": {
+        "action_outcomes": {
+          "committed": 16,
+          "no_proposal": 15,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 6.570286799993482,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 9.796875,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D4": 14,
+          "D6": 19
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.2945327999987057,
+        "job_peak_commit_bytes_max": 93982720,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 14,
+          "110": 17,
+          "120": 17,
+          "18": 17,
+          "3": 7,
+          "30": 17,
+          "5": 11,
+          "60": 17,
+          "90": 17
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 33
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 33
+        },
+        "stagnation_before_dispatch": {
+          "0": 23,
+          "1-2": 10
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 17,
+        "total_wa_upper_m2": 52.94636737100405,
+        "transfer": {
+          "False/False": 12,
+          "True/False": 2,
+          "True/True": 19
+        },
+        "valid": 8,
+        "verification_drain_max": 0.8799090999964392,
+        "verification_drain_p50": 0.426826050003001,
+        "verification_drain_p95": 0.7625974749953457,
+        "wall_p50": 12.469977899996593,
+        "wall_p95": 12.659548899999937,
+        "worker_status": {
+          "exited": 31,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-D4-D5-rank": {
+        "action_outcomes": {
+          "committed": 13,
+          "no_proposal": 18,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 2.1127061000006506,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 9.8203125,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D4": 11,
+          "D5": 8,
+          "D6": 14
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3946759000027669,
+        "job_peak_commit_bytes_max": 91918336,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 12,
+          "110": 13,
+          "120": 13,
+          "18": 13,
+          "3": 7,
+          "30": 13,
+          "5": 10,
+          "60": 13,
+          "90": 13
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 33
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 33
+        },
+        "stagnation_before_dispatch": {
+          "0": 21,
+          "1-2": 12
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 13,
+        "total_wa_upper_m2": 57.130280250895794,
+        "transfer": {
+          "False/False": 10,
+          "True/False": 2,
+          "True/True": 21
+        },
+        "valid": 8,
+        "verification_drain_max": 0.767748099999153,
+        "verification_drain_p50": 0.43021389999921666,
+        "verification_drain_p95": 0.6841342599975176,
+        "wall_p50": 12.4662965000025,
+        "wall_p95": 12.548049469998295,
+        "worker_status": {
+          "exited": 31,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-D5": {
+        "action_outcomes": {
+          "committed": 15,
+          "no_proposal": 16,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 6.129226199998811,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 9.4921875,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D5": 14,
+          "D6": 18
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3453527000019676,
+        "job_peak_commit_bytes_max": 97116160,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 13,
+          "110": 16,
+          "120": 16,
+          "18": 16,
+          "3": 7,
+          "30": 16,
+          "5": 10,
+          "60": 16,
+          "90": 16
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 32
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 32
+        },
+        "stagnation_before_dispatch": {
+          "0": 22,
+          "1-2": 10
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 16,
+        "total_wa_upper_m2": 55.79636502353405,
+        "transfer": {
+          "False/False": 12,
+          "True/False": 1,
+          "True/True": 19
+        },
+        "valid": 8,
+        "verification_drain_max": 0.8370999999970081,
+        "verification_drain_p50": 0.4570601000013994,
+        "verification_drain_p95": 0.754474309998477,
+        "wall_p50": 12.457768250002118,
+        "wall_p95": 12.507427934999214,
+        "worker_status": {
+          "exited": 31,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 18,
+          "no_proposal": 16
+        },
+        "best_gain_median_seconds": 5.361281299999973,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 9.6875,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D6": 34
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.387872100000095,
+        "job_peak_commit_bytes_max": 45821952,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 1,
+          "10": 19,
+          "110": 19,
+          "120": 19,
+          "18": 19,
+          "3": 10,
+          "30": 19,
+          "5": 14,
+          "60": 19,
+          "90": 19
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 34
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 34
+        },
+        "stagnation_before_dispatch": {
+          "0": 26,
+          "1-2": 8
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 19,
+        "total_wa_upper_m2": 52.52157272968397,
+        "transfer": {
+          "False/False": 34
+        },
+        "valid": 8,
+        "verification_drain_max": 1.7627895999976317,
+        "verification_drain_p50": 0.6199498500027403,
+        "verification_drain_p95": 1.268832330004806,
+        "wall_p50": 12.442875750002713,
+        "wall_p95": 12.478587880000486,
+        "worker_status": {
+          "exited": 34
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-ils-warm": {
+        "action_outcomes": {
+          "committed": 24,
+          "no_proposal": 12,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 5.1222380500003055,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 9.421875,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D6": 37
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3972065500020108,
+        "job_peak_commit_bytes_max": 46489600,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 28,
+          "110": 28,
+          "120": 28,
+          "18": 28,
+          "3": 13,
+          "30": 28,
+          "5": 18,
+          "60": 28,
+          "90": 28
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 37
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 37
+        },
+        "stagnation_before_dispatch": {
+          "0": 32,
+          "1-2": 5
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 28,
+        "total_wa_upper_m2": 42.52970592538826,
+        "transfer": {
+          "False/False": 12,
+          "True/True": 25
+        },
+        "valid": 8,
+        "verification_drain_max": 1.6031943999987561,
+        "verification_drain_p50": 0.5081097499969474,
+        "verification_drain_p95": 1.0067324150008061,
+        "wall_p50": 12.451454600002762,
+        "wall_p95": 12.511354914998083,
+        "worker_status": {
+          "exited": 36,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-measured": {
+        "action_outcomes": {
+          "committed": 18,
+          "no_proposal": 16
+        },
+        "best_gain_median_seconds": 5.552325699998619,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 9.7734375,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D6": 34
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.518942300001072,
+        "job_peak_commit_bytes_max": 45543424,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 19,
+          "110": 19,
+          "120": 19,
+          "18": 19,
+          "3": 10,
+          "30": 19,
+          "5": 13,
+          "60": 19,
+          "90": 19
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 34
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 34
+        },
+        "stagnation_before_dispatch": {
+          "0": 26,
+          "1-2": 8
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 19,
+        "total_wa_upper_m2": 52.52157272968397,
+        "transfer": {
+          "False/False": 34
+        },
+        "valid": 8,
+        "verification_drain_max": 1.6182897000035155,
+        "verification_drain_p50": 0.5889352000012877,
+        "verification_drain_p95": 1.361239160003242,
+        "wall_p50": 12.654052050002065,
+        "wall_p95": 12.691033694997168,
+        "worker_status": {
+          "exited": 34
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-measured-slicing": {
+        "action_outcomes": {
+          "committed": 17,
+          "no_proposal": 17,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 3.3381423499995435,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 9.6171875,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D6": 35
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3954195499973139,
+        "job_peak_commit_bytes_max": 45821952,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 18,
+          "110": 18,
+          "120": 18,
+          "18": 18,
+          "3": 9,
+          "30": 18,
+          "5": 14,
+          "60": 18,
+          "90": 18
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 35
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 35
+        },
+        "stagnation_before_dispatch": {
+          "0": 25,
+          "1-2": 10
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 18,
+        "total_wa_upper_m2": 53.83560691843397,
+        "transfer": {
+          "False/False": 35
+        },
+        "valid": 8,
+        "verification_drain_max": 1.1751355000014883,
+        "verification_drain_p50": 0.6322103999991668,
+        "verification_drain_p95": 1.1719363800017164,
+        "wall_p50": 12.620395949998056,
+        "wall_p95": 12.686594409999453,
+        "worker_status": {
+          "exited": 34,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E0-cold": {
+        "action_outcomes": {
+          "committed": 14,
+          "no_proposal": 18,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 10.164171299998998,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 9.90625,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D0": 8,
+          "D1": 1,
+          "D2": 2,
+          "D3": 1,
+          "D4": 8,
+          "D5": 6,
+          "D6": 8
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.405656099996122,
+        "job_peak_commit_bytes_max": 78516224,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 1,
+          "10": 10,
+          "110": 14,
+          "120": 14,
+          "18": 14,
+          "3": 8,
+          "30": 14,
+          "5": 8,
+          "60": 14,
+          "90": 14
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 34
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 34
+        },
+        "stagnation_before_dispatch": {
+          "0": 22,
+          "1-2": 12
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 14,
+        "total_wa_upper_m2": 55.37041895776055,
+        "transfer": {
+          "False/False": 34
+        },
+        "valid": 8,
+        "verification_drain_max": 0.8325810999958776,
+        "verification_drain_p50": 0.44114369999442715,
+        "verification_drain_p95": 0.7997490150002704,
+        "wall_p50": 12.438785850004933,
+        "wall_p95": 12.629509144995973,
+        "worker_status": {
+          "exited": 32,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E1-shared": {
+        "action_outcomes": {
+          "committed": 11,
+          "no_proposal": 21
+        },
+        "best_gain_median_seconds": 7.131749050000508,
+        "cleanup_confirmed": 8,
+        "cpu_p50": 9.84375,
+        "deadline_met": 8,
+        "engines_sampled": {
+          "D0": 13,
+          "D4": 8,
+          "D5": 6,
+          "D6": 5
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 3.234273949998169,
+        "job_peak_commit_bytes_max": 57430016,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 1,
+          "10": 10,
+          "110": 11,
+          "120": 11,
+          "18": 11,
+          "3": 5,
+          "30": 11,
+          "5": 6,
+          "60": 11,
+          "90": 11
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e1_rules": 32
+        },
+        "reserve_max": 3.45,
+        "reserve_min": 3.45,
+        "runs": 8,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 32
+        },
+        "stagnation_before_dispatch": {
+          "0": 19,
+          "1-2": 13
+        },
+        "statuses": {
+          "valid": 8
+        },
+        "total_n": 11,
+        "total_wa_upper_m2": 52.05681497329745,
+        "transfer": {
+          "False/False": 11,
+          "True/True": 21
+        },
+        "valid": 8,
+        "verification_drain_max": 1.3222941999993054,
+        "verification_drain_p50": 0.4135265000004438,
+        "verification_drain_p95": 1.0668518999991647,
+        "wall_p50": 12.456395450000855,
+        "wall_p95": 12.496061400003237,
+        "worker_status": {
+          "exited": 32
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": [
+      {
+        "arm": "D5-compact",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 5,
+          "tie": 2,
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.5616279044182517,
+          1.590528025807103
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.7418557179077417
+          },
+          "contest-training": {
+            "contest-training-release": 0.504925238927
+          },
+          "garment": {
+            "gardeyn1": 1.31403418875,
+            "gardeyn2": 3.651109071322343
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 3.866851042501085
+      },
+      {
+        "arm": "D6-D4",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 4,
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -2.2382192534249,
+          1.183178968516317
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.7418557179077417
+          },
+          "contest-training": {
+            "contest-training-release": 0.2088958646015
+          },
+          "garment": {
+            "gardeyn1": 1.31403418875,
+            "gardeyn2": 3.651109071322343
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": -2.84999765253
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 0.42479464132008476
+      },
+      {
+        "arm": "D6-D4-D5-rank",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 5,
+          "tie": 2,
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.5080284959472,
+          1.591712678202011
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 1.4837114358154835
+          },
+          "contest-training": {
+            "contest-training-release": 0.504925238927
+          },
+          "garment": {
+            "gardeyn1": 1.31403418875,
+            "gardeyn2": 3.651109071322343
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": -2.84999765253
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": 4.6087075212118265
+      },
+      {
+        "arm": "D6-D5",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 4,
+          "tie": 3,
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.6264407021592,
+          1.531322150942003
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.7418557179077417
+          },
+          "contest-training": {
+            "contest-training-release": 0.2088958646015
+          },
+          "garment": {
+            "gardeyn1": 1.31403418875,
+            "gardeyn2": 3.651109071322343
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 3.274792293850085
+      },
+      {
+        "arm": "D6-ils-warm",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 2,
+          "win": 6
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -2.536818342050221,
+          -0.6015542319815209
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": -1.8263434391424673,
+            "gardeyn8": -0.7418557179077417
+          },
+          "contest-training": {
+            "contest-training-release": -0.8618357906912499
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": -2.84999765253
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": -9.991866804295709
+      },
+      {
+        "arm": "D6-measured",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 8
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          0.0,
+          0.0
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.0
+          },
+          "contest-training": {
+            "contest-training-release": 0.0
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": 0.0
+      },
+      {
+        "arm": "D6-measured-slicing",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 1,
+          "tie": 7
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          0.0,
+          0.394210256625
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.0
+          },
+          "contest-training": {
+            "contest-training-release": 0.0
+          },
+          "garment": {
+            "gardeyn1": 1.31403418875,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": 1.31403418875
+      },
+      {
+        "arm": "E0-cold",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 4,
+          "tie": 3,
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.5616279044182517,
+          1.225920706614653
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.7418557179077417
+          },
+          "contest-training": {
+            "contest-training-release": 0.6529399260897499
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 3.651109071322343
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 2.8488462280765847
+      },
+      {
+        "arm": "E1-shared",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 4,
+          "tie": 2,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -2.1485950074702,
+          0.9156442430202967
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 1.4837114358154835
+          },
+          "contest-training": {
+            "contest-training-release": 1.2187463424555
+          },
+          "garment": {
+            "gardeyn1": 1.31403418875,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": -2.84999765253
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": -0.4647577563865165
+      }
+    ]
+  },
+  "screen-short-results": {
+    "arms": {
+      "D0-base": {
+        "action_outcomes": {
+          "committed": 10,
+          "no_proposal": 30,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 1.6740886500010674,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 5.0546875,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D0": 42
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3915900500032876,
+        "job_peak_commit_bytes_max": 42942464,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 3,
+          "10": 10,
+          "110": 10,
+          "120": 10,
+          "18": 10,
+          "3": 10,
+          "30": 10,
+          "5": 10,
+          "60": 10,
+          "90": 10
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 42
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 42
+        },
+        "stagnation_before_dispatch": {
+          "0": 26,
+          "1-2": 16
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 10,
+        "total_wa_upper_m2": 124.82424085714152,
+        "transfer": {
+          "False/False": 42
+        },
+        "valid": 16,
+        "verification_drain_max": 0.47144049999769777,
+        "verification_drain_p50": 0.30596650000370573,
+        "verification_drain_p95": 0.46897634499873675,
+        "wall_p50": 5.865440300003684,
+        "wall_p95": 5.932463774999633,
+        "worker_status": {
+          "exited": 40,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D1-base": {
+        "action_outcomes": {
+          "committed": 10,
+          "no_proposal": 28,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 2.121949250002217,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.9296875,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D1": 40
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 2.030724199998076,
+        "job_peak_commit_bytes_max": 41881600,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 1,
+          "10": 10,
+          "110": 10,
+          "120": 10,
+          "18": 10,
+          "3": 10,
+          "30": 10,
+          "5": 10,
+          "60": 10,
+          "90": 10
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 40
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 40
+        },
+        "stagnation_before_dispatch": {
+          "0": 26,
+          "1-2": 14
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 10,
+        "total_wa_upper_m2": 125.472368834551,
+        "transfer": {
+          "False/False": 40
+        },
+        "valid": 16,
+        "verification_drain_max": 0.42930120000528404,
+        "verification_drain_p50": 0.30406924999624607,
+        "verification_drain_p95": 0.4027642050023132,
+        "wall_p50": 5.851998000001913,
+        "wall_p95": 5.952129450002758,
+        "worker_status": {
+          "exited": 38,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D2-base": {
+        "action_outcomes": {
+          "committed": 15,
+          "no_proposal": 81,
+          "verify_timeout": 2
+        },
+        "best_gain_median_seconds": 4.098979099999269,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.4296875,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D2": 98
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 2.0922398999973666,
+        "job_peak_commit_bytes_max": 80166912,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 15,
+          "110": 15,
+          "120": 15,
+          "18": 15,
+          "3": 6,
+          "30": 15,
+          "5": 12,
+          "60": 15,
+          "90": 15
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 98
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 98
+        },
+        "stagnation_before_dispatch": {
+          "0": 28,
+          "1-2": 27,
+          "3+": 43
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 15,
+        "total_wa_upper_m2": 136.0230852947165,
+        "transfer": {
+          "False/False": 98
+        },
+        "valid": 16,
+        "verification_drain_max": 1.4255354999986594,
+        "verification_drain_p50": 0.9932197000016458,
+        "verification_drain_p95": 1.420904940001492,
+        "wall_p50": 5.76651259999926,
+        "wall_p95": 6.76360717499665,
+        "worker_status": {
+          "exited": 98
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D3-base": {
+        "action_outcomes": {
+          "committed": 5,
+          "no_proposal": 44
+        },
+        "best_gain_median_seconds": 4.009159400004137,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.2734375,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D3": 49
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 2.4782654000009643,
+        "job_peak_commit_bytes_max": 67764224,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 5,
+          "110": 5,
+          "120": 5,
+          "18": 5,
+          "3": 2,
+          "30": 5,
+          "5": 5,
+          "60": 5,
+          "90": 5
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 49
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 49
+        },
+        "stagnation_before_dispatch": {
+          "0": 21,
+          "1-2": 28
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 5,
+        "total_wa_upper_m2": 131.285972157918,
+        "transfer": {
+          "False/False": 49
+        },
+        "valid": 16,
+        "verification_drain_max": 1.1478893000021344,
+        "verification_drain_p50": 0.30019259999971837,
+        "verification_drain_p95": 0.9795366400023339,
+        "wall_p50": 5.553002849999757,
+        "wall_p95": 5.848729849998563,
+        "worker_status": {
+          "exited": 49
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D4-base": {
+        "action_outcomes": {
+          "committed": 21,
+          "no_proposal": 21,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 4.534480999995139,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.8046875,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D4": 44
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 2.037343600000895,
+        "job_peak_commit_bytes_max": 71438336,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 2,
+          "10": 21,
+          "110": 21,
+          "120": 21,
+          "18": 21,
+          "3": 10,
+          "30": 21,
+          "5": 18,
+          "60": 21,
+          "90": 21
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 44
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 44
+        },
+        "stagnation_before_dispatch": {
+          "0": 35,
+          "1-2": 9
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 21,
+        "total_wa_upper_m2": 117.26643014424754,
+        "transfer": {
+          "False/False": 44
+        },
+        "valid": 16,
+        "verification_drain_max": 0.6255534000010812,
+        "verification_drain_p50": 0.3506125999992946,
+        "verification_drain_p95": 0.4811840999973356,
+        "wall_p50": 5.882030049997411,
+        "wall_p95": 6.045759725000607,
+        "worker_status": {
+          "exited": 42,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D5-base": {
+        "action_outcomes": {
+          "committed": 18,
+          "no_proposal": 23
+        },
+        "best_gain_median_seconds": 4.622234800001024,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.8671875,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D5": 41
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 2.0417668000009144,
+        "job_peak_commit_bytes_max": 71872512,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 2,
+          "10": 18,
+          "110": 18,
+          "120": 18,
+          "18": 18,
+          "3": 8,
+          "30": 18,
+          "5": 15,
+          "60": 18,
+          "90": 18
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 41
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 41
+        },
+        "stagnation_before_dispatch": {
+          "0": 31,
+          "1-2": 10
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 18,
+        "total_wa_upper_m2": 121.84825447553354,
+        "transfer": {
+          "False/False": 41
+        },
+        "valid": 16,
+        "verification_drain_max": 0.465269399996032,
+        "verification_drain_p50": 0.3685884500009706,
+        "verification_drain_p95": 0.4611371250040975,
+        "wall_p50": 5.8724074000019755,
+        "wall_p95": 5.985106899999664,
+        "worker_status": {
+          "exited": 41
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-base": {
+        "action_outcomes": {
+          "committed": 31,
+          "no_proposal": 23
+        },
+        "best_gain_median_seconds": 2.1106901499988453,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.4609375,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D6": 54
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.2957298500004981,
+        "job_peak_commit_bytes_max": 45592576,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 1,
+          "10": 32,
+          "110": 32,
+          "120": 32,
+          "18": 32,
+          "3": 21,
+          "30": 32,
+          "5": 28,
+          "60": 32,
+          "90": 32
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 54
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 54
+        },
+        "stagnation_before_dispatch": {
+          "0": 44,
+          "1-2": 10
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 32,
+        "total_wa_upper_m2": 115.56549072816361,
+        "transfer": {
+          "False/False": 54
+        },
+        "valid": 16,
+        "verification_drain_max": 1.0417574000020977,
+        "verification_drain_p50": 0.49617120000038994,
+        "verification_drain_p95": 0.8484194999982719,
+        "wall_p50": 5.86723990000246,
+        "wall_p95": 6.196250074997806,
+        "worker_status": {
+          "exited": 54
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-grid": {
+        "action_outcomes": {
+          "committed": 30,
+          "no_proposal": 22,
+          "verify_timeout": 1,
+          "worker_timeout": 1
+        },
+        "best_gain_median_seconds": 1.933826600001339,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.3828125,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D6": 54
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.275838499997917,
+        "job_peak_commit_bytes_max": 45977600,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 30,
+          "110": 30,
+          "120": 30,
+          "18": 30,
+          "3": 21,
+          "30": 30,
+          "5": 27,
+          "60": 30,
+          "90": 30
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 54
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 54
+        },
+        "stagnation_before_dispatch": {
+          "0": 44,
+          "1-2": 10
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 30,
+        "total_wa_upper_m2": 116.15754947681461,
+        "transfer": {
+          "False/False": 54
+        },
+        "valid": 16,
+        "verification_drain_max": 1.415336500002013,
+        "verification_drain_p50": 0.4888370999979088,
+        "verification_drain_p95": 0.8216862000008405,
+        "wall_p50": 5.879936149998684,
+        "wall_p95": 6.301631725000334,
+        "worker_status": {
+          "exited": 53,
+          "timed_out": 1
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-ils": {
+        "action_outcomes": {
+          "committed": 41,
+          "no_proposal": 12,
+          "verify_timeout": 1,
+          "worker_timeout": 4
+        },
+        "best_gain_median_seconds": 4.5387108999966586,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.25,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D6": 58
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.4043655000023136,
+        "job_peak_commit_bytes_max": 46084096,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 43,
+          "110": 43,
+          "120": 43,
+          "18": 43,
+          "3": 24,
+          "30": 43,
+          "5": 35,
+          "60": 43,
+          "90": 43
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 58
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 58
+        },
+        "stagnation_before_dispatch": {
+          "0": 52,
+          "1-2": 6
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 43,
+        "total_wa_upper_m2": 93.47347608057645,
+        "transfer": {
+          "False/False": 58
+        },
+        "valid": 16,
+        "verification_drain_max": 1.4273979999998119,
+        "verification_drain_p50": 0.45820425000056275,
+        "verification_drain_p95": 0.8209366499999304,
+        "wall_p50": 5.908348550001392,
+        "wall_p95": 6.305409975000657,
+        "worker_status": {
+          "exited": 54,
+          "timed_out": 4
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-ils-warm": {
+        "action_outcomes": {
+          "committed": 38,
+          "no_proposal": 18,
+          "worker_timeout": 4
+        },
+        "best_gain_median_seconds": 2.8346383499992953,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.3515625,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D6": 60
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3355067000011331,
+        "job_peak_commit_bytes_max": 47501312,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 39,
+          "110": 39,
+          "120": 39,
+          "18": 39,
+          "3": 25,
+          "30": 39,
+          "5": 36,
+          "60": 39,
+          "90": 39
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 60
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 60
+        },
+        "stagnation_before_dispatch": {
+          "0": 53,
+          "1-2": 7
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 39,
+        "total_wa_upper_m2": 97.08520972882293,
+        "transfer": {
+          "False/False": 23,
+          "True/True": 37
+        },
+        "valid": 16,
+        "verification_drain_max": 0.7403786999930162,
+        "verification_drain_p50": 0.4457609000019147,
+        "verification_drain_p95": 0.6921092249984212,
+        "wall_p50": 5.894351599999936,
+        "wall_p95": 6.04735410000103,
+        "worker_status": {
+          "exited": 56,
+          "timed_out": 4
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "D6-warm": {
+        "action_outcomes": {
+          "committed": 29,
+          "no_proposal": 23,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 1.8813833999956842,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.4609375,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D6": 54
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3276498500017624,
+        "job_peak_commit_bytes_max": 45641728,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 1,
+          "10": 29,
+          "110": 29,
+          "120": 29,
+          "18": 29,
+          "3": 20,
+          "30": 29,
+          "5": 26,
+          "60": 29,
+          "90": 29
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 54
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 54
+        },
+        "stagnation_before_dispatch": {
+          "0": 44,
+          "1-2": 10
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 29,
+        "total_wa_upper_m2": 116.57534120601761,
+        "transfer": {
+          "False/False": 26,
+          "True/True": 28
+        },
+        "valid": 16,
+        "verification_drain_max": 0.8985484000004362,
+        "verification_drain_p50": 0.4933912999986205,
+        "verification_drain_p95": 0.8021093400006063,
+        "wall_p50": 5.867373000000953,
+        "wall_p95": 6.130427700001746,
+        "worker_status": {
+          "exited": 52,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E0-cold": {
+        "action_outcomes": {
+          "committed": 23,
+          "no_proposal": 34
+        },
+        "best_gain_median_seconds": 4.701782700001786,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.5,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D0": 16,
+          "D2": 14,
+          "D3": 2,
+          "D4": 9,
+          "D6": 16
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 2.109872200002428,
+        "job_peak_commit_bytes_max": 56524800,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 2,
+          "10": 23,
+          "110": 23,
+          "120": 23,
+          "18": 23,
+          "3": 9,
+          "30": 23,
+          "5": 19,
+          "60": 23,
+          "90": 23
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 57
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 57
+        },
+        "stagnation_before_dispatch": {
+          "0": 36,
+          "1-2": 21
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 23,
+        "total_wa_upper_m2": 114.6222814806301,
+        "transfer": {
+          "False/False": 57
+        },
+        "valid": 16,
+        "verification_drain_max": 0.8771516000051633,
+        "verification_drain_p50": 0.42394100000092294,
+        "verification_drain_p95": 0.8564213699944956,
+        "wall_p50": 5.8460699999995995,
+        "wall_p95": 6.284229625003718,
+        "worker_status": {
+          "exited": 57
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E0-cold-D6-first": {
+        "action_outcomes": {
+          "committed": 18,
+          "no_proposal": 30
+        },
+        "best_gain_median_seconds": 1.7435457500032499,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.6640625,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D0": 16,
+          "D4": 14,
+          "D5": 2,
+          "D6": 16
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.2489078499966126,
+        "job_peak_commit_bytes_max": 57802752,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 18,
+          "110": 18,
+          "120": 18,
+          "18": 18,
+          "3": 16,
+          "30": 18,
+          "5": 16,
+          "60": 18,
+          "90": 18
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 48
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 48
+        },
+        "stagnation_before_dispatch": {
+          "0": 32,
+          "1-2": 16
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 18,
+        "total_wa_upper_m2": 117.11584339429959,
+        "transfer": {
+          "False/False": 48
+        },
+        "valid": 16,
+        "verification_drain_max": 0.745708200003719,
+        "verification_drain_p50": 0.325147299998207,
+        "verification_drain_p95": 0.743380220002291,
+        "wall_p50": 5.867005949996383,
+        "wall_p95": 5.925399749999997,
+        "worker_status": {
+          "exited": 48
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E0-shared": {
+        "action_outcomes": {
+          "committed": 19,
+          "no_proposal": 30
+        },
+        "best_gain_median_seconds": 1.8749233999988064,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.6875,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D0": 16,
+          "D4": 14,
+          "D5": 3,
+          "D6": 16
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 1.3316694499990263,
+        "job_peak_commit_bytes_max": 48373760,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 0,
+          "10": 19,
+          "110": 19,
+          "120": 19,
+          "18": 19,
+          "3": 16,
+          "30": 19,
+          "5": 19,
+          "60": 19,
+          "90": 19
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e0_static": 49
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 49
+        },
+        "stagnation_before_dispatch": {
+          "0": 35,
+          "1-2": 14
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 19,
+        "total_wa_upper_m2": 114.26584574176958,
+        "transfer": {
+          "False/False": 18,
+          "True/True": 31
+        },
+        "valid": 16,
+        "verification_drain_max": 0.7330806999962078,
+        "verification_drain_p50": 0.328835699998308,
+        "verification_drain_p95": 0.7126120000015361,
+        "wall_p50": 5.878718750002008,
+        "wall_p95": 5.927520374996675,
+        "worker_status": {
+          "exited": 49
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E1-cold": {
+        "action_outcomes": {
+          "committed": 16,
+          "no_proposal": 31,
+          "worker_timeout": 3
+        },
+        "best_gain_median_seconds": 2.054171750001842,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.78125,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D0": 24,
+          "D4": 14,
+          "D5": 4,
+          "D6": 8
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 2.054171750001842,
+        "job_peak_commit_bytes_max": 52826112,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 2,
+          "10": 16,
+          "110": 16,
+          "120": 16,
+          "18": 16,
+          "3": 10,
+          "30": 16,
+          "5": 16,
+          "60": 16,
+          "90": 16
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e1_rules": 50
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 50
+        },
+        "stagnation_before_dispatch": {
+          "0": 32,
+          "1-2": 18
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 16,
+        "total_wa_upper_m2": 117.70790214295059,
+        "transfer": {
+          "False/False": 50
+        },
+        "valid": 16,
+        "verification_drain_max": 0.8916117999979178,
+        "verification_drain_p50": 0.38543284999832395,
+        "verification_drain_p95": 0.7991687500016269,
+        "wall_p50": 5.869068150001112,
+        "wall_p95": 5.957377500000803,
+        "worker_status": {
+          "exited": 47,
+          "timed_out": 3
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      },
+      "E1-shared": {
+        "action_outcomes": {
+          "committed": 16,
+          "no_proposal": 34,
+          "worker_timeout": 2
+        },
+        "best_gain_median_seconds": 2.109726650003722,
+        "cleanup_confirmed": 16,
+        "cpu_p50": 4.8203125,
+        "deadline_met": 16,
+        "engines_sampled": {
+          "D0": 24,
+          "D4": 14,
+          "D5": 4,
+          "D6": 10
+        },
+        "exploration_selected": 0,
+        "first_positive_median_seconds": 2.109726650003722,
+        "job_peak_commit_bytes_max": 45359104,
+        "model_scored_dispatches": 0,
+        "n_over_time_total": {
+          "1": 2,
+          "10": 16,
+          "110": 16,
+          "120": 16,
+          "18": 16,
+          "3": 10,
+          "30": 16,
+          "5": 16,
+          "60": 16,
+          "90": 16
+        },
+        "no_recheck_cleanup": 0,
+        "policy_reasons": {
+          "e1_rules": 52
+        },
+        "reserve_max": 1.6500000000000001,
+        "reserve_min": 1.6500000000000001,
+        "runs": 16,
+        "sampled_peak_tree_working_set_bytes_max": null,
+        "source_modes": {
+          "legacy": 52
+        },
+        "stagnation_before_dispatch": {
+          "0": 32,
+          "1-2": 20
+        },
+        "statuses": {
+          "valid": 16
+        },
+        "total_n": 16,
+        "total_wa_upper_m2": 117.70790214295059,
+        "transfer": {
+          "False/False": 24,
+          "True/False": 2,
+          "True/True": 26
+        },
+        "valid": 16,
+        "verification_drain_max": 0.8700675000000047,
+        "verification_drain_p50": 0.3529785999962769,
+        "verification_drain_p95": 0.8085786750016268,
+        "wall_p50": 5.88215394999861,
+        "wall_p95": 5.953690824997466,
+        "worker_status": {
+          "exited": 50,
+          "timed_out": 2
+        },
+        "working_set_sample_errors": 0,
+        "working_set_samples": 0
+      }
+    },
+    "paired": [
+      {
+        "arm": "D0-base",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 10,
+          "tie": 4,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.4244706065884,
+          1.36447127668939
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 1.8263434391424673,
+            "gardeyn8": 1.4837114358154835
+          },
+          "contest-training": {
+            "contest-training-release": 1.427642207057
+          },
+          "garment": {
+            "gardeyn1": 1.31403418875,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 9.258750128977901
+      },
+      {
+        "arm": "D1-base",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 10,
+          "tie": 4,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.4471922102498,
+          1.4593224463508077
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 1.8263434391424673,
+            "gardeyn8": 2.225567153723225
+          },
+          "contest-training": {
+            "contest-training-release": 1.2187463424555
+          },
+          "garment": {
+            "gardeyn1": 1.31403418875,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 9.906878106387385
+      },
+      {
+        "arm": "D2-base",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 12,
+          "tie": 4
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          0.5747547559868951,
+          2.611003761680395
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 1.8263434391424673,
+            "gardeyn8": 1.4837114358154835
+          },
+          "contest-training": {
+            "contest-training-release": 0.60937317122775
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 2.84999765253
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": 2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 20.457594566552903
+      },
+      {
+        "arm": "D3-base",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 11,
+          "tie": 3,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.0797362903119,
+          2.2655125584290885
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 1.8263434391424673,
+            "gardeyn8": 2.225567153723225
+          },
+          "contest-training": {
+            "contest-training-release": 1.57565689421975
+          },
+          "garment": {
+            "gardeyn1": 0.657017094375,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 2.84999765253
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 15.720481429754384
+      },
+      {
+        "arm": "D4-base",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 7,
+          "tie": 6,
+          "win": 3
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.6538261231917502,
+          0.9933716773955418
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.9131717195712337,
+            "gardeyn8": 2.225567153723225
+          },
+          "contest-training": {
+            "contest-training-release": 0.60937317122775
+          },
+          "garment": {
+            "gardeyn1": -0.657017094375,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 1.7009394160839177
+      },
+      {
+        "arm": "D5-base",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 7,
+          "tie": 8,
+          "win": 1
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -0.7122353032942,
+          1.056040436775992
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.9131717195712337,
+            "gardeyn8": 2.225567153723225
+          },
+          "contest-training": {
+            "contest-training-release": 0.7138211035285
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -1.4249992066665
+          }
+        },
+        "sum_upper_wa_delta_m2": 6.282763747369918
+      },
+      {
+        "arm": "D6-grid",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 1,
+          "tie": 15
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          0.0,
+          0.08880881229765
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.0
+          },
+          "contest-training": {
+            "contest-training-release": 0.14801468716275
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": 0.592058748651
+      },
+      {
+        "arm": "D6-ils",
+        "baseline": "D6-base",
+        "by_pair": {
+          "tie": 6,
+          "win": 10
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -2.7108110429149344,
+          -0.6383896350163827
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": -0.7418557179077417
+          },
+          "contest-training": {
+            "contest-training-release": -0.14801468716275
+          },
+          "garment": {
+            "gardeyn1": -0.657017094375,
+            "gardeyn2": -3.651109071322343
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": -2.84999765253
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": -22.09201464758717
+      },
+      {
+        "arm": "D6-ils-warm",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 1,
+          "tie": 7,
+          "win": 8
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -2.4180277826006686,
+          -0.28499976525299997
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.0
+          },
+          "contest-training": {
+            "contest-training-release": 0.0
+          },
+          "garment": {
+            "gardeyn1": -1.31403418875,
+            "gardeyn2": -3.651109071322343
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": -1.424998826265
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": -18.480280999340685
+      },
+      {
+        "arm": "D6-warm",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 2,
+          "tie": 14
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          0.0,
+          0.1514775716781
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.0
+          },
+          "contest-training": {
+            "contest-training-release": 0.2524626194635
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": 0.0
+          }
+        },
+        "sum_upper_wa_delta_m2": 1.009850477854
+      },
+      {
+        "arm": "E0-cold",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 6,
+          "tie": 8,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.635813476209026,
+          0.49096142149755
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 0.7418557179077417
+          },
+          "contest-training": {
+            "contest-training-release": 0.81826903582925
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": -0.9432092475335165
+      },
+      {
+        "arm": "E0-cold-D6-first",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 6,
+          "tie": 8,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.5616279044182517,
+          0.7430795783789826
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 1.4837114358154835
+          },
+          "contest-training": {
+            "contest-training-release": 1.0707316552927502
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 1.550352666135967
+      },
+      {
+        "arm": "E0-shared",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 6,
+          "tie": 7,
+          "win": 3
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.7824968618811745,
+          0.7250349492801967
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 1.4837114358154835
+          },
+          "contest-training": {
+            "contest-training-release": 1.0707316552927502
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": -1.424998826265
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": -1.2996449863940331
+      },
+      {
+        "arm": "E1-cold",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 6,
+          "tie": 8,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.5616279044182517,
+          0.7855656496121015
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 1.4837114358154835
+          },
+          "contest-training": {
+            "contest-training-release": 1.2187463424555
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 2.142411414786967
+      },
+      {
+        "arm": "E1-shared",
+        "baseline": "D6-base",
+        "by_pair": {
+          "loss": 6,
+          "tie": 8,
+          "win": 2
+        },
+        "family_bootstrap_mean_95_interval_m2": [
+          -1.5616279044182517,
+          0.7855656496121015
+        ],
+        "job_mean_deltas_by_family_m2": {
+          "almacam-metalworking-shipbuilding": {
+            "gardeyn7": 0.0,
+            "gardeyn8": 1.4837114358154835
+          },
+          "contest-training": {
+            "contest-training-release": 1.2187463424555
+          },
+          "garment": {
+            "gardeyn1": 0.0,
+            "gardeyn2": 0.0
+          },
+          "hvgene-plasma-lab-instrument": {
+            "hvgene-hv-lv-enclosure": 0.0
+          },
+          "stanford-snf-vpd": {
+            "stanford-vpd-enclosure": -2.849998413333
+          }
+        },
+        "sum_upper_wa_delta_m2": 2.142411414786967
+      }
+    ]
+  }
+}

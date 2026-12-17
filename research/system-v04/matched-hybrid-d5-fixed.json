@@ -1,0 +1,60 @@
+[
+  {
+    "code_commit": "177379fd930fc094dcde20cd54bac3400ded65f4",
+    "dest": "D5",
+    "family": "almacam-metalworking-shipbuilding",
+    "mode": "cold",
+    "n": 2,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": "177379fd930fc094dcde20cd54bac3400ded65f4",
+    "dest": "D5",
+    "family": "almacam-metalworking-shipbuilding",
+    "mode": "warm",
+    "n": 2,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 28,
+      "retained_positions_in_proposal": 28,
+      "source_snapshot_sha256": "39e31188d49ffe083d0dfbcbb18ef0379f27824e602d0310c7333e5cc127c157"
+    }
+  },
+  {
+    "code_commit": "177379fd930fc094dcde20cd54bac3400ded65f4",
+    "dest": "D5",
+    "family": "garment",
+    "mode": "cold",
+    "n": 2,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "committed",
+    "transfer_evidence": null
+  },
+  {
+    "code_commit": "177379fd930fc094dcde20cd54bac3400ded65f4",
+    "dest": "D5",
+    "family": "garment",
+    "mode": "warm",
+    "n": 0,
+    "source_engine": "D6",
+    "source_n": 1,
+    "target": 2,
+    "trace_outcome": "no_proposal",
+    "transfer_evidence": {
+      "action_id": 1,
+      "passed_pose_count": 40,
+      "retained_positions_in_proposal": 0,
+      "source_snapshot_sha256": "2107e8532d6987b290745a458952b04dd9c56d6ed50dfa738efd95bde9589c4c"
+    }
+  }
+]

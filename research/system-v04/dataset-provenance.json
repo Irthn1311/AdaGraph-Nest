@@ -1,0 +1,56 @@
+{
+  "contest": "Local training subset; publication does not include its geometry.",
+  "conversion": "Outer contours only. Arcs flattened; cutouts discarded. Common scale per kit with bounded longest axis and area. Repeated outlines preserve multiplicity. Drawings are not official judge cases.",
+  "families": {
+    "hvgene-plasma-lab-instrument": {
+      "credit": "Teo Serra",
+      "license_url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/LICENSE",
+      "project": "https://doi.org/10.5281/zenodo.21889909",
+      "rights_evidence": {
+        "file": "hvgene/LICENSE",
+        "sha256": "6e471d647db50527d0c75ee5f1a55a74012ab177c73282bef0bdc7f6562b7ded",
+        "url": "https://raw.githubusercontent.com/Teille98/HVGene-OpenHardware/263dc4c3b8fb6110943e20405e93f2e044e0d193/hardware/LICENSE"
+      },
+      "spdx": "CERN-OHL-P-2.0",
+      "split": "development"
+    },
+    "orp-robotics-plates": {
+      "credit": "Nikodem Bartnik (nikodembartnik), Open Robotic Platform",
+      "license_url": "https://openroboticplatform.com/designrules",
+      "project": "https://openroboticplatform.com/part:3",
+      "rights_evidence_url": "https://openroboticplatform.com/designrules",
+      "spdx": "MIT",
+      "split": "heldout"
+    },
+    "stanford-snf-vpd": {
+      "credit": "Alex Denton, Trevor, and Thomas Rimer, Stanford Nanofabrication Facility",
+      "license_url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/LICENSE",
+      "project": "https://github.com/SNF-Root/VPD-ICPMS/blob/c279805041e3bfe168e8797334f4f95f42fb423a/README.md",
+      "rights_evidence": {
+        "file": "vpd/LICENSE",
+        "sha256": "0d0c0c5a94cb889fc33236b61d55d53b9d4597567e0affd4b00ed97fcf852f1c",
+        "url": "https://raw.githubusercontent.com/SNF-Root/VPD-ICPMS/c279805041e3bfe168e8797334f4f95f42fb423a/LICENSE"
+      },
+      "spdx": "MIT",
+      "split": "development"
+    },
+    "wikihouse-skylark-timber": {
+      "credit": "WikiHouse team, Open Systems Lab",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "project": "https://github.com/wikihouseproject/Skylark/tree/3684e1669ac2b70e8afe8c859a6178c9982e3502",
+      "rights_evidence": {
+        "file": "skylark/README.md",
+        "sha256": "245eefa1433a187215a418bf3b587676211547b82697b51d763cd864a2ca33f0",
+        "url": "https://raw.githubusercontent.com/wikihouseproject/Skylark/3684e1669ac2b70e8afe8c859a6178c9982e3502/README.md"
+      },
+      "spdx": "CC-BY-SA-4.0",
+      "split": "heldout"
+    }
+  },
+  "format": "agn.v04.fabrication.v1",
+  "outputs": {
+    "L": 6000,
+    "W": 1500
+  },
+  "source_catalog_sha256": "aa46d59ed3a26135734bf69041173b8af39713610f6c786eced0dc8213cea264"
+}

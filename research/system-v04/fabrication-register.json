@@ -1,0 +1,279 @@
+{
+  "development": {
+    "cases": [
+      {
+        "family": "stanford-snf-vpd",
+        "id": "stanford-vpd-enclosure-kit01",
+        "metadata": {
+          "circle_fraction": 0.0,
+          "kit_area_fraction_lower": 0.31666649037033334,
+          "kit_pieces": 8,
+          "minimum_polygon_solidity": 1.0,
+          "model_area_bound": 3,
+          "piece_types": 5,
+          "pieces_from": [
+            [
+              "vpd/back_panel.dxf#106"
+            ],
+            [
+              "vpd/bottom_panel.dxf#100",
+              "vpd/top_panel.dxf#106"
+            ],
+            [
+              "vpd/front_bottom_panel.dxf#100"
+            ],
+            [
+              "vpd/front_middle_panel.dxf#100",
+              "vpd/front_top_panel.dxf#100"
+            ],
+            [
+              "vpd/left_panel.dxf#107",
+              "vpd/right_panel.dxf#107"
+            ]
+          ],
+          "problem_digest": "920dbc12d47394e9eedfa10bdc7930a29f5272cd9a8f1408bc92b698e81ba40c",
+          "scale": 1.3161255957070346,
+          "source_job": "stanford-vpd-enclosure",
+          "spdx": "MIT",
+          "vertices_total": 20
+        },
+        "sha256": "a70e0b6f6e6d6b6e8ecc34a677dee74665a69216f7f5e00632fb78d867f55099",
+        "split": "development"
+      },
+      {
+        "family": "hvgene-plasma-lab-instrument",
+        "id": "hvgene-hv-lv-enclosure-kit01",
+        "metadata": {
+          "circle_fraction": 0.0,
+          "kit_area_fraction_lower": 0.31666640583666666,
+          "kit_pieces": 11,
+          "minimum_polygon_solidity": 0.9974853916085349,
+          "model_area_bound": 3,
+          "piece_types": 5,
+          "pieces_from": [
+            [
+              "hvgene/PLATE_HV_BACK.svg#path-1",
+              "hvgene/PLATE_HV_FRONT.svg#path-1"
+            ],
+            [
+              "hvgene/PLATE_HV_BOTTOM.svg#path-1",
+              "hvgene/PLATE_HV_TOP.svg#path-1",
+              "hvgene/PLATE_LV_BOTTOM.svg#path-1",
+              "hvgene/PLATE_LV_TOP.svg#path-1"
+            ],
+            [
+              "hvgene/PLATE_HV_SIDE.svg#path-1"
+            ],
+            [
+              "hvgene/PLATE_LV_BACK.svg#path-1",
+              "hvgene/PLATE_LV_FRONT.svg#path-1"
+            ],
+            [
+              "hvgene/PLATE_LV_SIDE.svg#path-1",
+              "hvgene/PLATE_LV_SIDE_CON.svg#path-1"
+            ]
+          ],
+          "problem_digest": "cb16850ea68e35391f6511945d3850b57e9250c88586c753399c7923f55f0e22",
+          "scale": 3.5299646708040675,
+          "source_job": "hvgene-hv-lv-enclosure",
+          "spdx": "CERN-OHL-P-2.0",
+          "vertices_total": 60
+        },
+        "sha256": "7cbc7b1488e6b3f3aad8050b7b3eb30ec841a9661166cc29271d9831980af93a",
+        "split": "development"
+      }
+    ],
+    "local_register_sha256": "ac50dc25a135c2a64bca34ba9a9878549adfecefbb53fe942f1f6dfac4d54d52"
+  },
+  "heldout": {
+    "cases": [
+      {
+        "family": "wikihouse-skylark-timber",
+        "id": "skylark-floor-s-0-kit01",
+        "metadata": {
+          "circle_fraction": 0.0,
+          "kit_area_fraction_lower": 0.24871641373288889,
+          "kit_pieces": 23,
+          "minimum_polygon_solidity": 0.8680256387232893,
+          "model_area_bound": 4,
+          "piece_types": 20,
+          "pieces_from": [
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#79FF"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#7A98"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#7AD6"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#81F0"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#828A"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8333"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8371"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8A9E"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8AB2"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8B4B"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8BE5"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8C8E"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8CA2"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8CF9"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8D50"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#8D64"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#91F0"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#967C",
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#9690",
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#96A4",
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#96B8"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#96CC"
+            ],
+            [
+              "skylark/SKYLARK200_FLOOR-S-0_cnc.dxf#9819"
+            ]
+          ],
+          "problem_digest": "1c87933bf5107aecadda68c4a7d9c5acec708a3007cdae34a1be2dd003ac2b4d",
+          "scale": 0.5876224213377788,
+          "source_job": "skylark-floor-s-0",
+          "spdx": "CC-BY-SA-4.0",
+          "vertices_total": 3137
+        },
+        "sha256": "46e37fe5dbe0ba52292e240bb527f9d16f087796bb02f319d38d11777de5314d",
+        "split": "heldout"
+      },
+      {
+        "family": "wikihouse-skylark-timber",
+        "id": "skylark-wall-s-kit01",
+        "metadata": {
+          "circle_fraction": 0.0,
+          "kit_area_fraction_lower": 0.06532911210827778,
+          "kit_pieces": 5,
+          "minimum_polygon_solidity": 0.8456702681593251,
+          "model_area_bound": 15,
+          "piece_types": 5,
+          "pieces_from": [
+            [
+              "skylark/SKYLARK200_WALL-S_cnc.dxf#7DEB"
+            ],
+            [
+              "skylark/SKYLARK200_WALL-S_cnc.dxf#7EED"
+            ],
+            [
+              "skylark/SKYLARK200_WALL-S_cnc.dxf#8447"
+            ],
+            [
+              "skylark/SKYLARK200_WALL-S_cnc.dxf#8485"
+            ],
+            [
+              "skylark/SKYLARK200_WALL-S_cnc.dxf#84C3"
+            ]
+          ],
+          "problem_digest": "e843688bf67b897380634e83174156d5b776b3aacbe4d2b341567d73578862f5",
+          "scale": 0.6715884734460585,
+          "source_job": "skylark-wall-s",
+          "spdx": "CC-BY-SA-4.0",
+          "vertices_total": 679
+        },
+        "sha256": "62c716c1da4414081458208d9ae413f024d6f7da268572e1411e98bad21c6814",
+        "split": "heldout"
+      },
+      {
+        "family": "wikihouse-skylark-timber",
+        "id": "skylark-door-s2-kit01",
+        "metadata": {
+          "circle_fraction": 0.0,
+          "kit_area_fraction_lower": 0.15230153803477778,
+          "kit_pieces": 7,
+          "minimum_polygon_solidity": 0.9111517135286973,
+          "model_area_bound": 6,
+          "piece_types": 7,
+          "pieces_from": [
+            [
+              "skylark/SKYLARK200_DOOR-S2_cnc.dxf#1BF4"
+            ],
+            [
+              "skylark/SKYLARK200_DOOR-S2_cnc.dxf#1FE7"
+            ],
+            [
+              "skylark/SKYLARK200_DOOR-S2_cnc.dxf#2217"
+            ],
+            [
+              "skylark/SKYLARK200_DOOR-S2_cnc.dxf#22BC"
+            ],
+            [
+              "skylark/SKYLARK200_DOOR-S2_cnc.dxf#2361"
+            ],
+            [
+              "skylark/SKYLARK200_DOOR-S2_cnc.dxf#23EC"
+            ],
+            [
+              "skylark/SKYLARK200_DOOR-S2_cnc.dxf#2477"
+            ]
+          ],
+          "problem_digest": "8dc0849a1422fb3a6bc6145d9a56767f850e851e8217dc8bb3ee487ea76ac7e2",
+          "scale": 0.5876224213377788,
+          "source_job": "skylark-door-s2",
+          "spdx": "CC-BY-SA-4.0",
+          "vertices_total": 1280
+        },
+        "sha256": "0ebd013fa6b8499ba8e0209f5cb6b3892fa604cace17de0219f9be0797c043d8",
+        "split": "heldout"
+      },
+      {
+        "family": "orp-robotics-plates",
+        "id": "orp-160mm-circular-plate-kit01",
+        "metadata": {
+          "circle_fraction": 1.0,
+          "kit_area_fraction_lower": 0.17349445429449634,
+          "kit_pieces": 1,
+          "minimum_polygon_solidity": null,
+          "model_area_bound": 5,
+          "piece_types": 1,
+          "pieces_from": [
+            [
+              "orp/plate_160mm.dxf#145"
+            ]
+          ],
+          "problem_digest": "f9017852f6b22692f47b601b273393e9f9383df5ee16a13d7f03b2d2b731e236",
+          "scale": 8.81250000000003,
+          "source_job": "orp-160mm-circular-plate",
+          "spdx": "MIT",
+          "vertices_total": 0
+        },
+        "sha256": "428c2757bc5d0eb05cf4a3e4d1ff1dc8edd1a7f8ee47cb9c9dc8dfea5915dfca",
+        "split": "heldout"
+      }
+    ],
+    "local_register_sha256": "63b230b0e5eb5cc8fd8d1ae145c347e6f5c7d32689659a0488d0cf686433b935"
+  }
+}

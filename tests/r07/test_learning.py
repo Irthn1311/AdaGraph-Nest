@@ -1,0 +1,217 @@
+import json
+import os
+import subprocess
+import sys
+from hashlib import sha256
+
+import pytest
+
+from adagraph_nest.r07.learning import _actions, fit_model, load_model
+
+
+def _features(engine="D0", horizon=3.0, prefer_source=False):
+    return {
+        "engine": engine, "target_k": 2, "prefer_source": prefer_source,
+        "slice_seconds": horizon, "target_gap": 1, "n": 1, "upper": None,
+        "gap_to_bound": None, "kit_area_fraction": 0.16, "piece_types": 3,
+        "kit_pieces": 6, "circle_fraction": 0.25, "vertex_count": 15,
+        "seconds_remaining": 4, "elapsed_fraction": 0.25, "available_source_n": None,
+    }
+
+
+def _wrap(event, action_id, elapsed):
+    return {
+        "stderr_line": 1, "action_id": action_id, "outer_elapsed_seconds": 1 + elapsed,
+        "action_elapsed_seconds": elapsed, "solver_elapsed_seconds": event.get("elapsed_seconds"),
+        "reported": event,
+    }
+
+
+def _action(action_id, *, seconds, gain=0, gain_at=None, engine="D0",
+            prefer_source=False, reported_censor=False, finish=True):
+    at = 100 + action_id * 10
+    staging = 0.02
+    dispatch = {
+        "event": "dispatch", "engine": engine, "action_id": action_id, "target_k": 2,
+        "policy_features": _features(engine, prefer_source=prefer_source),
+        "selected_at": at, "at": at + staging, "policy_profile": "E2", "propensity": 0.25,
+        "eligible_action_count": 4,
+    }
+    events = [_wrap(dispatch, action_id, 0)]
+    if gain_at is not None:
+        verification = {
+            "event": "verification", "header": {"action_id": action_id},
+            "outcome": "committed", "b_before": 1, "b_after": 1 + gain,
+            "at": at + gain_at, "elapsed_seconds": gain_at + 1,
+        }
+        events.append(_wrap(verification, action_id, gain_at - staging))
+    if finish:
+        outcome = {
+            "event": "action_outcome", "action_id": action_id, "gain": gain,
+            "seconds": seconds, "censored": reported_censor, "time_to_gain": gain_at,
+        }
+        events.append(_wrap(outcome, action_id, seconds - staging))
+    return events
+
+
+def _jsonl(rows):
+    return b"".join(json.dumps(row).encode() + b"\n" for row in rows)
+
+
+def _run(root, number, family, rows=None, *, split="development"):
+    case_id = f"synthetic-case-{number}"
+    record = {
+        "run": number, "family": family, "split": split, "mode": "anytime",
+        "status": "valid", "trace_gain_chain": "consistent", "trace_truncated": False,
+        "case_id": case_id, "arm_id": "E2", "seed": 11,
+        "input_sha256": sha256(case_id.encode()).hexdigest(), "problem_digest": case_id,
+    }
+    if rows is not None:
+        path = root / "runs" / f"{number:06d}" / "timeline.jsonl"
+        path.parent.mkdir(parents=True)
+        raw = _jsonl(rows)
+        path.write_bytes(raw)
+        record["timeline_sha256"] = sha256(raw).hexdigest()
+        record["timeline_path"] = "/original/machine/absent/timeline.jsonl"
+    with (root / "runs.jsonl").open("ab") as ledger:
+        ledger.write(_jsonl([record]))
+    return record
+
+
+@pytest.fixture
+def campaign(tmp_path):
+    root = tmp_path / "harness"
+    root.mkdir()
+    _run(root, 1, "train-family", [
+        *_action(1, seconds=1.8, gain=2, gain_at=0.65),
+        *_action(2, seconds=3.25),
+        *_action(3, seconds=0.18, reported_censor=True),
+        *_action(4, seconds=1.0, finish=False),
+        *_action(5, seconds=0.9, engine="D2"),
+    ])
+    _run(root, 2, "cal-family", [
+        *_action(1, seconds=0.45, gain=1, gain_at=0.41),
+        *_action(2, seconds=6),
+        *_action(3, seconds=1, engine="D4"),
+    ])
+    _run(root, 3, "hold-family", split="heldout")
+    family_path = tmp_path / "families.json"
+    family_path.write_text(json.dumps({
+        "version": 1,
+        "families": {"train-family": "train", "cal-family": "calibration", "hold-family": "heldout"},
+    }))
+    return root, family_path
+
+
+def test_fit_freezes_support_and_exact_exposure(campaign, tmp_path):
+    root, families = campaign
+    output = tmp_path / "frozen.json"
+    model = fit_model([root], families, output)
+    trace = json.loads(output.read_bytes())["evidence"]
+    assert {t["family"] for t in trace["timelines"]} == {"train-family", "cal-family"}
+    assert trace["development"]["train"] == {
+        "actions": 4, "verified_gains": 1, "reported_censor_flags": 1,
+        "min_propensity": 0.25, "likelihood_events": 1, "likelihood_actions": 4,
+        "likelihood_exposure_seconds": pytest.approx(0.65 + 3.25 + 0.18 + 0.9),
+    }
+    cal = trace["development"]["calibration"]
+    assert cal["actions"] == 3 and cal["likelihood_actions"] == 2
+    assert cal["likelihood_exposure_seconds"] == pytest.approx(0.41 + 3.25)
+    loaded = load_model(output, expected_evidence_digest=model.evidence_digest)
+    assert loaded == model
+    p = loaded(_features(horizon=0.7))
+    assert 0 < p < loaded(_features(horizon=1.4)) < 1
+    assert loaded.expected_gain(_features(horizon=0.7)) == pytest.approx(2 * p)
+    assert loaded.expected_gain(_features("D2", horizon=0.85)) is None
+    for unsupported in (_features("D4"), _features(horizon=3.26), _features(prefer_source=True)):
+        with pytest.raises(ValueError):
+            loaded(unsupported)
+    with pytest.raises(ValueError, match="shared adaptive feature"):
+        loaded({**_features(), "case_id": "not a model feature"})
+    data = output.read_bytes()
+    with pytest.raises(FileExistsError):
+        fit_model([root], families, output)
+    assert output.read_bytes() == data
+
+
+def test_frozen_pins_detect_tampering(campaign, tmp_path):
+    root, families = campaign
+    output = tmp_path / "model.json"
+    fit_model([root], families, output)
+    with pytest.raises(ValueError, match="evidence digest"):
+        load_model(output, expected_evidence_digest="0" * 64)
+    artifact = json.loads(output.read_bytes())
+    artifact["model"]["calibration"] = 99
+    output.write_text(json.dumps(artifact))
+    with pytest.raises(ValueError, match="model digest"):
+        load_model(output)
+
+
+def test_heldout_content_does_not_change_model(campaign, tmp_path):
+    root, families = campaign
+    before = fit_model([root], families, tmp_path / "before.json")
+    path = root / "runs" / "000003" / "timeline.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"invalid data that must never be read")
+    after = fit_model([root], families, tmp_path / "after.json")
+    assert after == before
+    ledger = root / "runs.jsonl"
+    rows = [json.loads(line) for line in ledger.read_bytes().splitlines()]
+    rows[2]["problem_digest"] = rows[0]["problem_digest"]
+    ledger.write_bytes(_jsonl(rows))
+    with pytest.raises(ValueError, match="crosses the heldout split"):
+        fit_model([root], families, tmp_path / "duplicate.json")
+
+
+def test_harness_digest_and_family_overlap_are_checked(campaign, tmp_path):
+    root, families = campaign
+    output = tmp_path / "model.json"
+    path = root / "runs" / "000001" / "timeline.jsonl"
+    raw = path.read_bytes()
+    path.write_bytes(raw + b"\n")
+    with pytest.raises(ValueError, match="timeline digest mismatch"):
+        fit_model([root], families, output)
+    path.write_bytes(raw)
+    ledger = root / "runs.jsonl"
+    rows = [json.loads(line) for line in ledger.read_bytes().splitlines()]
+    rows[1]["problem_digest"] = rows[0]["problem_digest"]
+    ledger.write_bytes(_jsonl(rows))
+    with pytest.raises(ValueError, match="multiple families"):
+        fit_model([root], families, output)
+    assert not output.exists()
+
+
+def test_positive_label_requires_originating_committed_verification():
+    rows = _action(2, seconds=2, gain=1)
+    with pytest.raises(ValueError, match="differs from first committed"):
+        list(_actions(_jsonl(rows)))
+    rows = _action(2, seconds=2, gain=1, gain_at=1)
+    rows[1]["reported"]["header"]["action_id"] = 1
+    with pytest.raises(ValueError, match="inconsistent timeline action ID"):
+        list(_actions(_jsonl(rows)))
+
+
+def test_delayed_commit_and_selection_staging_use_the_correct_clock():
+    first = _action(1, seconds=2, gain=1, gain_at=1)
+    second = _action(2, seconds=0.2)
+    rows = [first[0], *second, *first[1:]]
+    assert [a.seconds for a in _actions(_jsonl(rows))] == [1, 0.2]
+    first[0]["reported"].pop("selected_at")
+    assert [a.seconds for a in _actions(_jsonl(rows))] == [1, 0.2]
+    first[-1]["reported"]["time_to_gain"] = 0.5
+    with pytest.raises(ValueError, match="outcome and verification clocks disagree"):
+        list(_actions(_jsonl(rows)))
+
+
+def test_cli_loadable_artifact_and_finite_predictions(campaign, tmp_path):
+    root, families = campaign
+    output = tmp_path / "from-cli.json"
+    result = subprocess.run([
+        sys.executable, "-m", "adagraph_nest.r07.learning",
+        "--harness-dir", os.fspath(root), "--families", os.fspath(families),
+        "--output", os.fspath(output), "--bin-seconds", "0.25", "--max-seconds", "4",
+    ], capture_output=True, check=True)
+    pins = json.loads(result.stdout)
+    model = load_model(output, expected_evidence_digest=pins["evidence_digest"])
+    assert model.model_digest == pins["model_digest"]
+    assert 0.0 < model(_features()) <= 1.0

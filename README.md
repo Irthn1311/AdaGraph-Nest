@@ -1,3 +1,7 @@
+# AdaGraph-Nest v0.5
+
+[Vietnamese campaign report](research/system-v05/REPORT_VI.md) · [Reproduction](research/system-v05/PUBLIC_REPRODUCE.md) · [Phase evidence](research/system-v05/aggregate.json)
+
 # AdaGraph-Nest system v0.4 evidence
 
 [Vietnamese campaign report](research/system-v04/REPORT_VI.md) ? [Run reproduction](research/system-v04/PUBLIC_REPRODUCE.md) ? [Frozen holdout](research/system-v04/holdout-freeze.json)

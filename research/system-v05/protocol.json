@@ -1,0 +1,2752 @@
+{
+  "action-collection": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "4.0",
+          "--sharing",
+          "off",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05",
+          "--exploration-rate",
+          "0.85"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "collect-cold",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "4.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05",
+          "--exploration-rate",
+          "0.70",
+          "--bottleneck-profile"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "collect-own",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "5.5",
+          "--sharing",
+          "on",
+          "--engines",
+          "D6,D4,D5",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05",
+          "--exploration-rate",
+          "0.55",
+          "--bottleneck-profile"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "collect-cross",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "4.5",
+          "--sharing",
+          "on",
+          "--engines",
+          "D0,D6,D2,D4,D3,D1,D5",
+          "--d2-path",
+          "{packingsolver}",
+          "--d3-path",
+          "{spyrrow_python}",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05",
+          "--exploration-rate",
+          "0.80"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "collect-all-engines",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "4.3",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair",
+          "--exploration-rate",
+          "1.0"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "collect-d6-pair",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 13,
+    "seeds": [
+      883,
+      887
+    ],
+    "solver_budget_seconds": 12.25,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "bks-long": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--bound-profile",
+          "certified"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-certified-ils",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "spyrrow-strip",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "external-spyrrow-strip",
+        "mode": "external"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 183,
+    "seeds": [
+      797
+    ],
+    "solver_budget_seconds": 181,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "competitive-120": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "off",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-cold",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "off",
+          "--engines",
+          "D0,D6,D2,D4,D3,D1,D5",
+          "--d2-path",
+          "{packingsolver}",
+          "--d3-path",
+          "{spyrrow_python}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229",
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-static-cold",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--bound-profile",
+          "certified"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-certified-ils",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "opportunity"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-opportunity",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "spyrrow-strip",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "external-spyrrow-strip",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_sparrow",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--native-profile",
+          "bootstrap",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "Cargo.lock": "680a529c5eefad0e2681cb2ea69c3ff6f26bff9cffde24719f58c24800ee815d",
+          "sparrow.exe": "2f3f01dbc94e65838e4a7998dd694a0adfea8911f69f8838cf653730452aecac"
+        },
+        "id": "external-sparrow-bootstrap",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "packing-knapsack",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+        },
+        "id": "external-packing-knapsack",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "3.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05",
+          "--exploration-rate",
+          "0.30"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-policy-E2-context",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 120,
+    "seeds": [
+      769
+    ],
+    "solver_budget_seconds": 118,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "competitive-short": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "off",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-cold",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "off",
+          "--engine",
+          "D6"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-d6-base",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "off",
+          "--engines",
+          "D0,D6,D2,D4,D3,D1,D5",
+          "--d2-path",
+          "{packingsolver}",
+          "--d3-path",
+          "{spyrrow_python}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229",
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-static-cold",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "off",
+          "--engine",
+          "D2",
+          "--d2-path",
+          "{packingsolver}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+        },
+        "id": "D2-integrated",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "off",
+          "--engine",
+          "D3",
+          "--d3-path",
+          "{spyrrow_python}"
+        ],
+        "binary_artifact_sha256": {
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "D3-integrated",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "packing-knapsack",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+        },
+        "id": "external-packing-knapsack",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "spyrrow-strip",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "external-spyrrow-strip",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_sparrow",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--native-profile",
+          "strip",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "Cargo.lock": "680a529c5eefad0e2681cb2ea69c3ff6f26bff9cffde24719f58c24800ee815d",
+          "sparrow.exe": "2f3f01dbc94e65838e4a7998dd694a0adfea8911f69f8838cf653730452aecac"
+        },
+        "id": "external-sparrow-strip",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_sparrow",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--native-profile",
+          "bootstrap",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "Cargo.lock": "680a529c5eefad0e2681cb2ea69c3ff6f26bff9cffde24719f58c24800ee815d",
+          "sparrow.exe": "2f3f01dbc94e65838e4a7998dd694a0adfea8911f69f8838cf653730452aecac"
+        },
+        "id": "external-sparrow-bootstrap",
+        "mode": "external"
+      }
+    ],
+    "code_commit": "c1fcfd56c99da336637f619948897f59cb6a4a6f",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 14,
+    "seeds": [
+      667,
+      691
+    ],
+    "solver_budget_seconds": 13.25,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "fixed-feasibility": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "packing-fixed",
+          "--target-k",
+          "{target_k}",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+        },
+        "id": "packing-fixed-direct",
+        "mode": "fixed"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--engine",
+          "D2",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--target-k",
+          "{target_k}",
+          "--d2-path",
+          "{packingsolver}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+        },
+        "id": "packing-fixed-integrated",
+        "mode": "fixed"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--engine",
+          "D2",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--target-k",
+          "{target_k}",
+          "--d2-path",
+          "{packingsolver}",
+          "--native-profile",
+          "slack",
+          "--d2-verifier-fallback"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+        },
+        "id": "packing-fixed-slack",
+        "mode": "fixed"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--engine",
+          "D6",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--target-k",
+          "{target_k}",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-ils-fixed",
+        "mode": "fixed"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 12,
+    "seeds": [
+      653
+    ],
+    "solver_budget_seconds": 11.25,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "holdout-120": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--bound-profile",
+          "certified"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-certified-ils",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "spyrrow-strip",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "external-spyrrow-strip",
+        "mode": "external"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 120,
+    "seeds": [
+      821,
+      863
+    ],
+    "solver_budget_seconds": 118,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "holdout-30": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--bound-profile",
+          "certified"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-certified-ils",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "spyrrow-strip",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "external-spyrrow-strip",
+        "mode": "external"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 30,
+    "seeds": [
+      821,
+      863
+    ],
+    "solver_budget_seconds": 28,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "mechanisms": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.7",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.7",
+          "--sharing",
+          "off",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-cold",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.7",
+          "--sharing",
+          "off",
+          "--engine",
+          "D6"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-d6-base",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.7",
+          "--sharing",
+          "off",
+          "--engines",
+          "D0,D6,D2,D4,D3,D1,D5",
+          "--d2-path",
+          "{packingsolver}",
+          "--d3-path",
+          "{spyrrow_python}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229",
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-static-cold",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.7",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "opportunity"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-opportunity",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.7",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "guided"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-guided",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.7",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "restart"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-restart",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.7",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "combined"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-combined",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.7",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--bound-profile",
+          "certified"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-certified-ils",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 12,
+    "seeds": [
+      701,
+      743
+    ],
+    "solver_budget_seconds": 11.25,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "native-replay": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "packing-knapsack",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+        },
+        "id": "external-packing-knapsack",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_external",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--mode",
+          "spyrrow-strip",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "external-spyrrow-strip",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_sparrow",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--native-profile",
+          "strip",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "Cargo.lock": "680a529c5eefad0e2681cb2ea69c3ff6f26bff9cffde24719f58c24800ee815d",
+          "sparrow.exe": "2f3f01dbc94e65838e4a7998dd694a0adfea8911f69f8838cf653730452aecac"
+        },
+        "id": "external-sparrow-strip",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_sparrow",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--native-profile",
+          "bootstrap",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "Cargo.lock": "680a529c5eefad0e2681cb2ea69c3ff6f26bff9cffde24719f58c24800ee815d",
+          "sparrow.exe": "2f3f01dbc94e65838e4a7998dd694a0adfea8911f69f8838cf653730452aecac"
+        },
+        "id": "external-sparrow-bootstrap",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "off",
+          "--engine",
+          "D3",
+          "--d3-path",
+          "{spyrrow_python}",
+          "--native-profile",
+          "slack",
+          "--d3-retained-crop"
+        ],
+        "binary_artifact_sha256": {
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "D3-retained-slack",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 14,
+    "seeds": [
+      667,
+      691
+    ],
+    "solver_budget_seconds": 13.25,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "official-geometry-profile": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--phase-profile"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "opportunity",
+          "--phase-profile"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-opportunity",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "restart",
+          "--phase-profile"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-restart",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--bound-profile",
+          "certified",
+          "--phase-profile"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-certified-ils",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 15,
+    "seeds": [
+      751
+    ],
+    "solver_budget_seconds": 14.25,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "orp-bound-replay": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-ils-current",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--bound-profile",
+          "certified"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "d6-ils-certified",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 120,
+    "seeds": [
+      397,
+      419
+    ],
+    "solver_budget_seconds": 118,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "packing-quota-ladder-120": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "7.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_packing_ladder}",
+          "{input}",
+          "--work-dir",
+          "{work_dir}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--backend-path",
+          "{native_backend}"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+          "v05_packing_ladder.py": "79bc0d62ad01653a92b1d95cce069514070918da80c8a8e48cff2cbe80ba2819"
+        },
+        "id": "external-packing-ladder",
+        "mode": "external"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 120,
+    "seeds": [
+      769
+    ],
+    "solver_budget_seconds": 118,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "policies": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "3.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "3.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "E0-context",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E1",
+          "--action-seconds",
+          "3.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "E1-context",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E1",
+          "--action-seconds",
+          "3.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05",
+          "--bottleneck-profile"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "E1-guided",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "3.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05",
+          "--exploration-rate",
+          "0.30"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "E2-context",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "4.2",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "E0-pair",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E1",
+          "--action-seconds",
+          "4.2",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "E1-pair",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "4.2",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "E2-pair",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E3",
+          "--action-seconds",
+          "3.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--policy-model",
+          "{local_frozen_model}",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05"
+        ],
+        "binary_artifact_sha256": {
+          "decision-model.json": "020c489f9fcb9722eb717ed4ee130fc0751834ad23c7d6adc0912c267a561011"
+        },
+        "id": "E3-context",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E4",
+          "--action-seconds",
+          "3.5",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--policy-model",
+          "{local_frozen_model}",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "v05"
+        ],
+        "binary_artifact_sha256": {
+          "decision-model.json": "020c489f9fcb9722eb717ed4ee130fc0751834ad23c7d6adc0912c267a561011"
+        },
+        "id": "E4-context",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E3",
+          "--action-seconds",
+          "4.2",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--policy-model",
+          "{local_frozen_model}",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair"
+        ],
+        "binary_artifact_sha256": {
+          "decision-model.json": "020c489f9fcb9722eb717ed4ee130fc0751834ad23c7d6adc0912c267a561011"
+        },
+        "id": "E3-pair",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E4",
+          "--action-seconds",
+          "4.2",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--policy-model",
+          "{local_frozen_model}",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair"
+        ],
+        "binary_artifact_sha256": {
+          "decision-model.json": "020c489f9fcb9722eb717ed4ee130fc0751834ad23c7d6adc0912c267a561011"
+        },
+        "id": "E4-pair",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 13,
+    "seeds": [
+      907,
+      911
+    ],
+    "solver_budget_seconds": 12.25,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "restricted-translational": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.v05_shadoks",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--factory",
+          "{shadoks_factory}"
+        ],
+        "binary_artifact_sha256": {
+          "crossing.py": "4eb71d40d14b440ae24321f093421d80ff49a6b5bee200e9c951d720d73bd5c3",
+          "daft.py": "49a97d2a490566faba432baa305885b2b147d6f9f842d068733f0e52cb7d770d",
+          "factory.py": "d76f299efbe5710b1db65dc9bee18d11e5e39e2f1233ce90eb384e889316d409",
+          "geometry.py": "7afe0e5ac8acda484e091e635da23b96d554ca610b7fe2f889cb9049c28b0483",
+          "load.py": "cef54d5d20346839172bf1cb03f17d27c642efc9adcb3a94ba80a82526df0404",
+          "packing.py": "e37d8038e6a461abd917e2902ed38a82ccfddbc5823683915023d8cd253024dc",
+          "packingslates.py": "9923379632d2d716fcf284ba24f585bbab415f46fa5e820a119a68f1b33c663d",
+          "structures.py": "25cb919fb7e45654d16c3ff5b52ff2421c696429992cd9eda0171904073d2f13",
+          "svg.py": "a31988887bc3ef22c7b46b397c1cdf33cdc6cc80fcd3ef4eb02b3faf56058563"
+        },
+        "id": "shadoks-python-translation-only",
+        "mode": "external"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "{v05_pinned_solver}",
+          "{exact_v04_solver_worktree}",
+          "177379fd930fc094dcde20cd54bac3400ded65f4",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "5.0",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils"
+        ],
+        "binary_artifact_sha256": {
+          "v05_pinned_solver.py": "2d87e56a0884dff6573231dd5adb49f478fdc4e2976aea500e0e4ddff330963a"
+        },
+        "id": "v04-ils-warm",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 14,
+    "seeds": [
+      659,
+      661
+    ],
+    "solver_budget_seconds": 13.25,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "sparse-action-collection": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "6",
+          "--sharing",
+          "off",
+          "--engine",
+          "D1",
+          "--action-menu",
+          "v05",
+          "--exploration-rate",
+          "0.85"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "coverage-D1",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "6",
+          "--sharing",
+          "off",
+          "--engine",
+          "D2",
+          "--d2-path",
+          "{packingsolver}",
+          "--action-menu",
+          "v05",
+          "--exploration-rate",
+          "0.85"
+        ],
+        "binary_artifact_sha256": {
+          "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+        },
+        "id": "coverage-D2",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E2",
+          "--action-seconds",
+          "6",
+          "--sharing",
+          "off",
+          "--engine",
+          "D3",
+          "--d3-path",
+          "{spyrrow_python}",
+          "--action-menu",
+          "v05",
+          "--exploration-rate",
+          "0.85"
+        ],
+        "binary_artifact_sha256": {
+          "python.exe": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+          "spyrrow.cp313-win_amd64.pyd": "6073b900ba17a4f5daeb6b3adf5998a62158750ef9533af99378f7c530c69229"
+        },
+        "id": "coverage-D3",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 18,
+    "seeds": [
+      929
+    ],
+    "solver_budget_seconds": 17.25,
+    "tree_memory_limit_bytes": 805306368
+  },
+  "supported-policy-replay": {
+    "affinity_mask": 1,
+    "arms": [
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E0",
+          "--action-seconds",
+          "1.75",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "E0-supported-pair",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E1",
+          "--action-seconds",
+          "1.75",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair"
+        ],
+        "binary_artifact_sha256": {},
+        "id": "E1-supported-pair",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E3",
+          "--action-seconds",
+          "1.75",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--policy-model",
+          "{local_frozen_model}",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair"
+        ],
+        "binary_artifact_sha256": {
+          "decision-model.json": "020c489f9fcb9722eb717ed4ee130fc0751834ad23c7d6adc0912c267a561011"
+        },
+        "id": "E3-supported-pair",
+        "mode": "anytime"
+      },
+      {
+        "argv": [
+          "{reference_python}",
+          "-m",
+          "adagraph_nest.r07.solve",
+          "{input}",
+          "--seconds",
+          "{seconds}",
+          "--seed",
+          "{seed}",
+          "--work-dir",
+          "{work_dir}",
+          "--job-memory-mib",
+          "512",
+          "--anytime",
+          "--policy",
+          "E4",
+          "--action-seconds",
+          "1.75",
+          "--sharing",
+          "own",
+          "--engine",
+          "D6",
+          "--policy-model",
+          "{local_frozen_model}",
+          "--d6-variant",
+          "ils",
+          "--action-menu",
+          "d6-pair"
+        ],
+        "binary_artifact_sha256": {
+          "decision-model.json": "020c489f9fcb9722eb717ed4ee130fc0751834ad23c7d6adc0912c267a561011"
+        },
+        "id": "E4-supported-pair",
+        "mode": "anytime"
+      }
+    ],
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "order": {
+      "seed": 12289,
+      "strategy": "counterbalance"
+    },
+    "outer_budget_seconds": 13,
+    "seeds": [
+      913,
+      919
+    ],
+    "solver_budget_seconds": 12.25,
+    "tree_memory_limit_bytes": 805306368
+  }
+}

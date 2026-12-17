@@ -1,0 +1,72 @@
+{
+  "evaluated_holdout_families": [
+    "chromo-column-rack",
+    "regaliz-slim-chair"
+  ],
+  "external": {
+    "heldout_cases": 3,
+    "heldout_designs": [
+      {
+        "credit": "Chloe Aisha Walker-Trivett and Emil Vejlø",
+        "project": "https://doi.org/10.5281/zenodo.18302086",
+        "spdx": "CERN-OHL-S-2.0"
+      },
+      {
+        "credit": "Jose Pacheco (Regaliz), with Opendesk",
+        "project": "https://medium.com/%40opendesk/design-revamp-joses-slim-chair-e7915bdc25cc",
+        "spdx": "CC-BY-4.0"
+      }
+    ],
+    "heldout_families": 2,
+    "heldout_jobs": 2,
+    "historical_development_cases": 9,
+    "historical_development_families": 1,
+    "historical_development_jobs": 7,
+    "outcome_scope": "No solver trials, placements, or performance outcomes were used for eligibility.",
+    "scope": "Geometry-only R0.7 data preparation"
+  },
+  "holdout_definition": {
+    "baseline_commit": "177379fd930fc094dcde20cd54bac3400ded65f4",
+    "code_commit": "ba630ae97360f7f06408279556d50966df4f6d84",
+    "development_ledgers": {
+      "competitive-120": "8bb0ee7ad2d765f486c61a5632d1e20461fc27eba99a4f4816b3e2706a4fffb0",
+      "competitive-short": "d95c7c3991a8ea56c0f3b471855605a5ccf46b54f3ca646752982877482320a1",
+      "mechanisms": "3eddef804b133a9679252ce596ce963954858e7f9e8de195d62814650bdaaa21",
+      "native-replay": "451d10ad7a43f55a03ba11602fec67f5392fb7cb8adb66889377e0734256a798",
+      "policies": "2b3a920c01c6193c1242d392d1086bd8e8436eeada05dc2bf50c44beba14275f"
+    },
+    "evaluation": {
+      "affinity_mask": 1,
+      "outcome_order": [
+        "valid_within_resources",
+        "lower_wa",
+        "paired_quality_over_time"
+      ],
+      "scorer": "independent reference verifier on exact output bytes",
+      "tree_memory_limit_bytes": 805306368,
+      "uncertainty_unit": "source_job_or_family"
+    },
+    "seeds": [
+      821,
+      863
+    ],
+    "selection": "Best valid paired score among internal challengers (including v0.4 D6-ILS cold) and external finalists on development-120. Keep exact v0.4 D6-ILS warm.",
+    "wall_budgets": [
+      30,
+      120
+    ]
+  },
+  "holdout_freeze_sha256": "cc30a04e387cca0032ffc648f88c964361aef0a9fc208a6f2324e28933e6f49f",
+  "official_training": {
+    "area_method": "Exact shoelace polygon area plus quantity-weighted squared radii times pi",
+    "bound_scope": "Nominal sheet and R0.7 fitted-solid tolerance model",
+    "geometry_extension": "Quantity-weighted polygon convex-hull deficit and area-bound strata",
+    "initial_sample_rule": "Five kit-area rank strata by two complexity rank strata",
+    "parsed_cases": 1000,
+    "release_families": 1,
+    "role": "development",
+    "scope": "Private contest training release, aggregated without case records"
+  },
+  "quota_ladder_development_protocol_sha256": "87e963b4725ce73108e4899594be7e8dbd76b465cd8be7b37bb2823e1dc6b5dc",
+  "supported_development_protocol_sha256": "ad7218429d51838c6c6125dc1759ce377505cd0c65d9420e7ba686886660cac1"
+}

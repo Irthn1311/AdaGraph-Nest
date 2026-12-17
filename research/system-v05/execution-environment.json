@@ -1,0 +1,21 @@
+{
+  "budget": {
+    "cleanup_reserve_seconds": 0.35,
+    "job_affinity_mask": 1,
+    "job_memory_limit_bytes": 805306368,
+    "sample_working_set": true,
+    "wall_seconds": 120.0
+  },
+  "contract": "agn.r07.v1",
+  "external_recheck_budget": {
+    "memory_bytes": 402653184,
+    "seconds": 16.0
+  },
+  "logical_cpu_count": 20,
+  "machine": "AMD64",
+  "model_id": "r07-fitted-solid-epsilon-v1",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+  "python_executable_sha256": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+  "verifier_version": "agn.r07.verifier.v2"
+}

@@ -1,0 +1,800 @@
+[
+  {
+    "arm_id": "v04-ils-warm",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 18.59375,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.268532399990363,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 4.11533229998895
+      }
+    ],
+    "n": 1,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 47427584,
+    "sampled_peak_tree_working_set_bytes": 82968576,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 4.11533229998895,
+    "time_to_last_gain_outer_seconds_reported": 4.11533229998895,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "6149995610911/1000000",
+    "wa_upper_mm2": "6149995610911/1000000",
+    "wall_seconds": 20.26664719999826
+  },
+  {
+    "arm_id": "external-spyrrow-strip",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 23.328125,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.2514277000009315,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [],
+    "n": 0,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 122183680,
+    "sampled_peak_tree_working_set_bytes": 148942848,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": null,
+    "time_to_last_gain_outer_seconds_reported": null,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "9000000",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 24.66430869999749
+  },
+  {
+    "arm_id": "d6-certified-ils",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 18.421875,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.240961100003915,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 4.026940399999148
+      }
+    ],
+    "n": 1,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 47808512,
+    "sampled_peak_tree_working_set_bytes": 83316736,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 4.026940399999148,
+    "time_to_last_gain_outer_seconds_reported": 4.026940399999148,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "6149995610911/1000000",
+    "wa_upper_mm2": "6149995610911/1000000",
+    "wall_seconds": 20.235631800009287
+  },
+  {
+    "arm_id": "external-spyrrow-strip",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 23.65625,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.22724060001200996,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [],
+    "n": 0,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 93704192,
+    "sampled_peak_tree_working_set_bytes": 119693312,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": null,
+    "time_to_last_gain_outer_seconds_reported": null,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "9000000",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 24.62989930000913
+  },
+  {
+    "arm_id": "d6-certified-ils",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 18.03125,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.8534728999948129,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 1.3349578000052134
+      },
+      {
+        "n_after": 2,
+        "n_before": 1,
+        "outer_elapsed_seconds": 2.310848100009025
+      },
+      {
+        "n_after": 3,
+        "n_before": 2,
+        "outer_elapsed_seconds": 3.794386500012479
+      },
+      {
+        "n_after": 4,
+        "n_before": 3,
+        "outer_elapsed_seconds": 6.182746800011955
+      }
+    ],
+    "n": 4,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 45948928,
+    "sampled_peak_tree_working_set_bytes": 80793600,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 1.3349578000052134,
+    "time_to_last_gain_outer_seconds_reported": 6.182746800011955,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "2955884489037/500000",
+    "wa_upper_mm2": "2955884489037/500000",
+    "wall_seconds": 20.225471600002493
+  },
+  {
+    "arm_id": "v04-ils-warm",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 18.359375,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.823042300005909,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 1.3615432999940822
+      },
+      {
+        "n_after": 2,
+        "n_before": 1,
+        "outer_elapsed_seconds": 2.2969242999970447
+      },
+      {
+        "n_after": 3,
+        "n_before": 2,
+        "outer_elapsed_seconds": 3.7180113999929745
+      },
+      {
+        "n_after": 4,
+        "n_before": 3,
+        "outer_elapsed_seconds": 6.0965547999949194
+      }
+    ],
+    "n": 4,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 46923776,
+    "sampled_peak_tree_working_set_bytes": 80478208,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 1.3615432999940822,
+    "time_to_last_gain_outer_seconds_reported": 6.0965547999949194,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "2955884489037/500000",
+    "wa_upper_mm2": "2955884489037/500000",
+    "wall_seconds": 20.262258999995538
+  },
+  {
+    "arm_id": "d6-certified-ils",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 18.65625,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.0949982999882195,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 3.164935599997989
+      }
+    ],
+    "n": 1,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 47673344,
+    "sampled_peak_tree_working_set_bytes": 83161088,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 3.164935599997989,
+    "time_to_last_gain_outer_seconds_reported": 3.164935599997989,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "6149995610911/1000000",
+    "wa_upper_mm2": "6149995610911/1000000",
+    "wall_seconds": 20.234612400003243
+  },
+  {
+    "arm_id": "v04-ils-warm",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 19.0,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.0923619999957737,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 3.081715299995267
+      }
+    ],
+    "n": 1,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 47218688,
+    "sampled_peak_tree_working_set_bytes": 82796544,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 3.081715299995267,
+    "time_to_last_gain_outer_seconds_reported": 3.081715299995267,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "6149995610911/1000000",
+    "wa_upper_mm2": "6149995610911/1000000",
+    "wall_seconds": 20.256010800003423
+  },
+  {
+    "arm_id": "external-spyrrow-strip",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 23.359375,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.24759900000935886,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [],
+    "n": 0,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 124276736,
+    "sampled_peak_tree_working_set_bytes": 150872064,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": null,
+    "time_to_last_gain_outer_seconds_reported": null,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "9000000",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 24.626935699998285
+  },
+  {
+    "arm_id": "v04-ils-warm",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 17.65625,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.2417977000004612,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 1.2414293000038015
+      },
+      {
+        "n_after": 2,
+        "n_before": 1,
+        "outer_elapsed_seconds": 2.5073104000039166
+      },
+      {
+        "n_after": 3,
+        "n_before": 2,
+        "outer_elapsed_seconds": 3.7994552000018302
+      },
+      {
+        "n_after": 4,
+        "n_before": 3,
+        "outer_elapsed_seconds": 7.250267299998086
+      },
+      {
+        "n_after": 5,
+        "n_before": 4,
+        "outer_elapsed_seconds": 17.55997230000503
+      }
+    ],
+    "n": 5,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 46899200,
+    "sampled_peak_tree_working_set_bytes": 81350656,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 1.2414293000038015,
+    "time_to_last_gain_outer_seconds_reported": 17.55997230000503,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "2055884489037/400000",
+    "wa_upper_mm2": "2055884489037/400000",
+    "wall_seconds": 20.256747700012056
+  },
+  {
+    "arm_id": "external-spyrrow-strip",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 23.765625,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.21484139999665786,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [],
+    "n": 0,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 86695936,
+    "sampled_peak_tree_working_set_bytes": 113725440,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": null,
+    "time_to_last_gain_outer_seconds_reported": null,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "9000000",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 24.669069299998228
+  },
+  {
+    "arm_id": "d6-certified-ils",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 17.53125,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.2266281999909552,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 1.2291403999988688
+      },
+      {
+        "n_after": 2,
+        "n_before": 1,
+        "outer_elapsed_seconds": 2.42907529999502
+      },
+      {
+        "n_after": 3,
+        "n_before": 2,
+        "outer_elapsed_seconds": 3.726893300001393
+      },
+      {
+        "n_after": 4,
+        "n_before": 3,
+        "outer_elapsed_seconds": 7.190303600000334
+      },
+      {
+        "n_after": 5,
+        "n_before": 4,
+        "outer_elapsed_seconds": 17.490185000002384
+      }
+    ],
+    "n": 5,
+    "outer_budget_seconds": 30,
+    "reported_peak_job_memory_bytes": 46551040,
+    "sampled_peak_tree_working_set_bytes": 81702912,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 1.2291403999988688,
+    "time_to_last_gain_outer_seconds_reported": 17.490185000002384,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "2055884489037/400000",
+    "wa_upper_mm2": "2055884489037/400000",
+    "wall_seconds": 20.208095499998308
+  },
+  {
+    "arm_id": "v04-ils-warm",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 97.6875,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.27833910001209,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 4.102659800002584
+      }
+    ],
+    "n": 1,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 47988736,
+    "sampled_peak_tree_working_set_bytes": 83357696,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 4.102659800002584,
+    "time_to_last_gain_outer_seconds_reported": 4.102659800002584,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "6149995610911/1000000",
+    "wa_upper_mm2": "6149995610911/1000000",
+    "wall_seconds": 103.53632389999984
+  },
+  {
+    "arm_id": "external-spyrrow-strip",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 108.59375,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.26338699999905657,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [],
+    "n": 0,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 140394496,
+    "sampled_peak_tree_working_set_bytes": 166498304,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": null,
+    "time_to_last_gain_outer_seconds_reported": null,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "9000000",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 112.02858270000434
+  },
+  {
+    "arm_id": "d6-certified-ils",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 96.90625,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.2552827000035904,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 4.219474300000002
+      }
+    ],
+    "n": 1,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 47607808,
+    "sampled_peak_tree_working_set_bytes": 83181568,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 4.219474300000002,
+    "time_to_last_gain_outer_seconds_reported": 4.219474300000002,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "6149995610911/1000000",
+    "wa_upper_mm2": "6149995610911/1000000",
+    "wall_seconds": 103.51941259999876
+  },
+  {
+    "arm_id": "external-spyrrow-strip",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 107.984375,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.23958789999596775,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [],
+    "n": 0,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 190214144,
+    "sampled_peak_tree_working_set_bytes": 214622208,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": null,
+    "time_to_last_gain_outer_seconds_reported": null,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "9000000",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 112.02295880000747
+  },
+  {
+    "arm_id": "d6-certified-ils",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 95.859375,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.7585823999979766,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 1.25733210000908
+      },
+      {
+        "n_after": 2,
+        "n_before": 1,
+        "outer_elapsed_seconds": 2.24513239999942
+      },
+      {
+        "n_after": 3,
+        "n_before": 2,
+        "outer_elapsed_seconds": 3.644289800009574
+      },
+      {
+        "n_after": 4,
+        "n_before": 3,
+        "outer_elapsed_seconds": 6.043738600012148
+      },
+      {
+        "n_after": 5,
+        "n_before": 4,
+        "outer_elapsed_seconds": 40.786340200007544
+      }
+    ],
+    "n": 5,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 46845952,
+    "sampled_peak_tree_working_set_bytes": 81793024,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 1.25733210000908,
+    "time_to_last_gain_outer_seconds_reported": 40.786340200007544,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "2055884489037/400000",
+    "wa_upper_mm2": "2055884489037/400000",
+    "wall_seconds": 103.53354090001085
+  },
+  {
+    "arm_id": "v04-ils-warm",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 95.515625,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.7221799999970244,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 1.4003774000011617
+      },
+      {
+        "n_after": 2,
+        "n_before": 1,
+        "outer_elapsed_seconds": 2.3451199999981327
+      },
+      {
+        "n_after": 3,
+        "n_before": 2,
+        "outer_elapsed_seconds": 3.788926299996092
+      },
+      {
+        "n_after": 4,
+        "n_before": 3,
+        "outer_elapsed_seconds": 6.221734499995364
+      },
+      {
+        "n_after": 5,
+        "n_before": 4,
+        "outer_elapsed_seconds": 40.84139909999794
+      }
+    ],
+    "n": 5,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 46886912,
+    "sampled_peak_tree_working_set_bytes": 81735680,
+    "seed": 821,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 1.4003774000011617,
+    "time_to_last_gain_outer_seconds_reported": 40.84139909999794,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "2055884489037/400000",
+    "wa_upper_mm2": "2055884489037/400000",
+    "wall_seconds": 103.55542910000077
+  },
+  {
+    "arm_id": "d6-certified-ils",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 97.046875,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.0616709999885643,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 3.080304100003559
+      }
+    ],
+    "n": 1,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 47624192,
+    "sampled_peak_tree_working_set_bytes": 83226624,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 3.080304100003559,
+    "time_to_last_gain_outer_seconds_reported": 3.080304100003559,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "6149995610911/1000000",
+    "wa_upper_mm2": "6149995610911/1000000",
+    "wall_seconds": 103.57055190000392
+  },
+  {
+    "arm_id": "v04-ils-warm",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 96.96875,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.0856486999982735,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 3.267396399998688
+      }
+    ],
+    "n": 1,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 47616000,
+    "sampled_peak_tree_working_set_bytes": 83046400,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 3.267396399998688,
+    "time_to_last_gain_outer_seconds_reported": 3.267396399998688,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "6149995610911/1000000",
+    "wa_upper_mm2": "6149995610911/1000000",
+    "wall_seconds": 103.61440669999865
+  },
+  {
+    "arm_id": "external-spyrrow-strip",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 108.421875,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.24699170001258608,
+    "family": "regaliz-slim-chair",
+    "gain_trajectory": [],
+    "n": 0,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 141307904,
+    "sampled_peak_tree_working_set_bytes": 167596032,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": null,
+    "time_to_last_gain_outer_seconds_reported": null,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "9000000",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 112.00789690000238
+  },
+  {
+    "arm_id": "v04-ils-warm",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 95.828125,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.1985402999998769,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 1.4316490999917733
+      },
+      {
+        "n_after": 2,
+        "n_before": 1,
+        "outer_elapsed_seconds": 2.5774936999951024
+      },
+      {
+        "n_after": 3,
+        "n_before": 2,
+        "outer_elapsed_seconds": 3.85615659999894
+      },
+      {
+        "n_after": 4,
+        "n_before": 3,
+        "outer_elapsed_seconds": 7.248769499987247
+      },
+      {
+        "n_after": 5,
+        "n_before": 4,
+        "outer_elapsed_seconds": 17.729624100000365
+      }
+    ],
+    "n": 5,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 46903296,
+    "sampled_peak_tree_working_set_bytes": 81666048,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 1.4316490999917733,
+    "time_to_last_gain_outer_seconds_reported": 17.729624100000365,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "2055884489037/400000",
+    "wa_upper_mm2": "2055884489037/400000",
+    "wall_seconds": 103.68258869998681
+  },
+  {
+    "arm_id": "external-spyrrow-strip",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 108.484375,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 0.22333550000621472,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [],
+    "n": 0,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 103043072,
+    "sampled_peak_tree_working_set_bytes": 129523712,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": null,
+    "time_to_last_gain_outer_seconds_reported": null,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "9000000",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 112.03401049999229
+  },
+  {
+    "arm_id": "d6-certified-ils",
+    "cleanup_confirmed": true,
+    "cpu_seconds": 95.703125,
+    "deadline_met": true,
+    "external_recheck_cleanup_confirmed": true,
+    "external_recheck_seconds": 1.2541711999947438,
+    "family": "chromo-column-rack",
+    "gain_trajectory": [
+      {
+        "n_after": 1,
+        "n_before": 0,
+        "outer_elapsed_seconds": 1.224675200006459
+      },
+      {
+        "n_after": 2,
+        "n_before": 1,
+        "outer_elapsed_seconds": 2.3433096000080695
+      },
+      {
+        "n_after": 3,
+        "n_before": 2,
+        "outer_elapsed_seconds": 3.5728372000012314
+      },
+      {
+        "n_after": 4,
+        "n_before": 3,
+        "outer_elapsed_seconds": 7.063361699998495
+      },
+      {
+        "n_after": 5,
+        "n_before": 4,
+        "outer_elapsed_seconds": 17.35328440000012
+      }
+    ],
+    "n": 5,
+    "outer_budget_seconds": 120,
+    "reported_peak_job_memory_bytes": 46047232,
+    "sampled_peak_tree_working_set_bytes": 81043456,
+    "seed": 863,
+    "status": "valid",
+    "time_to_first_gain_outer_seconds_reported": 1.224675200006459,
+    "time_to_last_gain_outer_seconds_reported": 17.35328440000012,
+    "trace_gain_chain": "consistent",
+    "verdict": "VALID",
+    "wa_lower_mm2": "2055884489037/400000",
+    "wa_upper_mm2": "2055884489037/400000",
+    "wall_seconds": 103.54848350000975
+  }
+]

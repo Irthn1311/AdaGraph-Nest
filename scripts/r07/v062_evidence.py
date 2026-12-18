@@ -204,6 +204,7 @@ def group_scores(runs, names):
         counts[name] = {"runs": len(rows), "statuses": dict(status), "kits": sum(row["n"] for row in rows),
                         "penalties": sum(row["status"] != "valid" for row in rows),
                         "valid_empty": sum(row["status"] == "valid" and row["n"] == 0 for row in rows),
+                        "certified_bound_matches": sum(row.get("gap_certified") == 0 for row in rows),
                         "wa_interval_mm2": [str(sum(row["wa"][index] for row in rows)) for index in (0, 1)]}
         for field in ("wall_seconds", "gain_seconds", "best_gain_seconds", "terminal_no_gain", "cpu_seconds",
                       "gap_certified", "gap_to_observed_bks", "utilization_lower", "working_set_bytes"):

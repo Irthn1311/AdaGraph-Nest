@@ -30,7 +30,7 @@ def export(stage, output):
     output = output.resolve()
     if output.exists():
         raise ValueError("choose a new output directory")
-    catalog, results, phases = {}, [], []
+    catalog, supplemental, results, phases = {}, {}, [], []
     registry = stage / "private" / "CASE_MANIFEST.json"
     if registry.is_file():
         for case in read(registry)["cases"]:
@@ -65,8 +65,10 @@ def export(stage, output):
             if not name:
                 continue
             metadata = case.get("metadata", {})
-            catalog.setdefault(name, {"id": Path(name).stem, "input": name,
-                                      **{k: metadata.get(k) for k in ("stratum", "role", "long_horizon")}})
+            if name not in catalog:
+                destination = supplemental if registry.is_file() else catalog
+                destination.setdefault(name, {"id": Path(name).stem, "input": name,
+                                              **{k: metadata.get(k) for k in ("stratum", "role", "long_horizon")}})
             results.append({"phase": phase, **readable_result(row, name, plan["wall_seconds"])})
         expected = {(case_id, arm["id"], seed) for case_id in members
                     for arm in plan["arms"] for seed in plan["seeds"]}
@@ -76,14 +78,17 @@ def export(stage, output):
     if not catalog:
         raise ValueError("no official development input names found; use the original campaign directory")
     output.mkdir(parents=True)
+    register = {"split": "development", "cases": [catalog[k] for k in sorted(catalog)]}
+    if supplemental:
+        register["supplemental_cases"] = [supplemental[k] for k in sorted(supplemental)]
     (output / "CASE_REGISTRY_READABLE.json").write_text(
-        json.dumps({"split": "development", "cases": [catalog[k] for k in sorted(catalog)]},
-                   indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        json.dumps(register, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     with (output / "BENCHMARK_RESULTS.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=("phase", *TEAM_RESULT_FIELDS))
+        writer = csv.DictWriter(stream, fieldnames=("phase", *TEAM_RESULT_FIELDS), lineterminator="\n")
         writer.writeheader()
         writer.writerows(results)
-    print(f"Exported {len(catalog)} official input names and {len(results)} rows from {len(phases)} closed phases.")
+    print(f"Exported {len(catalog)} registered and {len(supplemental)} supplemental official inputs, "
+          f"with {len(results)} rows from {len(phases)} closed phases.")
 
 
 def main():

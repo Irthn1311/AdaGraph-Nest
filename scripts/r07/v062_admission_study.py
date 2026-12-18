@@ -46,6 +46,8 @@ def freeze(workspace, output, *, phase, seconds):
     if len(cases) != 12 or any(case["split"] != "development" or sha(Path(case["input"])) != case["sha256"]
                                for case in cases):
         raise ValueError("the A1 diagnostic case group has drifted")
+    cases = [{**{key: value for key, value in case.items() if key != "sha256"},
+              "id": Path(case["input"]).stem} for case in cases]
     backend, = (workspace / "backends/packingsolver" / BACKEND / "distribution").rglob("packingsolver_irregular.exe")
     if sha(backend) != BACKEND_SHA:
         raise ValueError("native release does not match its pin")
@@ -57,7 +59,7 @@ def freeze(workspace, output, *, phase, seconds):
         arms = [legacy_cardinal(workspace, backend), *(
             reserve_arm(backend, f"reserve-{reserve}", "--reserve", reserve)
             for reserve in ("static", "a1", "shape")
-        )]
+        ), reserve_arm(backend, "reuse-only", "--reuse-instance-encoding")]
     else:
         arms = [legacy_cardinal(workspace, backend),
                 reserve_arm(backend, "study-cardinal"),

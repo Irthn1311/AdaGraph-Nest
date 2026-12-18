@@ -114,6 +114,10 @@ def _run_worker(args, problem_path, trial, engine, target, seed, lease, source, 
                 "--backend-path", str(args.backend_path), "--gap-mm", str(args.gap_mm),
                 "--problem-digest", problem_digest, "--packing-backend", args.packing_backend,
                 "--job-memory-mib", str(args.job_memory_mib)]
+        if args.packing_admission == "parent":
+            argv.extend(("--packing-admission", "parent"))
+        if args.packing_recipe != "auto":
+            argv.extend(("--packing-recipe", args.packing_recipe))
     remaining = worker_end - monotonic()
     if remaining <= 0:
         return None
@@ -123,7 +127,7 @@ def _run_worker(args, problem_path, trial, engine, target, seed, lease, source, 
     )
 
 
-def _worker_outcome(result, trial, engine, lease, supervisor):
+def _worker_outcome(result, trial, engine, lease, supervisor, *, packing_admission="adapter", target_k=None):
     if result is None:
         return "skipped"
     _log("worker_finished", action_id=lease.action_id, engine=engine, status=result.status,
@@ -137,19 +141,28 @@ def _worker_outcome(result, trial, engine, lease, supervisor):
     if not result.deadline_met:
         return "worker_deadline"
     report = None
+    proposal_ready = False
     if engine == "Packing" and (trial / "packing-result.json").is_file():
         report = json.loads(read_bounded_file(trial / "packing-result.json", 4096))
         _log("packing_result", action_id=lease.action_id, **report)
         if report["cleanup_confirmed"] is False:
             return "native_cleanup_unconfirmed"
+        if packing_admission == "parent":
+            proposal_ready = (
+                report.get("packing_backend") == "v06" and report.get("packing_admission") == "parent"
+                and report["cleanup_confirmed"] is True and report.get("proposal_ready") is True
+                and report.get("outcome") == "projected" and report.get("proposed_k") == target_k
+            )
+        else:
+            proposal_ready = report["accepted_by_adapter"]
     frame = trial / "proposal.bin"
     if not frame.is_file() or not frame.stat().st_size:
         if result.status == "timed_out":
             return "worker_timeout"
         if report is not None:
-            return "missing_proposal" if report["accepted_by_adapter"] else report["outcome"]
+            return "missing_proposal" if proposal_ready else report["outcome"]
         return "no_proposal"
-    if engine == "Packing" and (report is None or not report["accepted_by_adapter"]):
+    if engine == "Packing" and not proposal_ready:
         return "unexpected_proposal"
     with frame.open("rb") as stream:
         header = read_proposal_header(stream)
@@ -312,13 +325,16 @@ def _run(args, started, sandbox, sink):
              transfer=None if engine == "Packing" else asdict(receipt),
              policy_profile=args.policy, propensity=1.0 if decision is None else decision.propensity,
              packing_backend=args.packing_backend if engine == "Packing" else None,
+             packing_admission=args.packing_admission if engine == "Packing" else None,
+             packing_recipe=args.packing_recipe if engine == "Packing" else None,
              switch_reason=switch_reason, gap_to_certified_bound=bound.upper - n,
              stagnation_by_engine={offered: misses[offered] for offered in engines})
         with profile.measure(f"{engine}_worker"):
             result = _run_worker(args, problem_path, trial, engine, target, seed, lease, source,
                                  problem.problem_digest)
         try:
-            last_outcome = _worker_outcome(result, trial, engine, lease, supervisor)
+            last_outcome = _worker_outcome(result, trial, engine, lease, supervisor,
+                                           packing_admission=args.packing_admission, target_k=target)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             last_outcome = "malformed_proposal"
             _log("proposal_rejected", action_id=lease.action_id, diagnostic=str(exc))
@@ -404,6 +420,8 @@ def _arguments():
     parser.add_argument("--work-dir", type=Path)
     parser.add_argument("--backend-path", type=Path)
     parser.add_argument("--packing-backend", choices=("v05-fixed", "v06"), default="v05-fixed")
+    parser.add_argument("--packing-admission", choices=("adapter", "parent"), default="adapter")
+    parser.add_argument("--packing-recipe", choices=("auto", "cardinal-direct"), default="auto")
     parser.add_argument("--gap-mm", type=float, default=1.0)
     parser.add_argument("--job-memory-mib", type=int, default=768)
     parser.add_argument("--max-target-k", type=int)
@@ -437,6 +455,10 @@ def _arguments():
         parser.error("learned and learned-online require --policy-model")
     if args.bound_profile == "v06" and find_spec("adagraph_nest.r07.v06_bounds") is None:
         parser.error("--bound-profile v06 requires the S14 certified bounds module")
+    if (args.packing_admission == "parent" or args.packing_recipe != "auto") and (
+        args.packing_backend != "v06" or "Packing" not in _MODES[args.mode]
+    ):
+        parser.error("the requested admission or recipe requires an active v06 Packing arm")
     if "Packing" in _MODES[args.mode]:
         if args.packing_backend == "v06":
             if args.gap_mm != 1.0:

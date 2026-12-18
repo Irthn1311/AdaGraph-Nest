@@ -43,6 +43,18 @@ class PackingActionResult:
     cleanup_confirmed: bool
 
 
+@dataclass(frozen=True, slots=True)
+class PackingProposal:
+    """Projected bytes with no claim of independent validity."""
+
+    raw: bytes | None
+    target_k: int
+    outcome: str
+    receipt_path: Path
+    native_started_at: float | None
+    cleanup_confirmed: bool
+
+
 @dataclass(slots=True)
 class _ActionState:
     output: bytes | None = None
@@ -50,6 +62,7 @@ class _ActionState:
     native_started_at: float | None = None
     outcome: str = "no_proposal"
     cleanup_confirmed: bool = True
+    project_only: bool = False
 
 
 def _instance(problem: Problem, target_k: int, variant: str) -> bytes:
@@ -143,6 +156,20 @@ class PackingSolver:
     def run_action(self, *, target_k: int, seed: int, deadline: float,
                    variant: str = "auto") -> PackingActionResult:
         """Return the exact verified proposal bytes, if admitted before deadline."""
+        state, path = self._run_action(target_k, seed, deadline, variant, project_only=False)
+        return PackingActionResult(
+            state.output, target_k if state.output is not None else 0, state.verified_at, state.outcome, path,
+            state.native_started_at, state.cleanup_confirmed,
+        )
+
+    def run_proposal(self, *, target_k: int, seed: int, deadline: float,
+                     variant: str = "auto") -> PackingProposal:
+        """Project one candidate for an independent coordinator to examine."""
+        state, path = self._run_action(target_k, seed, deadline, variant, project_only=True)
+        return PackingProposal(state.output, target_k, state.outcome, path,
+                               state.native_started_at, state.cleanup_confirmed)
+
+    def _run_action(self, target_k, seed, deadline, variant, *, project_only):
         started = monotonic()
         if (type(target_k) is not int or not 0 < target_k <= self.upper or type(seed) is not int
                 or not math.isfinite(deadline) or variant not in ("auto", "orthogonal")):
@@ -159,8 +186,11 @@ class PackingSolver:
             "deadline": deadline, "native_deadline": native_deadline,
             "verification_reserve_seconds": verification_reserve,
         }
+        if project_only:
+            receipt.update(admission="coordinator", action_return_reserve_seconds=verification_reserve,
+                           verification_reserve_seconds=0.0)
         path = folder / "receipt.json"
-        state = _ActionState()
+        state = _ActionState(project_only=project_only)
         try:
             self._run_native(folder, receipt, state, target_k, variant, native_deadline, deadline)
         except TimeoutError as exc:
@@ -171,14 +201,12 @@ class PackingSolver:
             receipt["diagnostic"] = str(exc)
         receipt.update(
             outcome=state.outcome, verified_at=state.verified_at, native_started_at=state.native_started_at,
-            n=target_k if state.output is not None else 0, cleanup_confirmed=state.cleanup_confirmed,
+            n=target_k if state.output is not None and not project_only else 0,
+            cleanup_confirmed=state.cleanup_confirmed,
             output_sha256=sha256(state.output).hexdigest() if state.output is not None else None,
         )
         _json(path, receipt)
-        return PackingActionResult(
-            state.output, receipt["n"], state.verified_at, state.outcome, path,
-            state.native_started_at, state.cleanup_confirmed,
-        )
+        return state, path
 
     def _native_recipe(self, target_k: int, variant: str) -> tuple[bytes, tuple[str, ...]]:
         flags = ("--use-tree-search", "true") if variant == "orthogonal" else ()
@@ -259,6 +287,13 @@ class PackingSolver:
             return False
         if source == "snapshot":
             (folder / "recovered-certificate.json").write_bytes(raw)
+        if state.project_only:
+            if monotonic() >= deadline - _VERIFIER_DRAIN_SECONDS:
+                evidence["outcome"] = state.outcome = "action_timeout"
+                return True
+            evidence["outcome"] = state.outcome = "projected"
+            state.output = candidate
+            return True
         trial = folder / f"verify-{source}"
         invocation = self._verify(candidate, trial, deadline - _VERIFIER_DRAIN_SECONDS)
         state.cleanup_confirmed = invocation.cleanup_confirmed

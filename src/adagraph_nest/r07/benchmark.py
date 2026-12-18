@@ -80,7 +80,7 @@ from . import isolated_verify, problem, runner, verifier
 
 
 _SPLITS = {"development", "heldout"}
-_FIELDS = {"input", "target_k", "seconds", "seed", "work_dir"}
+_FIELDS = {"input", "input_name", "target_k", "seconds", "seed", "work_dir"}
 _PLACEHOLDER = re.compile(r"\{[a-zA-Z_][a-zA-Z_0-9]*\}")
 _TRACE_LIMIT = 8 << 20
 _TRACE_LINE_LIMIT = 128 << 10
@@ -507,7 +507,7 @@ def _run_case(root, index, case, seed, arm, budget, solver_seconds, recheck_budg
     stderr = run_dir / "stderr.bin"
     substitutions = {
         "{input}": str(input_path), "{seed}": str(seed), "{seconds}": str(solver_seconds),
-        "{target_k}": str(case.target_k), "{work_dir}": str(work_dir),
+        "{target_k}": str(case.target_k), "{work_dir}": str(work_dir), "{input_name}": case.path.name,
     }
     argv = [arm.argv[0], *(substitutions.get(arg, arg) for arg in arm.argv[1:])]
     result = runner.run_invocation(

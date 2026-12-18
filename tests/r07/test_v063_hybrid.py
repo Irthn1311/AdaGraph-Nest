@@ -1,4 +1,5 @@
 from dataclasses import asdict, replace
+from fractions import Fraction
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -43,6 +44,7 @@ def admission(tmp_path, monkeypatch):
     token = verify_bytes(problem, raw)
     solver = object.__new__(hybrid.DirectSolver)
     solver.problem = problem
+    solver.upper = 100
     monkeypatch.setattr(hybrid, "monotonic", lambda: 3.0)
 
     def install(response, **changes):
@@ -63,6 +65,7 @@ def admission(tmp_path, monkeypatch):
     ({"byte_sha256": "0" * 64}, "admission_identity_failure"),
     ({"problem_digest": "0" * 64}, "admission_identity_failure"),
     ({"n": 2}, "admission_rejected"),
+    ({"wa_interval": (Fraction(0), Fraction(0))}, "admission_rejected"),
     ({"verifier_version": "unexpected"}, "admission_token_failure"),
 ])
 def test_admission_binds_the_complete_token(admission, change, outcome):
@@ -83,6 +86,13 @@ def test_unconfirmed_admission_cleanup_drops_even_a_valid_token(admission):
     token, _, invoke = admission
     result = invoke(token, cleanup_confirmed=False)
     assert not result.cleanup_confirmed and result.outcome == "admission_cleanup_failure" and result.output is None
+
+
+def test_expired_lease_cannot_launch_admission(tmp_path, monkeypatch):
+    monkeypatch.setattr(hybrid, "monotonic", lambda: 8.0)
+    solver = object.__new__(hybrid.DirectSolver)
+    assert solver.admit(b"ignored", 2, 8.0, tmp_path / "would-spawn").outcome == "admission_cutoff"
+    assert not (tmp_path / "would-spawn").exists()
 
 
 def test_scan_keeps_preceding_incumbent_if_a_later_action_has_unconfirmed_cleanup(monkeypatch):

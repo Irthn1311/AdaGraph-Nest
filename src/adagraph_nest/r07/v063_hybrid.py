@@ -12,22 +12,22 @@ from time import monotonic
 
 from .framing import read_bounded_file
 from .isolated_verify import _read_token
-from .problem import MAX_OUTPUT_BYTES, ContractError, empty_output
+from .problem import MAX_OUTPUT_BYTES, ContractError, empty_output, waste_area_interval
 from .v05_external import _event, _isolated_python, _json
 from .v061_factorial import FactorialSolver
 from .v062_orientation import OrientationConfig, PreparedAngles
 from .v062_packing import _apply_domains
-from .v062_warm import WarmPackingSolver
 from .v06_packing import (
     MIN_ACTION_SECONDS, _SCAN_DRAIN_SECONDS, _VERIFIER_DRAIN_SECONDS,
     _Schedule, _instance, _run_until,
 )
+from .verifier import VerifyResult
 
 ENGINE = "packing-v063"
 POLICIES = ("static", "warm", "stagnation-warm", "repair", "hybrid")
 VERIFIERS = ("reference", "hybrid", "hybrid-fit")
 WARM_OPERATORS = ("cold", "full", "selective", "destroy", "perturbed", "restart", "persistent", "blockers")
-REPAIR_OPERATORS = ("D4", "D5", "D6")
+REPAIR_OPERATORS = ("D4", "D5", "D6", "D4-frontier", "D5-frontier")
 OPERATORS = ("direct", "widen", *WARM_OPERATORS, *REPAIR_OPERATORS)
 
 
@@ -36,6 +36,7 @@ class Incumbent:
     raw: bytes
     n: int
     verified_at: float
+    token: VerifyResult | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +47,7 @@ class Action:
     outcome: str
     receipt_path: Path
     cleanup_confirmed: bool
+    token: VerifyResult | None = None
 
 
 def choose_operator(policy, *, n, target, misses, stagnant_seconds, miss_trigger, time_trigger,
@@ -130,12 +132,13 @@ class DirectSolver(FactorialSolver):
             return Action(None, 0, None, "admission_token_failure", path, True)
         if token.problem_digest != self.problem.problem_digest or token.byte_sha256 != sha256(raw).hexdigest():
             return Action(None, 0, None, "admission_identity_failure", path, True)
-        if token.verdict != "VALID" or token.n <= 0 or (target is not None and token.n != target):
+        if (token.verdict != "VALID" or not 0 < token.n <= self.upper or (target is not None and token.n != target)
+                or token.wa_interval != waste_area_interval(self.problem, token.n)):
             return Action(None, 0, None, "admission_rejected", path, True)
         verified = monotonic()
         if verified >= cutoff:
             return Action(None, 0, None, "admission_cutoff", path, True)
-        return Action(raw, token.n, verified, "verified", path, True)
+        return Action(raw, token.n, verified, "verified", path, True, token)
 
 
 def _file_digest(path):
@@ -179,17 +182,30 @@ class Session:
         return self.direct.admit(proposal.raw, target, cutoff, folder)
 
     def _warm(self, operator, target, seed, cutoff, incumbent):
+        from .v063_warm import WarmProposalSolver
+
         if self.warm is None:
-            self.warm = WarmPackingSolver(self.direct.input_path, backend_path=self.args.warm_backend,
-                                          work_dir=self.direct.work_dir,
-                                          memory_limit_bytes=self.args.memory_limit_bytes)
-        variant = "full" if operator in ("persistent", "restart", "blockers") else operator
-        sliced = operator in ("persistent", "restart")
-        result = self.warm.run_action(target_k=target, seed=seed, deadline=cutoff, variant=variant,
-                                      source=incumbent.raw, slices=3 if sliced else 1,
-                                      persistent=operator == "persistent", remember_output=True)
-        return Action(result.output, result.n, result.verified_at, result.outcome,
-                      result.receipt_path, result.cleanup_confirmed)
+            self.warm = WarmProposalSolver(self.direct.input_path, backend_path=self.args.warm_backend,
+                                           work_dir=self.direct.work_dir,
+                                           memory_limit_bytes=self.args.memory_limit_bytes)
+        allowance = cutoff - monotonic()
+        reserve = min(6.0, max(0.65, allowance * 0.15))
+        if incumbent.token is None:
+            # An adapter-mode action can hold an exact-byte incumbent without a
+            # token object in the parent. Authenticate it before warm conversion.
+            folder = self.warm.work_dir / f"authenticate-source-{seed}"
+            source = self.direct.admit(incumbent.raw, incumbent.n, cutoff - reserve, folder, force_reference=True)
+            if source.token is None:
+                return source
+            token = source.token
+        else:
+            token = incumbent.token
+        proposal = self.warm.run_action(target_k=target, seed=seed, deadline=cutoff - reserve,
+                                        variant="blocker" if operator == "blockers" else operator,
+                                        source=incumbent.raw, source_token=token)
+        if proposal.output is None or not proposal.cleanup_confirmed:
+            return Action(None, 0, None, proposal.outcome, proposal.receipt_path, proposal.cleanup_confirmed)
+        return self.direct.admit(proposal.output, target, cutoff, proposal.receipt_path.parent / "coordinator-admission")
 
     def _repair(self, operator, target, seed, cutoff, incumbent, action_id):
         folder = self.direct.work_dir / f"repair-{action_id:04d}"
@@ -220,7 +236,14 @@ class Session:
         except (OSError, ContractError):
             return Action(None, 0, None, "repair_output_failure", invocation_path, True)
         if not raw:
-            return Action(None, 0, None, "repair_no_proposal", invocation_path, True)
+            try:
+                diagnostic = json.loads(read_bounded_file(folder / "repair.json", 128 << 10))
+                status = diagnostic.get("status")
+            except (AttributeError, OSError, ValueError):
+                status = None
+            outcome = {"import_failed": "repair_import_failed", "search_miss": "repair_search_miss",
+                       "deadline": "repair_search_cutoff"}.get(status, "repair_no_proposal")
+            return Action(None, 0, None, outcome, invocation_path, True)
         return self.direct.admit(raw, target, cutoff, folder / "coordinator-admission")
 
     def dispatch(self, operator, *, target, seed, cutoff, incumbent, action_id, misses):
@@ -247,7 +270,7 @@ def _action(session, operator, incumbent, *, started, dispatched, cutoff, deadli
     current = incumbent
     if _within_lease(result, before=incumbent.n, target=target, dispatched=dispatched, cutoff=cutoff,
                      deadline=deadline - _SCAN_DRAIN_SECONDS):
-        current = Incumbent(result.output, result.n, result.verified_at)
+        current = Incumbent(result.output, result.n, result.verified_at, result.token)
         _announce(incumbent, current, started, action_id)
     finished = monotonic()
     _event("action_outcome", action_id=action_id, engine=ENGINE, operator=operator, target_k=target,
@@ -294,7 +317,7 @@ def scan(session, *, started, deadline):
 def conditioned(session, *, started, deadline):
     """Replay one historical source in an explicit, separate diagnostic mode."""
     args = session.args
-    name = args.input.name
+    name = args.conditioned_case or args.input.name
     if not re.fullmatch(r"set_[0-9]{6}\.json", name):
         raise ContractError("conditioned inputs must retain their official filenames")
     source = read_bounded_file(args.conditioned_sources / name, MAX_OUTPUT_BYTES)
@@ -304,7 +327,7 @@ def conditioned(session, *, started, deadline):
     if admission.output is None:
         _event("conditioned_source", outcome=admission.outcome, at=monotonic())
         return empty, admission.cleanup_confirmed
-    incumbent = Incumbent(admission.output, admission.n, admission.verified_at)
+    incumbent = Incumbent(admission.output, admission.n, admission.verified_at, admission.token)
     _announce(empty, incumbent, started, 0, phase="conditioned_source")
     target = incumbent.n + 1
     _event("conditioned_source", outcome="verified", n=incumbent.n, target_k=target, at=monotonic())
@@ -341,6 +364,7 @@ def main(argv=None):
     parser.add_argument("--warm-operator", choices=WARM_OPERATORS, default="persistent")
     parser.add_argument("--repair-operator", choices=REPAIR_OPERATORS, default="D4")
     parser.add_argument("--conditioned-sources", type=Path)
+    parser.add_argument("--conditioned-case", help="official source filename for a harness-staged input")
     parser.add_argument("--conditioned-allowance", type=float, default=16.0)
     parser.add_argument("--operator", choices=OPERATORS)
     args = parser.parse_args(argv)
@@ -348,7 +372,8 @@ def main(argv=None):
             or not math.isfinite(args.time_trigger) or args.time_trigger < 0
             or not math.isfinite(args.conditioned_allowance) or args.conditioned_allowance < MIN_ACTION_SECONDS):
         parser.error("invalid budget or plateau trigger")
-    if bool(args.conditioned_sources) != bool(args.operator) or (args.operator and args.policy != "static"):
+    if (bool(args.conditioned_sources) != bool(args.operator) or (args.operator and args.policy != "static")
+            or (args.conditioned_case and not args.conditioned_sources)):
         parser.error("--operator and --conditioned-sources are paired with the static policy")
     if args.verifier != "reference" and args.native_library is None:
         parser.error("hybrid admission requires an explicitly selected native library")

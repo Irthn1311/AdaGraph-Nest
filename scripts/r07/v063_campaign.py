@@ -9,7 +9,7 @@ import sys
 from adagraph_nest.r07.benchmark import _read_manifest
 from adagraph_nest.r07.v063_hybrid import OPERATORS, WARM_OPERATORS
 from v061_measure import BACKEND, BACKEND_SHA, common, head, read, sha
-from v062_campaign import A1, CHECKOUT, baseline_arms, clean_at, pin_json
+from v062_campaign import CHECKOUT, clean_at, pin_json
 
 STAGE = Path("experiments/V063/A3-A4")
 BUDGETS = {"C0": 12, "C1": 24, "C2": 30, "C2-long": 120, "C3": 120, "C4": 120, "C5": 300}
@@ -18,6 +18,7 @@ SEEDS = {
     "C3": (306331, 306333), "C4": (306331,), "C5": (306351,),
 }
 FROZEN = "cardinal-direct"
+A1_RUNNER_COMMIT = "bcebaf890346da3db95e6f49ab3f48cdb4e5f588"
 STATIC = {
     "adapter-reference": ("adapter", "reference", "static"),
     "adapter-hybrid": ("adapter", "hybrid", "static"),
@@ -27,15 +28,17 @@ STATIC = {
     "warm-continuation": ("parent", "reference", "warm"),
     "warm-early": ("parent", "reference", "stagnation-warm"),
     "warm-stagnation": ("parent", "reference", "stagnation-warm"),
+    "warm-blockers": ("parent", "reference", "stagnation-warm"),
+    "warm-hybrid": ("parent", "hybrid-fit", "stagnation-warm"),
     "repair-stagnation": ("parent", "reference", "repair"),
     "hybrid-composition": ("parent", "hybrid-fit", "hybrid"),
 }
 PANELS = {
     "C0": (FROZEN, "adapter-reference", "parent-reference"),
-    "C1": OPERATORS,
+    "C1": tuple(name for name in OPERATORS if not name.endswith("-frontier")),
     "C2": (FROZEN, *STATIC),
     "C2-long": (FROZEN, "parent-hybrid-fit", "warm-stagnation", "hybrid-composition"),
-    "C3": (FROZEN, "parent-hybrid-fit", "warm-stagnation", "hybrid-composition"),
+    "C3": (FROZEN, "parent-hybrid-fit", "warm-hybrid", "hybrid-composition"),
     "C4": (FROZEN, "parent-hybrid-fit", "hybrid-composition"),
     "C5": (FROZEN, "hybrid-composition"),
 }
@@ -86,7 +89,7 @@ def _arm(args, release, name, cases):
         if any(path.parent != source_root for path in source_files):
             raise ValueError("conditioned source file is outside the private source directory")
         artifacts.extend(map(str, source_files))
-        argv.extend(("--operator", name, "--conditioned-sources", str(source_root)))
+        argv.extend(("--operator", name, "--conditioned-sources", str(source_root), "--conditioned-case", "{input_name}"))
         warm = name in WARM_OPERATORS
     else:
         admission, verifier, policy = STATIC[name]
@@ -100,6 +103,8 @@ def _arm(args, release, name, cases):
         warm = policy in ("warm", "stagnation-warm", "hybrid")
         if name == "warm-early":
             argv.extend(("--miss-trigger", "1", "--time-trigger", "8"))
+        if name == "warm-blockers":
+            argv.extend(("--warm-operator", "blockers"))
         if args.profile_admission:
             argv.append("--profile-admission")
     if warm:
@@ -109,6 +114,20 @@ def _arm(args, release, name, cases):
         artifacts.append(path)
         argv.extend(("--warm-backend", path))
     return {"id": name, "mode": "anytime", "argv": argv, "artifacts": artifacts}
+
+
+def _frozen_arm(checkout, release):
+    checkout = checkout.resolve(strict=True)
+    clean_at(checkout, A1_RUNNER_COMMIT)
+    source = checkout / "src"
+    launcher = ("import os,runpy,sys; src=sys.argv.pop(1); "
+                "sys.path.insert(0,src); os.environ['PYTHONPATH']=src; "
+                "runpy.run_module(sys.argv.pop(1),run_name='__main__')")
+    module = "adagraph_nest.r07.v061_factorial"
+    return {"id": FROZEN, "mode": "anytime",
+            "argv": [sys.executable, "-c", launcher, str(source), module, *common(release), "--rotation", "cardinal",
+                     "--native-engine", "direct", "--anytime", "--engine", "packing-v061-factorial"],
+            "artifacts": [str(release), str(source / "adagraph_nest/r07/v061_factorial.py")]}
 
 
 def freeze(args):
@@ -136,8 +155,7 @@ def freeze(args):
         raise ValueError("conditioned runs require a source directory and Cardinal-Direct continuation")
     if args.phase in ("C3", "C4", "C5") and FROZEN not in arms:
         raise ValueError("keep frozen Cardinal-Direct in matched comparisons")
-    if FROZEN in arms:
-        frozen = next(arm for arm in baseline_arms(workspace, workspace / A1, release) if arm["id"] == FROZEN)
+    a1_checkout = args.a1_checkout or workspace / "worktrees/v061-horizon-runner"
     seeds = args.seed or SEEDS[args.phase]
     budget = BUDGETS[args.phase]
     manifest = {
@@ -150,7 +168,7 @@ def freeze(args):
                   "cache_policy": "shared Windows filesystem cache", "split_notes": "official development"},
         "dataset_metadata": {"phase": args.phase, "reference": FROZEN if FROZEN in arms else "direct",
                              "conditioned": args.phase == "C1", "fresh_budget": True},
-        "arms": [frozen if name == FROZEN else _arm(args, release, name, cases) for name in arms],
+        "arms": [_frozen_arm(a1_checkout, release) if name == FROZEN else _arm(args, release, name, cases) for name in arms],
     }
     _read_manifest(json.dumps(manifest).encode("ascii"), output.parent)
     pin_json(output, manifest)
@@ -165,6 +183,7 @@ def main():
     parser.add_argument("--case", action="append", help="choose an official development input by its original name")
     parser.add_argument("--registry", type=Path, help="public campaign cohort registry")
     parser.add_argument("--input-root", type=Path, help="directory with the original official input files")
+    parser.add_argument("--a1-checkout", type=Path, help="clean detached checkout of the frozen A1 runner")
     parser.add_argument("--sources", type=Path, help="private verified C1 source layouts, by original input filename")
     parser.add_argument("--arm", action="append", help="freeze a planned subset of the phase's comparator recipes")
     parser.add_argument("--seed", action="append", type=int)

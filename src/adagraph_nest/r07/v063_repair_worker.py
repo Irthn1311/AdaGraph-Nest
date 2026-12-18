@@ -6,7 +6,10 @@ import sys
 from time import monotonic
 
 from .framing import read_bounded_file
-from .problem import MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, parse, serialize
+from .finite import _Deadline
+from .problem import MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, ContractError, parse, serialize
+from .search_geometry import SearchGeometry
+from .state import GeometryPolicy
 from .v05_external import _event
 
 
@@ -14,7 +17,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("problem", type=Path)
     parser.add_argument("source", type=Path)
-    parser.add_argument("engine", choices=("D4", "D5", "D6"))
+    parser.add_argument("engine", choices=("D4", "D5", "D6", "D4-frontier", "D5-frontier"))
     parser.add_argument("target", type=int)
     parser.add_argument("seed", type=int)
     parser.add_argument("deadline", type=float)
@@ -22,10 +25,25 @@ def main(argv=None):
     problem = parse(read_bounded_file(args.problem, MAX_INPUT_BYTES))
     raw = read_bounded_file(args.source, MAX_OUTPUT_BYTES)
     diagnostic = {}
-    from .v062_repair import recover_source, run_repair
-    poses = run_repair(problem, source=recover_source(problem, raw), target_k=args.target, deadline=args.deadline,
-                       seed=args.seed, engine=args.engine,
-                       operator="frontier" if args.engine == "D6" else "frontier-clean", diagnostic=diagnostic)
+    engine, _, operator = args.engine.partition("-")
+    if engine == "D6":
+        from .v062_repair import run_repair
+        from .v063_state import read_verified_wire, reconstruct_seed
+
+        try:
+            wire = read_verified_wire(problem, raw)
+            geometry = SearchGeometry(problem, GeometryPolicy("sheet", (0, 0, problem.L, problem.W)))
+            source = reconstruct_seed(problem, wire, geometry, deadline=args.deadline)
+        except (_Deadline, ContractError) as exc:
+            _event("repair_miss", status="import_failed", reason=str(exc))
+            return 0
+        poses = run_repair(problem, source=source.poses, target_k=args.target, deadline=args.deadline,
+                           seed=args.seed, engine=engine, operator="frontier", diagnostic=diagnostic)
+    else:
+        from .v063_repair import run_repair
+
+        poses = run_repair(problem, raw=raw, target_k=args.target, deadline=args.deadline, seed=args.seed,
+                           engine=engine, operator=operator or "blocker", diagnostic=diagnostic)
     if poses and monotonic() < args.deadline:
         result = serialize(problem, poses)
         if 0 < len(result) <= MAX_OUTPUT_BYTES and monotonic() < args.deadline:
@@ -33,6 +51,7 @@ def main(argv=None):
             sys.stdout.buffer.flush()
             _event("repair_proposal", **diagnostic)
             return 0
+    diagnostic.setdefault("status", "deadline" if monotonic() >= args.deadline else "search_miss")
     _event("repair_miss", **diagnostic)
     return 0
 

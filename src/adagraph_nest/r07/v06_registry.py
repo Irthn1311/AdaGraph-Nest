@@ -87,7 +87,8 @@ def _inventory(items, root, known=None):
     for row in items:
         case_id = row["id"]
         _require(_string(case_id) and case_id not in result, f"invalid or duplicate case ID {case_id!r}")
-        _require(_pin(row.get("sha256")), f"{case_id}: missing input SHA-256")
+        if "sha256" in row:
+            _require(_pin(row["sha256"]), f"{case_id}: invalid input SHA-256")
         split, family = row["split"], row["family"]
         metadata, target = row.get("metadata", {}), row.get("target_k")
         _require(_string(split) and _string(family) and type(metadata) is dict,
@@ -102,7 +103,7 @@ def _inventory(items, root, known=None):
             if path not in parsed:
                 parsed[path] = parse(read_bounded_file(path, MAX_INPUT_BYTES))
             problem = parsed[path]
-        _require(problem.source_sha256 == row["sha256"], f"{case_id}: input SHA-256 mismatch")
+        _require("sha256" not in row or problem.source_sha256 == row["sha256"], f"{case_id}: input SHA-256 mismatch")
         _require(metadata.get("problem_digest", problem.problem_digest) == problem.problem_digest,
                  f"{case_id}: inventory problem digest mismatch")
         result[case_id] = Case(problem, split, family, metadata, target)

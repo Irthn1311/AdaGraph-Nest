@@ -465,3 +465,24 @@ def test_anytime_manifest_rejects_invalid_fields(tmp_path, change, pattern):
         manifest["code_commit"] = "47d81b0"
     with pytest.raises(ValueError, match=pattern):
         benchmark._read_manifest(json.dumps(manifest).encode(), tmp_path)
+
+
+def test_manifest_without_manual_hashes(tmp_path):
+    manifest = _manifest(tmp_path)
+    manifest["cases"][0].pop("sha256")
+    manifest["cases"][0]["id"] = "set_000001"
+    manifest["arms"][0]["artifacts"] = ["fake solver.py"]
+    _, _, cases, arms, _, _, _ = benchmark._read_manifest(json.dumps(manifest).encode(), tmp_path)
+    assert cases[0].id == "set_000001"
+    assert cases[0].problem.source_sha256 == sha256(_INPUT).hexdigest()
+    assert arms[0].artifacts[str(tmp_path / "fake solver.py")] == sha256((tmp_path / "fake solver.py").read_bytes()).hexdigest()
+
+
+def test_readable_results_have_names_and_no_hashes():
+    row = {"case_id": "agn-legacy", "arm_id": "D0", "seed": 13, "status": "valid", "n": 2,
+           "wa_lower_mm2": "1234567", "wa_upper_mm2": "1234567", "wall_seconds": 1.25,
+           "deadline_met": True, "cleanup_confirmed": True, "input_sha256": "a" * 64}
+    result = benchmark.readable_result(row, "set_000123.json", 120)
+    assert result["input"] == "set_000123.json" and result["arm"] == "D0"
+    assert result["kits"] == 2 and result["wa_upper_m2"] == "1.234567"
+    assert not any("sha" in key for key in result)

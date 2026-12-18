@@ -69,6 +69,8 @@ def freeze(workspace, output, *, phase, seconds):
         "solver_seconds": seconds - 1.25, "cleanup_reserve_seconds": 0.35, "job_memory_limit_bytes": 768 << 20,
         "recheck_seconds": 24, "recheck_memory_limit_bytes": 384 << 20, "sample_working_set": True,
         "order": {"strategy": "counterbalance", "seed": 206201},
+        "setup": {"host_conditions": "Same physical P-core slot for all arms in a case/seed block",
+                  "cache_policy": "Windows shared warm filesystem", "split_notes": "development only"},
         "dataset_metadata": {"split": "development", "previously_exposed": True, "phase": phase,
                              "case_register_sha256": sha(prior / "CASE_MANIFEST.json")},
     }

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "phase": "B2",
+  "split": "development",
+  "locked_pool_cases": 44,
+  "selected_cases": 24,
+  "initial_seed": 106101,
+  "outer_seconds": 120,
+  "solver_seconds": 118.75,
+  "selector": "v062_campaign.py freeze-cohort",
+  "selection_basis": "A1 exposure, locked area/complexity strata and selection role, deterministic digest tie break",
+  "a1_exposure_counts": {
+    "new_to_a1": 16,
+    "a1_short_only": 0,
+    "a1_long": 8
+  },
+  "a1_role_counts": {
+    "stratified": 14,
+    "diagnostic": 10
+  },
+  "strata": {
+    "area-q1-complexity-high": 3,
+    "area-q1-complexity-low": 3,
+    "area-q2-complexity-high": 3,
+    "area-q2-complexity-low": 3,
+    "area-q3-complexity-high": 2,
+    "area-q3-complexity-low": 2,
+    "area-q4-complexity-high": 2,
+    "area-q4-complexity-low": 2,
+    "area-q5-complexity-high": 2,
+    "area-q5-complexity-low": 2
+  }
+}

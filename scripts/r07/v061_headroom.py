@@ -4,7 +4,7 @@ import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
-from itertools import product
+from math import isfinite
 import json
 from pathlib import Path
 import re
@@ -30,8 +30,10 @@ else:
 PHASES = {30: "ablation30", 120: "horizon120", 300: "horizon300"}
 TREATMENTS = {30: "fresh_30", 120: "fresh_120", 300: "fresh_300"}
 CONTROL = "v06-frozen-bound-cardinal"
+LADDER = "v05-quota-ladder"
 LIMIT = 120
 CHECKPOINT = "at120_of_300_reported"
+LADDER_CHECKPOINT = "at120_of_300_ladder_reported"
 TRACE_POINTS = (5, 10, 20, 30, 60, 90, 120, 180, 240, 300)
 DATASET = "AdaGraph-Nest A0-A1 development"
 ALIAS = re.compile(r"agn-[0-9a-f]{16}")
@@ -46,6 +48,23 @@ class Phase:
     hashes: dict
     arms: dict
     rows: list
+    companion: bool
+
+    @property
+    def name(self):
+        return PHASES[self.budget] + ("-ladder" if self.companion else "")
+
+    @property
+    def treatment(self):
+        return TREATMENTS[self.budget] + ("_ladder" if self.companion else "")
+
+    @property
+    def checkpoint(self):
+        return LADDER_CHECKPOINT if self.companion else CHECKPOINT
+
+    @property
+    def workload_epoch(self):
+        return "single_arm_ladder_companion" if self.companion else "multi_arm_main"
 
 
 def document(path):
@@ -111,8 +130,17 @@ def read_phase(root, cases, long_ids):
     _require(type(seeds) is list and seeds and all(type(seed) is int and seed >= 0 for seed in seeds)
              and len(set(seeds)) == len(seeds), f"{root.name}: invalid seed list")
     arms = _by_id(manifest["arms"], root.name, "arm")
-    _require(CONTROL in arms and len(arms) > 1 and all(arm.get("mode") == "anytime" for arm in arms.values()),
-             f"{root.name}: expected an anytime control and challenger")
+    companion = LADDER in arms or root.name in ("horizon120-ladder", "horizon300-ladder")
+    if companion:
+        _require(budget in (120, 300) and set(arms) == {LADDER} and arms[LADDER].get("mode") == "external",
+                 f"{root.name}: expected only the external v0.5 quota ladder")
+        if root.name in ("horizon120-ladder", "horizon300-ladder"):
+            _require(root.name == PHASES[budget] + "-ladder", f"{root.name}: companion name and budget disagree")
+        _require(_pin(manifest.get("dataset_metadata", {}).get("paired_reference_ledger_sha256")),
+                 f"{root.name}: missing anchor ledger pin")
+    else:
+        _require(CONTROL in arms and len(arms) > 1 and all(arm.get("mode") == "anytime" for arm in arms.values()),
+                 f"{root.name}: expected an anytime control and challenger")
     observed = _by_id(provenance["arms"], root.name, "observed arm")
     _require(arms.keys() == observed.keys() and all(
         (arm["mode"], arm["argv"], arm.get("artifacts", {})) ==
@@ -129,11 +157,56 @@ def read_phase(root, cases, long_ids):
     for row in rows:
         alias = row["case_id"]
         record, problem, _ = cases[alias]
+        identity = row["run"], row["block"], row["cpu_slot"], row["run_id"]
+        _require(identity == plan[row["case_id"], row["seed"], row["arm_id"]],
+                 f"{root.name}: final row identity or CPU slot differs from the pinned schedule")
         _require(row["input_sha256"] == problem.source_sha256 and row["problem_digest"] == problem.problem_digest
                  and row["split"] == record["split"] and row["family"] == record["family"]
-                 and row["mode"] == "anytime" and row["target_k"] is None,
+                 and row["mode"] == arms[row["arm_id"]]["mode"] and row["target_k"] is None,
                  f"{root.name}: row does not match frozen input or mode")
-    return Phase(root, budget, manifest, provenance, hashes, arms, rows)
+    return Phase(root, budget, manifest, provenance, hashes, arms, rows, companion)
+
+
+def masks_by_key(phase):
+    masks = {}
+    slots = phase.provenance["runtime_profile"]["slots"]
+    for row in phase.rows:
+        key = row["case_id"], row["seed"]
+        planned = slots[row["cpu_slot"]][0]
+        _require(masks.setdefault(key, planned) == planned, f"{phase.name}: input arms occupy different CPU masks")
+    return masks
+
+
+def validate_companion(anchor, ladder):
+    metadata = ladder.manifest["dataset_metadata"]
+    _require(metadata["paired_reference_ledger_sha256"] == anchor.hashes["runs.jsonl"],
+             f"{ladder.name}: anchor ledger SHA-256 mismatch")
+    for field in ("budget", "solver_seconds", "external_recheck_budget", "runtime_profile",
+                  "verifier_version", "model_id", "contract", "python_executable_sha256", "source_sha256"):
+        _require(anchor.provenance[field] == ladder.provenance[field],
+                 f"{ladder.name}: matched anchor differs on {field}")
+    for field in ("setup", "order"):
+        _require(anchor.manifest[field] == ladder.manifest[field], f"{ladder.name}: anchor differs on {field}")
+    _require(masks_by_key(anchor) == masks_by_key(ladder),
+             f"{ladder.name}: case/seed coverage or exact CPU mask differs from anchor")
+    # A failed admission can have only a scheduled mask and no invocation timestamps.
+    # For launched runs, bind both the cap and the cleanup cutoff to the manifest.
+    for phase in (anchor, ladder):
+        for row in phase.rows:
+            slot = phase.provenance["runtime_profile"]["slots"][row["cpu_slot"]][0]
+            times = tuple(row.get(key) for key in ("started_at", "execution_cutoff", "deadline", "finished_at"))
+            if row["status"] != "valid" and all(value is None for value in times):
+                continue
+            _require(all(type(value) in (int, float) and isfinite(value) for value in times),
+                     f"{phase.name}: matched run lacks a complete deadline receipt")
+            start, cutoff, deadline, finish = times
+            _require(row.get("requested_job_affinity_mask") == slot and row.get("runner_job_affinity_mask") == slot,
+                     f"{phase.name}: invocation affinity evidence differs from scheduled mask")
+            _require(deadline == start + phase.budget
+                     and cutoff == deadline - phase.manifest["cleanup_reserve_seconds"]
+                     and row["wall_seconds"] == finish - start
+                     and row["deadline_met"] is (row["cleanup_confirmed"] is True and finish <= deadline),
+                     f"{phase.name}: invocation deadline receipt differs from the declared budget or outcome")
 
 
 def trajectory(input_path, row, n):
@@ -189,9 +262,11 @@ def trace_metrics(gains, end):
 
 def observe(phase, row, case):
     record, problem, bound = case
-    result = {"phase": PHASES[phase.budget], "treatment": TREATMENTS[phase.budget], "budget_seconds": phase.budget,
+    result = {"phase": phase.name, "treatment": phase.treatment, "budget_seconds": phase.budget,
+              "workload_epoch": phase.workload_epoch,
               "case_alias": record["id"], "arm": row["arm_id"], "seed": row["seed"], "run_id": row["run_id"],
-              "status": row["status"], "upper": bound["upper"], "wall_seconds": row.get("wall_seconds")}
+              "status": row["status"], "upper": bound["upper"], "wall_seconds": row.get("wall_seconds"),
+              "concurrent_invocations_at_admission": row.get("concurrent_invocations_at_admission")}
     if row["status"] != "valid":
         return dict(result, credit="full_sheet_penalty", verified_n=None, **metrics(problem, 0)), None
     input_path = _run_directory(phase.root, row)
@@ -202,7 +277,8 @@ def observe(phase, row, case):
     result.update(credit="independently_verified_final", verified_n=n, **metrics(problem, n), trace_status=trace_status)
     if trace_status == "reconciled_reported":
         result.update(trace_metrics(gains, end))
-    link = {"source": "r0_phase", "phase": PHASES[phase.budget], "clock": "outer_wall_run_elapsed",
+    link = {"source": "r0_phase", "phase": phase.name, "treatment": phase.treatment,
+            "workload_epoch": phase.workload_epoch, "clock": "outer_wall_run_elapsed",
             "wall_seconds": end, "time_best_reported_seconds": result.get("best_gain_seconds"), "n": n,
             "budget_seconds": phase.budget, "solver_budget_seconds": phase.manifest["solver_seconds"],
             "seed": row["seed"], "arm": row["arm_id"], "run_id": row["run_id"], "attempt": row["attempt"],
@@ -263,13 +339,14 @@ def tier_summary(refs, upper, references):
             "proven_optimal_in_r07": best is not None and best == upper, "ties": sorted(ties)}
 
 
-def at120(run, problem):
+def at120(phase, run, problem):
     """Checkpoint of a 300-second trace. It is never a fresh-run score or a BKS link."""
     if run.get("trace_status") != "reconciled_reported":
         return None
     prefix = [gain for gain in run["trajectory"] if gain["seconds"] <= LIMIT]
     end = min(LIMIT, run["wall_seconds"])
-    return {"phase": "horizon300", "treatment": CHECKPOINT, "case_alias": run["case_alias"],
+    return {"phase": phase.name, "treatment": phase.checkpoint, "workload_epoch": phase.workload_epoch,
+            "case_alias": run["case_alias"],
             "arm": run["arm"], "seed": run["seed"], "run_id": run["run_id"], "upper": run["upper"],
             "credit": "reported_trace_reconciled_to_independent_final", "wall_seconds": end,
             "budget_seconds": LIMIT, "source_budget_seconds": run["budget_seconds"],
@@ -305,6 +382,10 @@ def describe(rows):
             "seconds": {field: distribution([row[field] for row in rows if row.get(field) is not None])
                         for field in ("first_gain_seconds", "best_gain_seconds", "terminal_no_gain_seconds",
                                       "longest_observed_no_gain_seconds", "wall_seconds")},
+            "concurrent_invocations_at_admission": distribution([
+                row["concurrent_invocations_at_admission"] for row in rows
+                if row.get("concurrent_invocations_at_admission") is not None
+            ]),
             "reported_gain_counts": distribution([row["reported_gain_count"] for row in traced]),
             "reported_trajectory_by_outer_second": over_time,
             "upper_minus_verified_n": distribution([row["upper"] - row["verified_n"] for row in verified])}
@@ -344,15 +425,25 @@ def comparisons(phases, runs, arm_alias):
                        "right": {"treatment": right[0], "arm_alias": arm_alias[right[1]]},
                        "scope": scope, **pair_comparison(groups[left], groups[right], expected)})
 
-    for budget, phase in sorted(phases.items()):
-        expected = len(phase.manifest["cases"]) * len(phase.manifest["seeds"])
-        for arm in sorted(phase.arms.keys() - {CONTROL}):
-            compare((TREATMENTS[budget], CONTROL), (TREATMENTS[budget], arm), expected, "within_phase")
+    for (budget, companion), phase in sorted(phases.items()):
+        expected = len(masks_by_key(phase))
+        if companion:
+            anchor = phases[budget, False]
+            for arm in sorted(anchor.arms):
+                compare((anchor.treatment, arm), (phase.treatment, LADDER), expected,
+                        "same_budget_matched_separate_workload_epochs")
+        else:
+            for arm in sorted(phase.arms.keys() - {CONTROL}):
+                compare((phase.treatment, CONTROL), (phase.treatment, arm), expected, "within_phase")
+        if budget == 300:
+            for arm in sorted(phase.arms):
+                compare((phase.checkpoint, arm), (phase.treatment, arm), expected,
+                        "within_300_reported_prefix_vs_independent_final")
 
-    for a, b in ((30, 120), (120, 300), (30, 300)):
-        if a not in phases or b not in phases:
+    for companion, a, b in ((False, 30, 120), (False, 120, 300), (False, 30, 300), (True, 120, 300)):
+        if (a, companion) not in phases or (b, companion) not in phases:
             continue
-        left, right = phases[a], phases[b]
+        left, right = phases[a, companion], phases[b, companion]
         same_conditions = all(left.manifest[field] == right.manifest[field] for field in (
             "setup", "job_memory_limit_bytes", "sample_working_set", "cleanup_reserve_seconds",
             "recheck_seconds", "recheck_memory_limit_bytes", "order",
@@ -360,20 +451,15 @@ def comparisons(phases, runs, arm_alias):
         same_conditions &= all(left.provenance[field] == right.provenance[field] for field in (
             "python_executable_sha256", "runtime_profile",
         ))
-        expected_keys = set(product((case["id"] for case in left.manifest["cases"]), left.manifest["seeds"]))
-        right_keys = set(product((case["id"] for case in right.manifest["cases"]), right.manifest["seeds"]))
-        _require(same_conditions and expected_keys == right_keys, f"{a}/{b}: cross-phase scope or runtime differs")
+        masks = masks_by_key(left)
+        _require(same_conditions and masks == masks_by_key(right),
+                 f"{left.name}/{right.name}: cross-phase scope, runtime or exact mask differs")
         for name in sorted(left.arms.keys() & right.arms.keys()):
-            _require(left.arms[name] == right.arms[name], f"{a}/{b}: same arm ID has a different recipe")
-            compare((TREATMENTS[a], name), (TREATMENTS[b], name), len(expected_keys), "same_recipe_fresh_horizons")
+            _require(left.arms[name] == right.arms[name], f"{left.name}/{right.name}: same arm ID has a different recipe")
+            compare((left.treatment, name), (right.treatment, name), len(masks), "same_recipe_fresh_horizons")
             if (a, b) == (120, 300):
-                compare((TREATMENTS[a], name), (CHECKPOINT, name), len(expected_keys), "fresh_120_vs_reported_checkpoint")
-
-    if 300 in phases:
-        phase = phases[300]
-        expected = len(phase.manifest["cases"]) * len(phase.manifest["seeds"])
-        for name in sorted(phase.arms):
-            compare((CHECKPOINT, name), ("fresh_300", name), expected, "within_300_reported_prefix_vs_independent_final")
+                compare((left.treatment, name), (right.checkpoint, name), len(masks),
+                        "fresh_120_vs_reported_checkpoint")
     return output
 
 
@@ -382,28 +468,37 @@ def build(phase_paths, case_manifest, historical_path):
     phases = {}
     for root in phase_paths:
         phase = read_phase(root, cases, cohort)
-        _require(phase.budget not in phases, f"duplicate phase for {phase.budget}s")
-        phases[phase.budget] = phase
-    arms = sorted({arm for phase in phases.values() for arm in phase.arms})
+        key = phase.budget, phase.companion
+        _require(key not in phases, f"duplicate phase for {phase.name}")
+        phases[key] = phase
+    for (budget, companion), phase in phases.items():
+        if companion:
+            _require((budget, False) in phases, f"{phase.name}: supply closed anchor {PHASES[budget]}")
+            validate_companion(phases[budget, False], phase)
+    arms = sorted({arm for phase in phases.values() for arm in phase.arms}, key=lambda arm: (arm == LADDER, arm))
     arm_alias = {arm: f"arm-{i:02d}" for i, arm in enumerate(arms, 1)}
     links_by_case, historical_sha = historical(historical_path, cases) if historical_path else (defaultdict(list), None)
     runs = []
-    phase_inputs = {}
-    for budget, phase in sorted(phases.items()):
-        phase_inputs[PHASES[budget]] = {"path": str(phase.root), "hashes": phase.hashes,
-                                      "commit": phase.manifest["code_commit"]}
+    phase_inputs, references = {}, {}
+    for (budget, _), phase in sorted(phases.items()):
+        phase_inputs[phase.name] = {"path": str(phase.root), "hashes": phase.hashes, "budget_seconds": budget,
+                                    "workload_epoch": phase.workload_epoch, "arm_count": len(phase.arms),
+                                    "commit": phase.manifest["code_commit"]}
         for row in sorted(phase.rows, key=lambda item: item["run"]):
             case = cases[row["case_id"]]
             run, link = observe(phase, row, case)
             runs.append(run)
             if link is not None:
                 links_by_case[row["case_id"]].append(link)
+                if phase.companion:
+                    address = _digest(_encode(link))
+                    references[address] = link
+                    run["reference_sha256"] = address
             if budget == 300:
-                checkpoint = at120(run, case[1])
+                checkpoint = at120(phase, run, case[1])
                 if checkpoint:
                     runs.append(checkpoint)
 
-    references = {}
     case_results = {}
     for alias, (_, problem, bound) in sorted(cases.items()):
         links = links_by_case[alias]
@@ -424,7 +519,7 @@ def build(phase_paths, case_manifest, historical_path):
                                "tiers": tier_reports}
     for run in runs:
         case = case_results[run["case_alias"]]
-        tier = "long" if run["treatment"] == "fresh_300" else "le120"
+        tier = "long" if run["budget_seconds"] > LIMIT else "le120"
         lower = run.get("verified_n")
         bks = case["tiers"][tier]["bks"]
         run.update(L=lower, BKS=bks, U=run["upper"], reference_tier=tier,
@@ -432,15 +527,32 @@ def build(phase_paths, case_manifest, historical_path):
                    BKS_minus_L=bks - lower if bks is not None and lower is not None else None,
                    U_minus_BKS=run["upper"] - bks if bks is not None else None)
 
-    public_groups = [{"treatment": treatment, "arm_alias": arm_alias[arm],
-                      **describe([r for r in runs if r["treatment"] == treatment and r["arm"] == arm])}
-                     for treatment, arm in sorted({(r["treatment"], r["arm"]) for r in runs})]
+    groups = defaultdict(list)
+    for row in runs:
+        groups[row["treatment"], row["arm"]].append(row)
+    public_groups = [
+        {"treatment": treatment, "arm_alias": arm_alias[arm], "source_phase": rows[0]["phase"],
+         "workload_epoch": rows[0]["workload_epoch"], "budget_seconds": rows[0]["budget_seconds"], **describe(rows)}
+        for (treatment, arm), rows in sorted(groups.items())
+    ]
     measured = [case for case in case_results.values() if case["in_measured_cohort"]]
+    paired = comparisons(phases, runs, arm_alias)
+    ladder_coverage = {}
+    for (budget, companion), phase in sorted(phases.items()):
+        if companion:
+            contrasts = [pair for pair in paired if pair["scope"] == "same_budget_matched_separate_workload_epochs"
+                         and pair["right"]["treatment"] == phase.treatment]
+            ladder_coverage[str(budget)] = {
+                "arm_contrasts": len(contrasts), "scheduled_pairs": sum(p["expected_pairs"] for p in contrasts),
+                "matched_available_pairs": sum(p["matched_available"]["pairs"] for p in contrasts),
+                "both_independent_final_pairs": sum(p["both_independent_finals"]["pairs"] for p in contrasts),
+            }
     public = {"version": 1, "scope": "selected development cohort",
               "manifest_cases": len(cases), "selected_cases": len(cohort),
-              "closed_phases": [PHASES[budget] for budget in sorted(phases)],
-              "arm_roles": {alias: "control" if arm == CONTROL else "challenger" for arm, alias in arm_alias.items()},
-              "observations": public_groups, "paired": comparisons(phases, runs, arm_alias),
+              "closed_phases": [phase.name for _, phase in sorted(phases.items())],
+              "arm_roles": {alias: {CONTROL: "control", LADDER: "external_ladder_reference"}.get(arm, "challenger")
+                            for arm, alias in arm_alias.items()},
+              "observations": public_groups, "paired": paired, "ladder_pair_coverage_by_budget": ladder_coverage,
               "bks_in_selected_cohort": {
                   tier: {"covered": len(known), "proven_optimal_in_r07": sum(x["proven_optimal_in_r07"] for x in known),
                          "upper_minus_bks": distribution([x["upper_minus_bks"] for x in known])}
@@ -448,6 +560,8 @@ def build(phase_paths, case_manifest, historical_path):
                   for known in ([case["tiers"][tier] for case in measured if case["tiers"][tier]["bks"] is not None],)
               },
               "clock": "outer startup-inclusive seconds. at120 of 300 is a reconciled solver trace checkpoint.",
+              "workload_comparison": "Ladder companions are later single-arm tranches. Exact-mask pairing compares "
+                                     "quality at the same cap. Timing is descriptive across different workloads.",
               "stagnation": "observed final wall minus last reported gain; since start for a verified zero trajectory.",
               "bks_rule": "independent final evidence only; tiers use source outer budget, ties kept."}
     for phase in phases.values():
@@ -474,7 +588,7 @@ def write(output, phase_paths, case_manifest, historical_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", action="append", type=Path, required=True,
-                        help="closed R0 directory; repeat for ablation30, horizon120, and horizon300")
+                        help="closed R0 directory; repeat for ablation30, horizon120/300 and their -ladder companions")
     parser.add_argument("--case-manifest", type=Path, required=True)
     parser.add_argument("--historical-bks", type=Path,
                         help="V05 BKS index; defaults to the sibling V05 index if present")

@@ -28,57 +28,68 @@ def frozen(tmp_path):
     return case, manifest
 
 
-def closed_phase(root, case, budget, observations):
+def closed_phase(root, case, budget, observations, *, anchor_pin=None, commit="a" * 40, seed_slots=((7, 0),),
+                 slots=((1, 1), (4, 1)), verifier_sha="d" * 64, deadline_offset=0):
     root.mkdir()
-    arms = [{"id": name, "mode": "anytime", "argv": [name, "{seconds}"], "artifacts": {}} for name in observations]
-    commit = "a" * 40
+    arms = [{"id": name, "mode": "external" if name == headroom.LADDER else "anytime",
+             "argv": [name, "{seconds}"], "artifacts": {}} for name in observations]
     limits = {"wall_seconds": budget, "cleanup_reserve_seconds": .35, "sample_working_set": True,
               "job_memory_limit_bytes": 10000}
     manifest = {"version": 1, "dataset": headroom.DATASET, "code_commit": commit, "setup": {},
-                "order": {"strategy": "counterbalance", "seed": 7}, "seeds": [7], "cases": [case],
+                "order": {"strategy": "counterbalance", "seed": 7}, "seeds": [seed for seed, _ in seed_slots],
+                "cases": [case],
                 "solver_seconds": budget - 1.25, "recheck_seconds": 24, "recheck_memory_limit_bytes": 8000,
                 "arms": arms, **limits}
+    if anchor_pin is not None:
+        manifest["dataset_metadata"] = {"paired_reference_ledger_sha256": anchor_pin}
     pin = dump(root / "manifest.json", manifest)
-    schedule_pin = dump(root / "schedule.json", [{"case_id": case["id"], "seed": 7,
-                                                 "cpu_slot": 0, "arm_ids": list(observations)}])
+    schedule_pin = dump(root / "schedule.json", [
+        {"case_id": case["id"], "seed": seed, "cpu_slot": slot, "arm_ids": list(observations)}
+        for seed, slot in seed_slots
+    ])
     dump(root / "provenance.json", {"version": 1, "dataset": headroom.DATASET, "model_id": MODEL_ID,
                                      "verifier_version": VERIFIER_VERSION, "contract": CONTRACT_VERSION,
                                      "manifest_sha256": pin, "schedule_sha256": schedule_pin, "budget": limits,
                                      "code_commit": commit, "observed_git_head": commit, "r07_source_dirty": False,
                                      "solver_seconds": manifest["solver_seconds"], "arms": arms,
-                                     "planned_runs": len(arms), "runtime_profile": {"core_class": "performance",
-                                                                                    "slots": [[1, 1]]},
-                                     "source_sha256": {"problem.py": "c" * 64, "verifier.py": "d" * 64},
+                                     "planned_runs": len(arms) * len(seed_slots),
+                                     "runtime_profile": {"core_class": "performance", "slots": slots},
+                                     "source_sha256": {"problem.py": "c" * 64, "verifier.py": verifier_sha},
                                      "python_executable_sha256": "b" * 64,
                                      "external_recheck_budget": {"seconds": 24, "memory_bytes": 8000}})
     rows = []
-    for number, (arm, data) in enumerate(observations.items(), 1):
-        n, gains = data
-        folder, row = make_row(root, case, arm, number, n=n or 0)
-        identifier = json.dumps([pin, case["id"], 7, arm], separators=(",", ":")).encode("ascii")
-        row.update(run_id=digest(identifier), block=0, cpu_slot=0, workers_requested=1, efficiency_class=1,
-                   requested_job_affinity_mask=1, runner_job_affinity_mask=1, attempt=1, wall_seconds=budget - 1,
-                   started_at=400)
-        if n is None:
-            row.update(status="nonzero_exit", verified_n=None, verdict=None, n=0, returncode=2)
-        elif gains is not None:
-            events, reported = [], []
-            previous = 0
-            for index, (time, after) in enumerate(gains, 1):
-                gain = {"action_id": index, "n_before": previous, "n_after": after,
-                        "outer_elapsed_seconds": time, "solver_elapsed_seconds": time, "action_elapsed_seconds": None}
-                body = {"event": "verification", "outcome": "committed", "b_before": previous, "b_after": after,
-                        "at": 400 + time, "header": {"byte_sha256": row["output_sha256"]}}
-                events.append({"reported": body, **{k: v for k, v in gain.items() if k not in ("n_before", "n_after")}})
-                reported.append(gain)
-                previous = after
-            events.append({"reported": {"event": "final", "n": n, "byte_sha256": row["output_sha256"]}})
-            path = folder / "timeline.jsonl"
-            write_ledger(path, events)
-            row.update(timeline_sha256=digest(path.read_bytes()), trace_gain_chain="consistent",
-                       gain_trajectory_reported=reported)
-        rows.append(row)
-        dump(folder / "result.json", row)
+    for block, (seed, slot) in enumerate(seed_slots):
+        for arm, data in observations.items():
+            number = len(rows) + 1
+            n, gains = data
+            folder, row = make_row(root, case, arm, number, n=n or 0)
+            identifier = json.dumps([pin, case["id"], seed, arm], separators=(",", ":")).encode("ascii")
+            mask = slots[slot][0]
+            row.update(run_id=digest(identifier), block=block, cpu_slot=slot, workers_requested=1, efficiency_class=1,
+                       seed=seed, mode="external" if arm == headroom.LADDER else "anytime",
+                       requested_job_affinity_mask=mask, runner_job_affinity_mask=mask, attempt=1,
+                       started_at=400, finished_at=399 + budget, wall_seconds=budget - 1,
+                       deadline=400 + budget + deadline_offset, execution_cutoff=400 + budget + deadline_offset - .35)
+            if n is None:
+                row.update(status="nonzero_exit", verified_n=None, verdict=None, n=0, returncode=2)
+            elif gains is not None:
+                events, reported = [], []
+                previous = 0
+                for index, (time, after) in enumerate(gains, 1):
+                    gain = {"action_id": index, "n_before": previous, "n_after": after,
+                            "outer_elapsed_seconds": time, "solver_elapsed_seconds": time, "action_elapsed_seconds": None}
+                    body = {"event": "verification", "outcome": "committed", "b_before": previous, "b_after": after,
+                            "at": 400 + time, "header": {"byte_sha256": row["output_sha256"]}}
+                    events.append({"reported": body, **{k: v for k, v in gain.items() if k not in ("n_before", "n_after")}})
+                    reported.append(gain)
+                    previous = after
+                events.append({"reported": {"event": "final", "n": n, "byte_sha256": row["output_sha256"]}})
+                path = folder / "timeline.jsonl"
+                write_ledger(path, events)
+                row.update(timeline_sha256=digest(path.read_bytes()), trace_gain_chain="consistent",
+                           gain_trajectory_reported=reported)
+            rows.append(row)
+            dump(folder / "result.json", row)
     write_ledger(root / "attempts.jsonl", rows)
     write_ledger(root / "runs.jsonl", rows)
     summary = {"status": "complete", "active_runs": 0, "planned_inputs": 1, "completed_inputs": 1,
@@ -176,3 +187,62 @@ def test_missing_clock_with_valid_final_has_no_trace_checkpoint(tmp_path, frozen
     trace_rows = [row for row in private["runs"] if row["treatment"] == headroom.CHECKPOINT]
     assert len(trace_rows) == 1 and trace_rows[0]["n"] == 0
     assert private["cases"][ALIAS]["tiers"]["le120"]["bks"] is None
+
+
+def test_ladder_anchors_and_longitudinal_witnesses(tmp_path, frozen):
+    case, manifest = frozen
+    control = headroom.CONTROL
+    fresh = closed_phase(tmp_path / "horizon120", case, 120, {control: (2, [(10, 2)]), CHALLENGER: (3, [(20, 3)])})
+    long = closed_phase(tmp_path / "horizon300", case, 300, {control: (3, [(12, 3)]), CHALLENGER: (4, [(170, 4)])})
+    short_ladder = closed_phase(tmp_path / "horizon120-ladder", case, 120, {headroom.LADDER: (4, [(60, 4)])},
+                                anchor_pin=digest((fresh / "runs.jsonl").read_bytes()), commit="b" * 40)
+    long_ladder = closed_phase(tmp_path / "horizon300-ladder", case, 300, {headroom.LADDER: (4, [(90, 2), (180, 4)])},
+                               anchor_pin=digest((long / "runs.jsonl").read_bytes()), commit="b" * 40)
+    private, public = headroom.build([long_ladder, fresh, short_ladder, long], manifest, None)
+    assert public["closed_phases"] == ["horizon120", "horizon120-ladder", "horizon300", "horizon300-ladder"]
+    assert private["phase_inputs"]["horizon120"]["commit"] != private["phase_inputs"]["horizon120-ladder"]["commit"]
+    assert {r["phase"] for r in private["runs"] if r["arm"] == headroom.LADDER} == {
+        "horizon120-ladder", "horizon300-ladder",
+    }
+    refs = private["references_by_sha256"]
+    tiers = private["cases"][ALIAS]["tiers"]
+    [short_witness] = tiers["le120"]["ties"]
+    assert refs[short_witness]["phase"] == "horizon120-ladder"
+    assert refs[short_witness]["budget_seconds"] == 120
+    assert {refs[address]["phase"] for address in tiers["long"]["ties"]} == {"horizon300", "horizon300-ladder"}
+    checkpoint = next(r for r in private["runs"] if r["treatment"] == headroom.LADDER_CHECKPOINT)
+    assert checkpoint["n"] == 2 and checkpoint["reference_tier"] == "le120" and checkpoint["L"] is None
+    assert checkpoint["phase"] == "horizon300-ladder"
+    ladder_groups = [r for r in public["observations"] if r["workload_epoch"] == "single_arm_ladder_companion"]
+    assert len(ladder_groups) == 3
+    pairs = [p for p in public["paired"] if p["scope"] == "same_budget_matched_separate_workload_epochs"]
+    assert len(pairs) == 4 and all(p["both_independent_finals"]["pairs"] == 1 for p in pairs)
+    assert {p["right"]["treatment"] for p in pairs} == {"fresh_120_ladder", "fresh_300_ladder"}
+    assert public["ladder_pair_coverage_by_budget"] == {
+        budget: {"arm_contrasts": 2, "scheduled_pairs": 2, "matched_available_pairs": 2,
+                 "both_independent_final_pairs": 2}
+        for budget in ("120", "300")
+    }
+    assert any(p["left"]["treatment"] == "fresh_120_ladder" and p["right"]["treatment"] == headroom.LADDER_CHECKPOINT
+               for p in public["paired"])
+
+
+@pytest.mark.parametrize("mismatch,message", [
+    ("anchor", "anchor ledger SHA-256 mismatch"),
+    ("sources", "anchor differs on source_sha256"),
+    ("mask", "case/seed coverage or exact CPU mask differs"),
+    ("deadline", "deadline receipt differs"),
+    ("missing_anchor", "supply closed anchor horizon120"),
+])
+def test_ladder_rejects_unmatched_companions(tmp_path, frozen, mismatch, message):
+    case, manifest = frozen
+    fresh = closed_phase(tmp_path / "horizon120", case, 120, {headroom.CONTROL: (2, None), CHALLENGER: (3, None)},
+                         seed_slots=((7, 0), (11, 1)))
+    ladder = closed_phase(tmp_path / "horizon120-ladder", case, 120, {headroom.LADDER: (4, None)},
+                          anchor_pin="f" * 64 if mismatch == "anchor" else digest((fresh / "runs.jsonl").read_bytes()),
+                          verifier_sha="e" * 64 if mismatch == "sources" else "d" * 64,
+                          seed_slots=((7, 1), (11, 0)) if mismatch == "mask" else ((7, 0), (11, 1)),
+                          deadline_offset=1 if mismatch == "deadline" else 0)
+    phases = [ladder] if mismatch == "missing_anchor" else [ladder, fresh]
+    with pytest.raises(ValueError, match=message):
+        headroom.build(phases, manifest, None)

@@ -60,7 +60,7 @@ The converter estimates the ordered least-squares proper rotation, keeps the sub
 
 The first archived initialization matched all source poses. The second initialization was two poses short of retaining the complete source transform multiset. The two requested angles appeared in the initialization diagnostic, but the source translations were absent. The receipt records this as partial retention. The available diagnostic cannot attribute each displacement to a specific internal step. The final certificate for that case passed the independent next-quota check. The pose check consumes matches by type, translation, angle and mirror to avoid interpreting reordered slots as dropped poses.
 
-[Aggregate](scripts/r07/v061_warm/v061_warm_expansion_aggregate.json) contains synthetic details and anonymized archived outcomes. Exact official inputs, layouts, archived bindings, private rejection details and receipts are local under `worktrees/v061-warm-local/expansion`. These invocations establish fixture correctness under the chosen orientation menus. Speed, gain relative to cold search and broader transfer coverage remain unmeasured.
+[Aggregate](../../../scripts/r07/v061_warm/v061_warm_expansion_aggregate.json) contains synthetic details and anonymized archived outcomes. Exact official inputs, layouts, archived bindings, private rejection details and receipts are local under `worktrees/v061-warm-local/expansion`. These invocations establish fixture correctness under the chosen orientation menus. Speed, gain relative to cold search and broader transfer coverage remain unmeasured.
 
 For a replay, supply a completed **official development** ledger, the existing compiled probe, and a new lane-local output directory on the coordinated E slot:
 

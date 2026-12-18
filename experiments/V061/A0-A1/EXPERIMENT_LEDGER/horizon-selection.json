@@ -1,0 +1,1 @@
+{"challenger":"cardinal-direct","control":"v06-frozen-bound-cardinal","selection_criterion":"max valid results, min exact upper WA, max kits, deterministic name tie-break","source_ledger_sha256":"b8ba9b16e9242a9827c645ea2a32ec7c769c65d6550d5fe53dbed6cd7d8ac51d","target_budgets_seconds":[120,300],"scope":"development confirmation on same diagnostic cases, no holdout inference"}

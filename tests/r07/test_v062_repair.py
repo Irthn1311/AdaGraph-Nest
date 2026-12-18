@@ -49,3 +49,19 @@ def test_frontier_opens_a_strip_from_fragmented_disk_incumbent(engine):
     verified = verify_bytes(problem, serialize(problem, poses))
     assert diagnostic["rigid_source_changed"]
     assert (verified.verdict, verified.n) == ("VALID", 3)
+
+
+@pytest.mark.parametrize("engine", ("D4", "D5"))
+def test_trim_repairs_clearance_mismatch_without_modifying_source(engine):
+    problem = parse(b'{"L":6000,"W":1500,"pieces":[{"id":"disk","radius":350,"quantity":1}]}')
+    raw = serialize(problem, (Pose("a", 0, 1000, 500, 0, "test"),
+                              Pose("b", 0, 1700.9999995, 500, 0, "test")))
+    assert verify_bytes(problem, raw).n == 2
+    source = recover_source(problem, raw)
+    settings = dict(target_k=3, seed=3, source=source, engine=engine)
+    assert not run_repair(problem, deadline=monotonic() + 5, operator="frontier", **settings)
+    diagnostic = {}
+    new = run_repair(problem, deadline=monotonic() + 5, operator="frontier-clean", diagnostic=diagnostic, **settings)
+    assert diagnostic["trimmed_reference_poses"] == 1
+    assert verify_bytes(problem, serialize(problem, new)).n == 3
+    assert verify_bytes(problem, raw).n == 2

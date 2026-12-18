@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "scope": "Windows engineering binaries; contest eligibility unverified",
+  "historical_a1": "a43d901feaa2644ccdb67d7897aa9290bb06266a",
+  "python_reference": {
+    "executable_sha256": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd",
+    "contract": "agn.r07.v1",
+    "verifier": "agn.r07.verifier.v2",
+    "model": "r07-fitted-solid-epsilon-v1"
+  },
+  "packing_release": {
+    "upstream": "43062ab1acda30b605fb406e0318a6a2eee1dbb0",
+    "sha256": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+    "state": "Pinned comparator, unchanged"
+  },
+  "warm_native": {
+    "upstream": "43062ab1acda30b605fb406e0318a6a2eee1dbb0",
+    "exe_sha256": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a",
+    "integrated_cpp_sha256": "aea9e0828a5ce0e6670f338cb364f56e50007b8537bda3ca3b95b593b178dc22",
+    "flags": [
+      "/O2",
+      "/EHsc",
+      "/MT",
+      "/DNDEBUG",
+      "/std:c++17"
+    ],
+    "dependencies": [
+      {
+        "library": "PackingSolver_irregular.lib",
+        "sha256": "042a7dbc780d021d90c9e18d7a3ad6813218fae76878cdff2019504a80cb9c38"
+      },
+      {
+        "library": "PackingSolver_onedimensional.lib",
+        "sha256": "96e06dd71c74eceecb9179dc05a988cf9e571e2e0b5b9ff5b245adcce392e55a"
+      },
+      {
+        "library": "PackingSolver_common.lib",
+        "sha256": "b41f3d462876537df136461c9dead5af277de42df9861ebc6f080fb487bb7c1b"
+      },
+      {
+        "library": "columngenerationsolver.lib",
+        "sha256": "245f9622f498abd9ca858b7603c010a4efff424f649cafba712209a43785ce7b"
+      },
+      {
+        "library": "KnapsackSolver_dynamic_programming_primal_dual.lib",
+        "sha256": "6eb0e49fad738e898139e3bb52fde6b9199d1a606640d65dae01c4372096116d"
+      },
+      {
+        "library": "KnapsackSolver_upper_bound_dantzig.lib",
+        "sha256": "be06c171609d2616e33e2c06949db6f5b11632c406b6d53cd665693c2fc36361"
+      },
+      {
+        "library": "KnapsackSolver_greedy.lib",
+        "sha256": "1a565b31cc41a911cbcedf62a8a5984fbc9cd9e906b543d2747ea935e45dc160"
+      },
+      {
+        "library": "KnapsackSolver.lib",
+        "sha256": "81b721c0b222f5880f8955df7e9087b883ee95b98edcde348ccf46d959706451"
+      },
+      {
+        "library": "SubsetSumSolver_dynamic_programming_bellman.lib",
+        "sha256": "997aff52774679e1436c8d7cc9a86c8de3b8cdebf72d5736ed8caf7bd642d573"
+      },
+      {
+        "library": "SubsetSumSolver.lib",
+        "sha256": "c2bab43c2bb705c5d3c7618d2d8c3107f26d06154de726b2883ceba66c81412d"
+      },
+      {
+        "library": "treesearchsolver.lib",
+        "sha256": "f2981bc34a59b51acc185acc17b89393fbd539b277bd94f5f6028d0f17f18fa8"
+      },
+      {
+        "library": "localsearchsolver.lib",
+        "sha256": "c92b3c81c581bd01084ef51ef45273c24b64b3511baafe702fdaca879deb3e81"
+      },
+      {
+        "library": "optimizationtools_utils.lib",
+        "sha256": "5c09fcda97db623e0d512e3da28c0c530b290a3c94a3a9cedd6aff03b8942a49"
+      },
+      {
+        "library": "MathOptSolversCMake_mathopt.lib",
+        "sha256": "e4d223bf5633f16aff19102e8ccac33f99606d1a08db8e34e05dd89272830abf"
+      },
+      {
+        "library": "Shape_shape.lib",
+        "sha256": "1f49c59e7848559534236c43663036ed3f691f66bbd8572f0195e2b24394c557"
+      }
+    ],
+    "compiler_family": "MSVC x64 Release v143",
+    "flags_and_archive_recipe": "scripts/r07/v062_warm/build_from_v061.ps1"
+  },
+  "native_verifier": {
+    "name": "agn-v062-fixedpoint-gap-abi1",
+    "dll_sha256": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+    "source_sha256": "38807b98a8b21814508fff9fa5f5a799f6356ac5bc74545d681587048bd84640",
+    "compiler": "MinGW-w64 GCC 13.2.0 x86-64 UCRT",
+    "flags": [
+      "-std=c++17",
+      "-O3",
+      "-DNDEBUG",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-shared",
+      "-static-libgcc",
+      "-static-libstdc++",
+      "-Wl,--no-insert-timestamp,--image-base,0x352450000"
+    ],
+    "deployment": "shadow and replay only"
+  },
+  "d6_broadphase": {
+    "dll_sha256": "80dde9f4d626dfab58ad2c6e20f574853c0dd5033ea4a7f90a0d51ad7bc05861",
+    "source_sha256": "49ae285f3eb9a85154b966964d2b0274836e553a327ddcfc2e64a4290dd9d8d8",
+    "compiler_name": "gcc.exe",
+    "compiler_sha256": "918f8ea6ea33c58dec33e13e5d9e83a447b4e074db35e4571a2a7a759c680ce8",
+    "flags": [
+      "-O3",
+      "-std=c11",
+      "-shared",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "scope": "Conditioned D6 action replay under the unchanged strict proposal gate"
+  }
+}

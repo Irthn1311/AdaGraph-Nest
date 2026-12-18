@@ -21,6 +21,7 @@ from v062_repair_audit import PHASES, archived_run, read
 
 _KERNEL = ("d6-legacy", "d6-python", "d6-native")
 _REPAIR = ("D4:baseline", "D4:frontier", "D5:baseline", "D5:frontier", "D6:baseline", "D6:frontier")
+_STRICT_SEED = ("D4:frontier", "D4:frontier-clean", "D5:frontier", "D5:frontier-clean")
 _MEMORY_LIMIT = 768 * 1024**2
 
 
@@ -32,7 +33,7 @@ def worker(argv):
     cli = argparse.ArgumentParser()
     cli.add_argument("input", type=Path)
     cli.add_argument("snapshot", type=Path)
-    cli.add_argument("arm", choices=(*_KERNEL, *_REPAIR))
+    cli.add_argument("arm", choices=tuple(dict.fromkeys((*_KERNEL, *_REPAIR, *_STRICT_SEED))))
     cli.add_argument("target", type=int)
     cli.add_argument("seed", type=int)
     cli.add_argument("deadline", type=float)
@@ -129,7 +130,8 @@ def action(args, row, source, folder, arm, seed):
                 raise ValueError("verified quota differs from replay target")
             verdict = token["verdict"]
     result = {
-        "arm": arm, "source_run": row["run"], "seed": seed, "snapshot_sha256": row["output_sha256"],
+        "arm": arm, "input": Path(row["source_input_path"]).name, "source_run": row["run"],
+        "seed": seed, "snapshot_sha256": row["output_sha256"],
         "problem_digest": row["problem_digest"], "incumbent_n": row["verified_n"],
         "target_k": target, "outer_seconds": args.seconds, "search_fraction": args.search_fraction,
         "job_affinity_mask": args.affinity, "memory_limit_bytes": _MEMORY_LIMIT,
@@ -146,7 +148,7 @@ def main():
     cli.add_argument("--archive", type=Path, required=True)
     cli.add_argument("--phase", choices=PHASES, default="horizon300")
     cli.add_argument("--run", action="append", type=int, required=True)
-    cli.add_argument("--mode", choices=("kernel", "repair"), required=True)
+    cli.add_argument("--mode", choices=("kernel", "repair", "strict-seed"), required=True)
     cli.add_argument("--library", type=lambda p: Path(p).resolve(strict=True))
     cli.add_argument("--affinity", type=lambda s: int(s, 0), required=True)
     cli.add_argument("--host-lock", type=Path, required=True)
@@ -164,7 +166,7 @@ def main():
     phase = args.archive.resolve() / args.phase
     rows = {row["run"]: row for row in map(json.loads, (phase / "runs.jsonl").read_bytes().splitlines())}
     sources = [(rows[i], archived_run(phase, rows[i])[0]) for i in args.run]
-    arms = _KERNEL if args.mode == "kernel" else _REPAIR
+    arms = {"kernel": _KERNEL, "repair": _REPAIR, "strict-seed": _STRICT_SEED}[args.mode]
     for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
         os.environ[name] = "1"
     with _exclusive(args.host_lock.resolve(strict=True)):

@@ -29,7 +29,8 @@ PUBLIC_STATUS = {"valid", "timeout", "cleanup_error", "runner_error", "process_e
 PUBLIC_ARMS = {*ANCHORS, "dual-adapter", "dual-parent", "reserve-shape", "angle-adaptive",
                "a1-cardinal-direct", "reserve-static", "reserve-a1", "reuse-only", "study-cardinal",
                "target-linear", "target-near-bound", "target-jump-backfill", "a2-selected", "a2-cache-only",
-               "a2-combined", "a2-selected-only"}
+               "a2-combined", "a2-selected-only", "warm-cold", "warm-full", "warm-selective", "warm-destroy",
+               "warm-restart", "warm-persistent"}
 STRATA = {f"area-q{quartile}-complexity-{complexity}" for quartile in range(1, 6) for complexity in ("low", "high")}
 
 
@@ -135,6 +136,8 @@ def phase_scores(phase, permitted):
         wa = (PENALTY, PENALTY)
         n = 0
         gain_time = None
+        best_time = None
+        terminal_no_gain = None
         if status == "valid":
             n, wa, evidence = _read_verified(path, row, problem, wall, VERIFIER_VERSION)
             stdout = Path(row["stdout_path"]).resolve(strict=True)
@@ -143,6 +146,8 @@ def phase_scores(phase, permitted):
             trace_status, gains = v061_headroom.trajectory(path, row, n)
             if trace_status == "reconciled_reported" and gains:
                 gain_time = gains[0]["seconds"]
+                best_time = gains[-1]["seconds"]
+                terminal_no_gain = max(0.0, row["wall_seconds"] - best_time)
             if mode in ("anytime", "external") and target is None:
                 refs.append({"alias": locked["id"], "n": n, "wa_interval_mm2": list(map(str, wa)),
                              "budget_seconds": wall, "arm": row["arm_id"], "seed": row["seed"],
@@ -157,10 +162,14 @@ def phase_scores(phase, permitted):
             require(row.get("verdict") != "VALID" and row["n"] == 0
                     and (Fraction(row["wa_lower_mm2"]), Fraction(row["wa_upper_mm2"])) == wa,
                     f"{phase.root.name}: invalid terminal penalty")
+        upper = locked["metadata"].get("judge_model_combined_upper_bound")
         runs.append({"case": locked["id"], "arm": row["arm_id"], "seed": row["seed"],
                      "stratum": locked["metadata"]["stratum"], "role": locked["metadata"]["role"],
                      "status": status, "n": n, "wa": wa, "wall_seconds": row.get("wall_seconds"),
-                     "gain_seconds": gain_time, "working_set_bytes": row.get("sampled_peak_tree_working_set_bytes")})
+                     "gain_seconds": gain_time, "best_gain_seconds": best_time, "terminal_no_gain": terminal_no_gain,
+                     "gap_certified": upper - n if upper is not None and status == "valid" else None,
+                     "utilization_lower": float(1 - wa[1] / PENALTY),
+                     "cpu_seconds": row.get("cpu_seconds"), "working_set_bytes": row.get("sampled_peak_tree_working_set_bytes")})
     return runs, refs
 
 
@@ -196,8 +205,9 @@ def group_scores(runs, names):
                         "penalties": sum(row["status"] != "valid" for row in rows),
                         "valid_empty": sum(row["status"] == "valid" and row["n"] == 0 for row in rows),
                         "wa_interval_mm2": [str(sum(row["wa"][index] for row in rows)) for index in (0, 1)]}
-        for field in ("wall_seconds", "gain_seconds", "working_set_bytes"):
-            counts[name][field] = distribution([row[field] for row in rows if row[field] is not None])
+        for field in ("wall_seconds", "gain_seconds", "best_gain_seconds", "terminal_no_gain", "cpu_seconds",
+                      "gap_certified", "gap_to_observed_bks", "utilization_lower", "working_set_bytes"):
+            counts[name][field] = distribution([row[field] for row in rows if row.get(field) is not None])
     pairs = []
     by_arm = {arm: {(row["case"], row["seed"]): row for row in runs if row["arm"] == arm} for arm in names}
     for arm, reference in combinations(names, 2):
@@ -324,15 +334,23 @@ def aggregate(workspace, output, inputs):
     fresh = []
     public = {"version": 1, "scope": "development", "phases": {}}
     origins = {}
+    verified_groups = {}
     for label, phase in phases.items():
         if label == "B2":
             validate_b2(phase, workspace, cases, history)
         scores, refs = phase_scores(phase, permitted)
         fresh.extend(refs)
+        verified_groups[label] = scores
+    after = bks_overlay(cases, fresh, incumbent=before)
+    for label, phase in phases.items():
+        scores = verified_groups[label]
+        tier = "terminal_le_120s" if phase.manifest["wall_seconds"] <= 120 else "terminal_gt_120s"
+        for row in scores:
+            witness = after[row["case"]].get(tier)
+            row["gap_to_observed_bks"] = witness["n"] - row["n"] if witness is not None and row["status"] == "valid" else None
         aggregate_phase, names = summarize(phase, scores, exposure)
         public["phases"][label] = aggregate_phase
         origins[label] = {"root": str(phase.root), "hashes": phase.hashes, "public_arm_names": names}
-    after = bks_overlay(cases, fresh, incumbent=before)
     public["bks_coverage"] = {}
     for tier in ("short_le_15s", "terminal_le_120s", "fresh_120s", "terminal_gt_120s"):
         public["bks_coverage"][tier] = {
@@ -363,6 +381,8 @@ def main(argv=None):
     for label in ("b1", "b2"):
         group.add_argument(f"--{label}", type=Path)
         group.add_argument(f"--{label}-manifest-sha256")
+    group.add_argument("--phase", nargs=2, action="append", metavar=("LABEL", "DIRECTORY"),
+                       help="include another completed development phase")
     args = parser.parse_args(argv)
     try:
         if args.command == "reconcile-a1":
@@ -371,7 +391,11 @@ def main(argv=None):
         else:
             inputs = [(label, path, digest) for label, path, digest in (
                 ("B1", args.b1, args.b1_manifest_sha256), ("B2", args.b2, args.b2_manifest_sha256)) if path]
-            require(bool(inputs), "at least one completed --b1 or --b2 phase is required")
+            for label, path in args.phase or ():
+                require(re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{0,31}", label)
+                        and label not in {item[0] for item in inputs}, "invalid or repeated phase label")
+                inputs.append((label, Path(path), None))
+            require(bool(inputs), "at least one completed phase is required")
             aggregate(args.workspace, args.output, inputs)
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(2, f"{exc}\n")

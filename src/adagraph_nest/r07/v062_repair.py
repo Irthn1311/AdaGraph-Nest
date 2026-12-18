@@ -125,10 +125,52 @@ def _pool(problem, policy, geometry, source, boxes, deadline, seed):
     return tuple(pool)
 
 
+def _strict_seed(geometry, poses, gap, deadline, limit):
+    """Drop at most limit old poses to build a strict tentative reference."""
+    shapes = []
+    for pose in poses:
+        _check_time(deadline)
+        shapes.append(geometry.transformed(pose))
+    dropped = set()
+    for index, shape in enumerate(shapes):
+        _check_time(deadline)
+        if geometry.wall(shape) != "COMPATIBLE":
+            dropped.add(index)
+            if len(dropped) > limit:
+                return None
+    edges = []
+    active = []
+    disjoint = set()
+    for index in sorted(set(range(len(shapes))) - dropped, key=lambda i: shapes[i].bbox[0]):
+        _check_time(deadline)
+        shape = shapes[index]
+        active = [other for other in active if shapes[other].bbox[2] + gap > shape.bbox[0]]
+        for other in active:
+            _check_time(deadline)
+            if geometry.relation(shape, shapes[other]) != "COMPATIBLE":
+                edges.append((index, other))
+                if index not in disjoint and other not in disjoint:
+                    disjoint.update((index, other))
+                    if len(disjoint) // 2 > limit - len(dropped):
+                        return None
+        active.append(index)
+    while edges:
+        _check_time(deadline)
+        if len(dropped) == limit:
+            return None
+        degree = Counter(index for edge in edges for index in edge)
+        worst = max(degree, key=lambda index: (degree[index], -index))
+        dropped.add(worst)
+        edges = [edge for edge in edges if worst not in edge]
+    kept = tuple(i for i in range(len(poses)) if i not in dropped)
+    return tuple(poses[i] for i in kept), tuple(shapes[i].bbox for i in kept), len(dropped)
+
+
 def run_repair(problem, *, target_k, deadline, seed, source=(), engine="D4", operator="frontier",
                diagnostic=None):
     """Return an exact-quota search proposal; an empty result carries no proof."""
-    if engine not in _ENGINES or operator not in ("baseline", "frontier"):
+    if (engine not in _ENGINES or operator not in ("baseline", "frontier", "frontier-clean")
+            or (operator == "frontier-clean" and engine == "D6")):
         raise ValueError("unknown repair engine or operator")
     search = _ENGINES[engine]
     if operator == "baseline" or not source:
@@ -147,7 +189,18 @@ def run_repair(problem, *, target_k, deadline, seed, source=(), engine="D4", ope
         if engine == "D6":
             return search(problem, target_k=target_k, deadline=deadline, seed=seed,
                           source=shifted, variant="ils")
-        boxes = _boxes(geometry, shifted, deadline)
+        removed = 0
+        if operator == "frontier-clean":
+            retained = _strict_seed(geometry, shifted, policy.gap_mm, deadline, limit=2)
+            if retained is None:
+                if diagnostic is not None:
+                    diagnostic.update(result="UNKNOWN", reason="reference_trim_limit")
+                return ()
+            shifted, boxes, removed = retained
+            if diagnostic is not None:
+                diagnostic["trimmed_reference_poses"] = removed
+        else:
+            boxes = _boxes(geometry, shifted, deadline)
         pool = _pool(problem, policy, geometry, shifted, boxes, deadline, seed)
         if diagnostic is not None:
             diagnostic["pool_poses"] = len(pool)
@@ -162,7 +215,7 @@ def run_repair(problem, *, target_k, deadline, seed, source=(), engine="D4", ope
         if diagnostic is not None:
             diagnostic["reference"] = graph.reference
         solve = solve_d4_fixed_pool if engine == "D4" else solve_d5_fixed_pool
-        result = solve(graph, max_removed=2, deadline=deadline)
+        result = solve(graph, max_removed=2 - removed, deadline=deadline)
         if diagnostic is not None:
             diagnostic.update(result=result.status, reason=result.reason)
         _check_time(deadline)

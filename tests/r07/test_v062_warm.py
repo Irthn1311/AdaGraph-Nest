@@ -32,6 +32,27 @@ def test_roundtrip_preserves_identity_frame_and_quantities():
         warm._source_rows(problem, wire, 2)
 
 
+def test_anytime_warm_starts_cold_and_keeps_exact_verified_source(tmp_path):
+    launched = []
+
+    def run_action(**action):
+        launched.append(action)
+        target = action["target_k"]
+        unclean = len(launched) > 1
+        return warm.WarmActionResult(b"held" if unclean else b"verified", target, monotonic(), "verified_target",
+                                     tmp_path / "receipt.json", None, not unclean)
+
+    now = monotonic()
+    end = now + 20
+    solver = SimpleNamespace(upper=3, run_action=run_action)
+    output, kits, cleanup = warm.scan(solver, seed=13, deadline=end, started=now, variant="full",
+                                      slices=1, persistent=False)
+    assert (output, kits, cleanup) == (b"verified", 2, False)
+    assert [(action["variant"], action["source"], action["target_k"]) for action in launched] == [
+        ("cold", None, 2), ("full", b"verified", 3),
+    ]
+
+
 def test_template_and_quota_condition_are_independent_of_variant():
     problem = parse(RAW)
     rows, _ = warm._source_rows(problem, source(problem), 1)

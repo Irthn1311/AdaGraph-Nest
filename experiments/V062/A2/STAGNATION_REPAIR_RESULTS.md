@@ -23,7 +23,7 @@ The replay associates a source with its archived exact stdout and independent to
 
 ## Snapshot-matched development ablation
 
-REPAIR_MEASUREMENTS_PENDING
+The six arms (baseline/frontier for D4, D5 and D6) used two archived development layouts of 150 and 340 poses, including the repeated native failure case. Each received a fresh six-second outer cap and the same seed and source within its block. **0/12** attempts reached a verifiable next-kit proposal. The D4/D5 frontier generated 1.680 or 689 candidates, but its exact finite solver refused the reconstructed source as `reference_not_clean` in all four frontier attempts. The archived wire geometry remains independently verified under the R0.7 model. Strict search geometry and fitted wire verification are different predicates. Move/round-trip and clearance accounting must be reconciled before promoting this repair path. D6 remained able to search with its movable source but delivered no complete proposal in either paired block.
 
 ## Reproduction
 

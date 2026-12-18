@@ -35,3 +35,25 @@ def test_original_filename_and_failure_status_export(tmp_path):
     assert "sha" not in (out / "BENCHMARK_RESULTS.csv").read_text()
     with pytest.raises(ValueError, match="new output directory"):
         export(stage, out)
+
+
+def test_fixed_target_phase_preserves_supplemental_inputs_separately(tmp_path):
+    stage = tmp_path / "stage"
+    private = stage / "private"
+    phase = private / "factorial"
+    phase.mkdir(parents=True)
+    registered = {"id": "old-main-id", "input": "set_999991.json", "split": "development"}
+    supplemental = {"id": "old-pilot-id", "input": "set_999992.json", "split": "development"}
+    (private / "CASE_MANIFEST.json").write_text(json.dumps({"cases": [registered]}), encoding="utf-8")
+    (phase / "manifest.json").write_text(json.dumps({"cases": [supplemental], "wall_seconds": 12,
+                                                    "arms": [{"id": "direct"}], "seeds": [7]}), encoding="utf-8")
+    (phase / "summary.json").write_text(json.dumps({"status": "complete"}), encoding="utf-8")
+    row = {"case_id": "old-pilot-id", "split": "development", "arm_id": "direct", "seed": 7,
+           "status": "valid", "n": 0, "wa_lower_mm2": "9000000", "wa_upper_mm2": "9000000"}
+    (phase / "runs.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    out = tmp_path / "export"
+    export(stage, out)
+    register = json.loads((out / "CASE_REGISTRY_READABLE.json").read_bytes())
+    assert [case["input"] for case in register["cases"]] == ["set_999991.json"]
+    assert [case["input"] for case in register["supplemental_cases"]] == ["set_999992.json"]
+    assert b"set_999992.json,direct,7,12,valid,0,9.000000,9.000000" in (out / "BENCHMARK_RESULTS.csv").read_bytes()

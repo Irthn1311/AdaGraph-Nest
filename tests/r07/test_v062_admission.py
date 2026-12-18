@@ -3,8 +3,11 @@ from hashlib import sha256
 import json
 from time import monotonic
 
+import pytest
+
 from adagraph_nest.r07 import v06_packing
-from adagraph_nest.r07.v062_packing import _Exposure, _Work, _shape_reserve
+from adagraph_nest.r07.problem import parse
+from adagraph_nest.r07.v062_packing import _Exposure, _InstanceEncoding, _Work, _apply_domains, _encode, _shape_reserve
 from adagraph_nest.r07.verifier import verify_bytes
 
 from test_v06_packing import _certificate, _fake_runner, solver
@@ -34,3 +37,18 @@ def test_reserve_tracks_censoring_and_respects_native_window():
     assert _shape_reserve(0.65, 8, small, censored) > _shape_reserve(0.65, 8, small, measured)
     assert _shape_reserve(0.65, 8, large, measured) > _shape_reserve(0.65, 8, small, measured)
     assert 0.65 <= _shape_reserve(0.65, 1.8, large, censored) <= 0.8
+
+
+@pytest.mark.parametrize("domains", [None, (None, (0.0, 45.5, 90.0)), (None, None)])
+def test_cached_geometry_preserves_exact_native_instance_across_targets(domains):
+    problem = parse(b'{"L":6000,"W":1500,"pieces":['
+                    b'{"id":"C","quantity":2,"radius":50},'
+                    b'{"id":"P","quantity":3,"vertices":[[2.25,0],[3.5,0],[3.5,2],[2.25,2]]}]}')
+    cache = _InstanceEncoding(problem, domains)
+    for target in (1, 2, 17, 400):
+        expected = v06_packing._instance(problem, target, "orthogonal" if domains is None else "auto")
+        if domains is not None:
+            data = json.loads(expected)
+            _apply_domains(data, domains)
+            expected = _encode(data)
+        assert cache.encode(target) == expected

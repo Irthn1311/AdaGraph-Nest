@@ -12,7 +12,7 @@ from time import monotonic
 
 from .problem import ContractError, empty_output
 from .v05_external import _event
-from .v06_packing import MIN_ACTION_SECONDS, _Schedule, _SCAN_DRAIN_SECONDS
+from .v06_packing import MIN_ACTION_SECONDS, _Schedule, _SCAN_DRAIN_SECONDS, _instance
 from .v061_adaptive import AdaptivePackingSolver
 from .v061_factorial import FactorialSolver
 
@@ -21,6 +21,41 @@ ENGINE = "packing-v062"
 RESERVES = ("static", "a1", "shape")
 TARGET_POLICIES = ("bound", "linear", "near-bound")
 ANGLE_POLICIES = ("cardinal", "adaptive")
+
+
+def _encode(value) -> bytes:
+    return json.dumps(value, allow_nan=False, separators=(",", ":")).encode("ascii")
+
+
+class _InstanceEncoding:
+    """Cache encoded geometry and headers within one immutable solver problem."""
+
+    def __init__(self, problem, domains=None):
+        instance = json.loads(_instance(problem, 1, "orthogonal" if domains is None else "auto"))
+        if domains is not None:
+            _apply_domains(instance, domains)
+        items = instance["item_types"]
+        instance["item_types"] = []
+        encoded = _encode(instance)
+        if not encoded.endswith(b"[]}"):
+            raise ValueError("unexpected native instance wire format")
+        self.prefix = encoded[:-2]
+        self.fragments = tuple(_encode({key: value for key, value in item.items() if key != "copies"})[1:]
+                               for item in items)
+        self.quantities = tuple(piece.quantity for piece in problem.pieces)
+
+    def encode(self, target_k: int) -> bytes:
+        if type(target_k) is not int or target_k < 1:
+            raise ContractError("target quota must be a positive integer")
+        items = (b'{"copies":' + str(target_k * quantity).encode("ascii") + b"," + fragment
+                 for quantity, fragment in zip(self.quantities, self.fragments, strict=True))
+        return self.prefix + b",".join(items) + b"]}"
+
+
+def _apply_domains(instance, domains):
+    for item, domain in zip(instance["item_types"], domains, strict=True):
+        if item["type"] == "polygon" and domain is not None:
+            item["allowed_rotations"] = [{"start": angle, "end": angle, "mirror": False} for angle in domain]
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +101,7 @@ def _shape_reserve(base: float, allowance: float, work: _Work, observations: deq
 class StudySolver(FactorialSolver, AdaptivePackingSolver):
     """Preserve exact-byte admission and change only the requested search factors."""
 
-    def __init__(self, *args, reserve="static", **kwargs):
+    def __init__(self, *args, reserve="static", reuse_instance_encoding=False, **kwargs):
         super().__init__(*args, rotation="cardinal", native_engine="direct",
                          adaptive_verifier_reserve=reserve == "a1", **kwargs)
         self.reserve = reserve
@@ -74,6 +109,8 @@ class StudySolver(FactorialSolver, AdaptivePackingSolver):
         self._action_work = None
         self._action_measurement = None
         self._domains = None
+        self.reuse_instance_encoding = reuse_instance_encoding
+        self._encodings = {}
         self._per_kit = (
             sum(piece.quantity for piece in self.problem.pieces),
             sum(piece.quantity * len(piece.vertices) for piece in self.problem.pieces if piece.vertices),
@@ -85,17 +122,21 @@ class StudySolver(FactorialSolver, AdaptivePackingSolver):
         return _Work(positions, vertices, polygons, vertices * 32 + positions * 32 + 32)
 
     def _native_recipe(self, target_k, variant):
+        if self.reuse_instance_encoding:
+            encoding = self._encodings.get(self._domains)
+            if encoding is None:
+                # The policy exposes a small finite set of domains. Leave the
+                # cache bounded even if a caller adds a new per-action domain.
+                encoding = _InstanceEncoding(self.problem, self._domains)
+                if len(self._encodings) == 8:
+                    self._encodings.clear()
+                self._encodings[self._domains] = encoding
+            return encoding.encode(target_k), self.flags
         if self._domains is None:
             return super()._native_recipe(target_k, variant)
-        from .v06_packing import _instance
-
         instance = json.loads(_instance(self.problem, target_k, "auto"))
-        for item, domain in zip(instance["item_types"], self._domains, strict=True):
-            if item["type"] == "polygon" and domain is not None:
-                item["allowed_rotations"] = [
-                    {"start": angle, "end": angle, "mirror": False} for angle in domain
-                ]
-        return json.dumps(instance, allow_nan=False, separators=(",", ":")).encode("ascii"), self.flags
+        _apply_domains(instance, self._domains)
+        return _encode(instance), self.flags
 
     def _run_native(self, folder, receipt, state, target_k, variant, native_deadline, deadline):
         if self.reserve != "shape":
@@ -196,13 +237,15 @@ def main() -> int:
     parser.add_argument("--reserve", choices=RESERVES, default="static")
     parser.add_argument("--target-policy", choices=TARGET_POLICIES, default="bound")
     parser.add_argument("--angle-policy", choices=ANGLE_POLICIES, default="cardinal")
+    parser.add_argument("--reuse-instance-encoding", action="store_true")
     parser.add_argument("--anytime", action="store_true")
     parser.add_argument("--engine", choices=(ENGINE,))
     args = parser.parse_args()
     if not math.isfinite(args.seconds) or args.seconds <= 0 or args.anytime != bool(args.engine):
         parser.error("a positive finite budget is required, and --engine is paired with --anytime")
     try:
-        solver = StudySolver(args.input, backend_path=args.backend_path, work_dir=args.work_dir, reserve=args.reserve)
+        solver = StudySolver(args.input, backend_path=args.backend_path, work_dir=args.work_dir, reserve=args.reserve,
+                             reuse_instance_encoding=args.reuse_instance_encoding)
         raw, n, cleanup = scan(solver, seed=args.seed, started=started, deadline=started + args.seconds,
                                target_policy=args.target_policy, angle_policy=args.angle_policy)
     except (OSError, ContractError) as exc:

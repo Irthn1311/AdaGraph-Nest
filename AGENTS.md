@@ -21,7 +21,8 @@
 
 ## Bằng chứng
 
-- Cố định source, backend hash, input, seed, deadline và lớp tài nguyên khi so ghép cặp.
+- Dùng tên file/ID chính thức cho development, không tạo alias/HMAC ngẫu nhiên hay yêu cầu người chạy thử điền SHA thủ công. Xuất bảng kết quả theo input, arm, seed và WA. Harness lưu metadata tự động; giữ integrity checks nội bộ và các manifest lịch sử để không đổi điểm.
+- Cố định phiên bản source/backend, input, seed, deadline và lớp tài nguyên khi so ghép cặp.
 - Phân biệt exploratory, development, validation, official; ghi mọi attempt thất bại và penalty.
 - Không tuyên bố speedup end-to-end từ microbenchmark, không tuyên bố performance từ unit tests.
 - Không chỉnh historical ledger để thay điểm; hậu kiểm sau deadline chỉ dùng diagnostic.

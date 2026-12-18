@@ -1,0 +1,343 @@
+diff --git a/research/r07/S13_PACKING_LOCK_AUDIT.md b/research/r07/S13_PACKING_LOCK_AUDIT.md
+new file mode 100644
+index 0000000..fc11901
+--- /dev/null
++++ b/research/r07/S13_PACKING_LOCK_AUDIT.md
+@@ -0,0 +1,26 @@
++# S13 verified D6 to PackingSolver hard locks
++
++Selective reimport is viable at the pinned input and certificate boundary. It constrains a new exact-quota search to contain specified geometric placements. A lock cannot be repositioned or dropped by that search, so a miss under locks supplies no evidence of cold infeasibility. The prototype is offline and has no CLI or coordinator wiring.
++
++## Pinned behavior
++
++- The local irregular Windows executable matches the adapter SHA-256 pin `1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014`. The inspected C++ and test fixture bytes were matched against Git blob IDs at commit `43062ab1acda30b605fb406e0318a6a2eee1dbb0`. Local copies are cached under `cache/v06-s13-packingsolver-source-43062ab`.
++- `fixed_items` lives in each bin type and repeats in every copy of that bin. The prototype uses one rectangular bin and one copy. Rows identify the native zero-based item type, translation, rotation in degrees and mirror flag. The name `bl_corner` refers to the post-rotation translation of the original shape frame. The certificate writer rotates the original geometry and then adds that translation, so the polygon bbox minimum and the first-vertex anchor are generally different coordinates. [Pinned input parser](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/src/irregular/instance_builder.cpp#L708-L722), [pinned certificate writer](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/src/irregular/solution.cpp#L677-L709)
++- Total item copies still include the locked copies. Tree search counts them at the root, represents them as inflated obstacles with supporting surfaces, and adds them back to the certificate from their fixed positions. The readback tests exercise `fixed_item_pos` identity across writes and reads. [Pinned tree search](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/src/irregular/tree_search.cpp#L1376-L1396), [pinned obstacles](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/src/irregular/trapezoid_set.cpp#L551-L610), [pinned readback tests](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/test/irregular/irregular_test.cpp#L185-L254)
++- The source supports the explicit tree-search path. Feasibility auto-selection can choose other algorithms, so source evidence for tree search does not establish universal lock handling across the automatic portfolio. A future matched comparison would use the same explicit tree-search option, target, seed, spacing and all-in budget for both `cold_instance` and `locked_instance`. Capacity, correctness and search benefit under the Windows executable are unmeasured in this audit. [Pinned feasibility dispatch](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/src/irregular/optimize.cpp#L1380-L1414)
++
++## Prototype and fixture
++
++`encode_lock_plan` reverifies the exact source bytes. Locks refer to distinct zero-based records of that specific verified output by SHA-256, independent of its set IDs. A future coordinator would bind that digest to a committed D6 action for engine provenance. The codec supports disks and polygons that exactly match the original vertex order at a cardinal rotation. It rejects approximate poses, coordinate conversions that would lose precision, and locks that fail strict wall or 1 mm mutual clearance. Coverage of actual D6 incumbents is unmeasured. `cold_instance` is the ordinary PackingSolver input. The locked input adds only `fixed_items`.
++
++`project_locked_certificate` requires a complete target quota and a single unchanged marker for every lock. It checks both identity and exact native transform fields. It restores the exact verified source geometry for marked copies while retaining the wire serializer's complete-kit grouping. Its bytes are still a proposal. The independent verifier must evaluate geometry involving movable copies before admission.
++
++The test fixture contains a translated concave L type with quota two and a disk type with quota one. The source has one kit. At target two, the encoder fixes one copy of each type and leaves three L pieces and one disk movable. For the 90° lock the first vertex is `(89,57)`, the bbox minimum is `(69,57)`, and the native translation is `(100,50)`. The disk center is `(160.5,80)`. The synthetic six-item certificate interleaves the marked and movable copies. The projected coordinates of both locks are exact and the independent verifier returns `VALID n=2`. An otherwise identical certificate with overlapping movable copies still projects but fails verification.
++
++## Costs and feedback
++
++The encoder performs one full source verification and a second parse to recover exact source placement indices. Beyond that work and the ordinary cold instance encoding, lock ordering is `O(K log K)` for `K` selected locks. Exact cardinal matching is linear in selected vertices. The strict pair check has at most `K(K−1)/2` pairs, with worst-case edge-pair work for nearby polygons. The plan keeps both instance byte strings and geometry for selected copies. Projection parses and serializes the output and uses `O(M log M)` stable ordering for `M` certificate rows, with linear extra space in the decoded certificate and output geometry. These are operation and allocation bounds, without solver timing measurements.
++
++The fixture uses two wall checks and one lock-pair check. Its source is 286 bytes, cold instance 449 bytes, locked instance 614 bytes, synthetic certificate 443 bytes, and projected output 556 bytes.
++
++For future selection, D6 can report, per verified-source placement, which rare remaining piece types gain sampled insertion sites if the placement is left movable, its effect on the largest free strips, and its clearance slack and stability across independently verified incumbents. The destination also needs projected eligibility and per-type movable counts at the proposed target. D6's current insertion probes are search-time AABB proxies for unresolved pieces. Recompute any probes used for selection on the verified layout, use stable placement correspondence, and treat their blocker sets and coverage as ranking inputs. The native instance encodes only the chosen locks. Destination feedback should distinguish a missing or changed lock marker, an invalid complete certificate, and an independently verified gain under the matched budget.
+diff --git a/src/adagraph_nest/r07/v06_packing_locks.py b/src/adagraph_nest/r07/v06_packing_locks.py
+new file mode 100644
+index 0000000..146b403
+--- /dev/null
++++ b/src/adagraph_nest/r07/v06_packing_locks.py
+@@ -0,0 +1,170 @@
++"""Offline, single-sheet prototype for selective PackingSolver hard locks."""
++
++from dataclasses import dataclass
++from decimal import Decimal
++from fractions import Fraction
++import json
++import math
++
++from .bounds import judge_model_bounds
++from .native_engines import _zero_angle_half_turns
++from .packing_direct import MAX_CERTIFICATE_BYTES, complete_candidate, fixed_sheet_instance
++from .problem import MAX_OUTPUT_BYTES, ContractError, Placement, Point, Problem, _read_object, parse_output, serialize
++from .search_geometry import SearchGeometry, TransformedShape
++from .state import GeometryPolicy
++from .verifier import verify_bytes
++
++_CARDINAL = ((1, 0), (0, 1), (-1, 0), (0, -1))
++
++
++@dataclass(frozen=True, slots=True)
++class PackingLock:
++    source_index: int
++    type_index: int
++    translation: tuple[int | float, int | float]
++    degrees: int
++    placement: Placement
++
++
++@dataclass(frozen=True, slots=True)
++class PackingLockPlan:
++    problem_digest: str
++    source_sha256: str
++    source_k: int
++    target_k: int
++    cold_instance: bytes
++    locked_instance: bytes
++    locks: tuple[PackingLock, ...]
++    free_copies: tuple[int, ...]
++
++
++def _encode(data: dict) -> bytes:
++    return json.dumps(data, separators=(",", ":"), allow_nan=False).encode("ascii")
++
++
++def _exact_number(number: Fraction) -> int | float:
++    try:
++        native = float(number)
++    except OverflowError as exc:
++        raise ContractError("lock coordinate exceeds binary64 range") from exc
++    if not math.isfinite(native) or native != number or Fraction(repr(native)) != number:
++        raise ContractError("lock coordinate is not exact in native JSON")
++    return number.numerator if number.denominator == 1 else native
++
++
++def _lock_pose(original: tuple[Point, ...] | None, placement: Placement) -> tuple[Point, int]:
++    if original is None:
++        assert placement.center is not None
++        return placement.center, 0
++    vertices = placement.vertices
++    assert vertices is not None
++    for quarter, (c, s) in enumerate(_CARDINAL):
++        rotated = tuple((c * x - s * y, s * x + c * y) for x, y in original)
++        tx, ty = vertices[0][0] - rotated[0][0], vertices[0][1] - rotated[0][1]
++        if vertices == tuple((x + tx, y + ty) for x, y in rotated):
++            return (tx, ty), quarter * 90
++    raise ContractError("lock requires an exact cardinal pose in original vertex order")
++
++
++def encode_lock_plan(
++    problem: Problem, *, target_k: int, source_bytes: bytes, lock_indices: tuple[int, ...],
++) -> PackingLockPlan:
++    """Recheck the source and lock selected indices of its exact placements array."""
++    if type(target_k) is not int or not 0 < target_k <= judge_model_bounds(problem).upper:
++        raise ContractError("lock target must be within the local bound")
++    source = verify_bytes(problem, source_bytes)
++    if source.verdict != "VALID" or source.n is None or not 0 < source.n <= target_k:
++        raise ContractError("lock source must be a complete verified layout at or below the target")
++    placements = parse_output(problem, source_bytes)
++    quota = [target_k * piece.quantity for piece in problem.pieces]
++    if (not 0 < len(lock_indices) < sum(quota)
++            or any(type(i) is not int or not 0 <= i < len(placements) for i in lock_indices)
++            or len(set(lock_indices)) != len(lock_indices)):
++        raise ContractError("select distinct source indices and leave at least one movable copy")
++    cold = fixed_sheet_instance(problem, target_k)
++    instance = json.loads(cold)
++    native_locks = []
++    locks = []
++    shapes = []
++    geometry = SearchGeometry(problem, GeometryPolicy("sheet", (0, 0, problem.L, problem.W)))
++    for index in sorted(lock_indices):
++        placement = placements[index]
++        piece = problem.pieces[placement.type_index]
++        radius = piece.radius or 0
++        if placement.center is not None:
++            points = (placement.center,)
++        else:
++            assert placement.vertices is not None
++            points = placement.vertices
++        translation, angle = _lock_pose(piece.vertices, placement)
++        # Match the actual numbers emitted for the input shape, native lock
++        # origin, and output coordinates. Keep only lossless conversions.
++        for x, y in (*points, *(piece.vertices or ())):
++            _exact_number(x)
++            _exact_number(y)
++        x, y = map(_exact_number, translation)
++        xs, ys = zip(*points)
++        box = min(xs) - radius, min(ys) - radius, max(xs) + radius, max(ys) + radius
++        shape = TransformedShape(points, radius, box, Fraction(0), box, Fraction(0))
++        if geometry.wall(shape) != "COMPATIBLE" or any(
++            geometry.relation(other, shape) != "COMPATIBLE" for other in shapes
++        ):
++            raise ContractError("selected locks lack strict sheet clearance")
++        shapes.append(shape)
++        quota[placement.type_index] -= 1
++        native_locks.append({
++            "item_type_id": placement.type_index, "bl_corner": {"x": x, "y": y},
++            "angle": angle, "mirror": False,
++        })
++        locks.append(PackingLock(index, placement.type_index, (x, y), angle, placement))
++    instance["bin_types"][0]["fixed_items"] = native_locks
++    return PackingLockPlan(problem.problem_digest, source.byte_sha256, source.n, target_k, cold,
++                           _encode(instance), tuple(locks), tuple(quota))
++
++
++def project_locked_certificate(problem: Problem, plan: PackingLockPlan, certificate: bytes) -> bytes:
++    """Require the marked locks unchanged and project one complete unverified candidate."""
++    if problem.problem_digest != plan.problem_digest:
++        raise ContractError("lock plan belongs to a different problem")
++    poses = complete_candidate(problem, plan.target_k, certificate)
++    data = _read_object(certificate, MAX_CERTIFICATE_BYTES)
++    bin_row = data["bins"][0]
++    if type(bin_row["id"]) is not int or type(bin_row["copies"]) is not int:
++        raise ContractError("locked certificate requires an integral bin id and copy count")
++    rows = bin_row["items"]
++    retained = {}
++    seen = set()
++    for index, row in enumerate(rows):
++        if "fixed_item_pos" not in row:
++            continue
++        slot = row["fixed_item_pos"]
++        if type(slot) is not int or not 0 <= slot < len(plan.locks) or slot in seen:
++            raise ContractError("unknown or duplicate fixed item position")
++        lock = plan.locks[slot]
++        seen.add(slot)
++        rigid_fields = (row["x"], row["y"], row["angle"])
++        if (row["id"] != lock.type_index or row["mirror"] is not False
++                or any(type(value) not in (int, Decimal) for value in rigid_fields)
++                or rigid_fields != (*lock.translation, lock.degrees)):
++            raise ContractError("certificate changed a locked placement")
++        retained[index] = lock.placement
++    if len(seen) != len(plan.locks):
++        raise ContractError("certificate omitted a planned lock")
++
++    # The wire serializer assigns new kits by type. Preserve the exact source
++    # geometry for marked copies while keeping that quota assignment.
++    output = json.loads(serialize(problem, _zero_angle_half_turns(problem, poses)))
++    order = sorted(range(len(poses)), key=lambda i: poses[i].type_index)
++    for row, index in zip(output["placements"], order, strict=True):
++        placement = retained.get(index)
++        if placement is None:
++            continue
++        if placement.vertices is not None:
++            row["vertices"] = [[_exact_number(x), _exact_number(y)] for x, y in placement.vertices]
++        else:
++            assert placement.center is not None
++            row["center"] = list(map(_exact_number, placement.center))
++    result = _encode(output)
++    if len(result) > MAX_OUTPUT_BYTES:
++        raise ContractError("projected locked proposal exceeds output limit")
++    return result
+diff --git a/tests/r07/test_v06_packing_locks.py b/tests/r07/test_v06_packing_locks.py
+new file mode 100644
+index 0000000..e759ab9
+--- /dev/null
++++ b/tests/r07/test_v06_packing_locks.py
+@@ -0,0 +1,129 @@
++from fractions import Fraction
++from hashlib import sha256
++import json
++
++import pytest
++
++from adagraph_nest.r07 import v06_packing_locks as locks
++from adagraph_nest.r07.packing_direct import fixed_sheet_instance
++from adagraph_nest.r07.problem import ContractError, parse, parse_output
++from adagraph_nest.r07.verifier import verify_bytes
++
++
++PROBLEM = parse(b'{"L":6000,"W":1500,"pieces":[{"id":"L","quantity":2,'
++                b'"vertices":[[7,11],[27,11],[27,16],[12,16],[12,31],[7,31]]},'
++                b'{"id":"disk","quantity":1,"radius":3}]}')
++
++# Vertex 0 after rotation is (89, 57), but the rotated bbox starts at (69, 57).
++# The pinned native transform instead translates the rotated origin by (100, 50).
++ROTATED_L = [[89, 57], [89, 77], [84, 77], [84, 62], [69, 62], [69, 57]]
++SOURCE = json.dumps({"placements": [
++    {"set_id": 7, "piece_id": "disk", "center": [160.5, 80]},
++    {"set_id": 7, "piece_id": "L", "vertices": ROTATED_L},
++    {"set_id": 7, "piece_id": "L", "vertices": [[17, 21], [37, 21], [37, 26], [22, 26], [22, 41], [17, 41]]},
++]}).encode()
++
++
++def _plan():
++    return locks.encode_lock_plan(PROBLEM, target_k=2, source_bytes=SOURCE, lock_indices=(1, 0))
++
++
++def _item(item_type, x, y, angle=0, **extra):
++    return dict(id=item_type, x=x, y=y, angle=angle, mirror=False, **extra)
++
++
++def _certificate():
++    return {"bins": [{"id": 0, "copies": 1, "items": [
++        _item(0, 10, 10), _item(0, 230, 20),
++        _item(0, 100, 50, 90, fixed_item_pos=1),
++        _item(1, 350, 90), _item(1, 160.5, 80, fixed_item_pos=0), _item(0, 400, 30),
++    ]}]}
++
++
++def test_exact_selective_locks_match_native_frame_and_cold_quota():
++    plan = _plan()
++    assert plan.source_k == 1 and plan.source_sha256 == sha256(SOURCE).hexdigest()
++    assert [lock.source_index for lock in plan.locks] == [0, 1]
++    assert plan.free_copies == (3, 1)  # Full quotas stay 4 L and 2 disks.
++    locked = json.loads(plan.locked_instance)
++    assert locked["bin_types"][0].pop("fixed_items") == [
++        {"item_type_id": 1, "bl_corner": {"x": 160.5, "y": 80}, "angle": 0, "mirror": False},
++        {"item_type_id": 0, "bl_corner": {"x": 100, "y": 50}, "angle": 90, "mirror": False},
++    ]
++    assert locked == json.loads(plan.cold_instance)
++    assert plan.cold_instance == fixed_sheet_instance(PROBLEM, 2)
++    assert [item["copies"] for item in locked["item_types"]] == [4, 2]
++
++    result = locks.project_locked_certificate(PROBLEM, plan, json.dumps(_certificate()).encode())
++    token = verify_bytes(PROBLEM, result)
++    assert (token.verdict, token.n) == ("VALID", 2)
++    retained_disk, retained_polygon, _ = parse_output(PROBLEM, SOURCE)
++    placements = parse_output(PROBLEM, result)
++    assert [record.type_index for record in placements] == [0, 0, 0, 0, 1, 1]
++    assert placements[2].vertices == retained_polygon.vertices
++    assert placements[5].center == retained_disk.center
++
++
++@pytest.mark.parametrize("edit", [
++    {"x": 99}, {"angle": 0}, {"mirror": True}, {"fixed_item_pos": True}, {"fixed_item_pos": 0},
++    {"fixed_item_pos": 2},
++])
++def test_projection_rejects_changed_or_unbound_lock_fields(edit):
++    data = _certificate()
++    data["bins"][0]["items"][2].update(edit)
++    with pytest.raises(ContractError):
++        locks.project_locked_certificate(PROBLEM, _plan(), json.dumps(data).encode())
++
++
++def test_rounding_cannot_turn_a_changed_lock_into_the_expected_coordinate():
++    data = json.dumps(_certificate()).encode().replace(b'"x": 100', b'"x": 100.00000000000000001')
++    with pytest.raises(ContractError, match="changed"):
++        locks.project_locked_certificate(PROBLEM, _plan(), data)
++
++
++def test_missing_marker_wrong_bin_and_quota_are_rejected():
++    plan = _plan()
++    missing = _certificate()
++    del missing["bins"][0]["items"][2]["fixed_item_pos"]
++    wrong_bin = _certificate()
++    wrong_bin["bins"][0]["copies"] = True
++    incomplete = _certificate()
++    incomplete["bins"][0]["items"].pop()
++    for data in (missing, wrong_bin, incomplete):
++        with pytest.raises(ContractError):
++            locks.project_locked_certificate(PROBLEM, plan, json.dumps(data).encode())
++
++
++def test_lock_retention_alone_does_not_validate_movable_copies():
++    data = _certificate()
++    data["bins"][0]["items"][-1].update(x=10, y=10)  # Overlap with another movable copy.
++    result = locks.project_locked_certificate(PROBLEM, _plan(), json.dumps(data).encode())
++    assert verify_bytes(PROBLEM, result).verdict == "INVALID"
++
++
++@pytest.mark.parametrize("indices", [(), (1, 1), (True, 1), (3,)])
++def test_rejects_invalid_source_indices(indices):
++    with pytest.raises(ContractError, match="indices"):
++        locks.encode_lock_plan(PROBLEM, target_k=2, source_bytes=SOURCE, lock_indices=indices)
++
++
++def test_source_is_reverified_and_nonexact_geometry_is_never_snapped():
++    invalid = SOURCE.replace(b"160.5", b"9000")
++    with pytest.raises(ContractError, match="verified"):
++        locks.encode_lock_plan(PROBLEM, target_k=2, source_bytes=invalid, lock_indices=(1,))
++    inexact = SOURCE.replace(b"[89, 77]", b"[89.00000001, 77]")
++    assert verify_bytes(PROBLEM, inexact).verdict == "VALID"
++    with pytest.raises(ContractError, match="exact cardinal pose"):
++        locks.encode_lock_plan(PROBLEM, target_k=2, source_bytes=inexact, lock_indices=(1,))
++
++
++def test_verifier_tolerance_does_not_authorize_nominally_conflicting_locks():
++    problem = parse(b'{"L":6000,"W":1500,"pieces":[{"id":"disk","quantity":2,"radius":1}]}')
++    first, second = (10, 10), (12.9990234375, 10.0765380859375)
++    assert sum((Fraction(a) - Fraction(b)) ** 2 for a, b in zip(first, second)) < 9
++    raw = json.dumps({"placements": [
++        {"set_id": 1, "piece_id": "disk", "center": center} for center in (first, second)
++    ]}).encode()
++    assert verify_bytes(problem, raw).verdict == "VALID"
++    with pytest.raises(ContractError, match="strict sheet clearance"):
++        locks.encode_lock_plan(problem, target_k=2, source_bytes=raw, lock_indices=(0, 1))

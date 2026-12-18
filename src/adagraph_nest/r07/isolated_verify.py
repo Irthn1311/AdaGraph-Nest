@@ -43,11 +43,13 @@ def _read_token(path: Path) -> VerifyResult:
 
 
 class IsolatedVerifier:
-    def __init__(self, problem_path: Path, sandbox: Path, memory_bytes: int, *, profile_phases: bool = False):
+    def __init__(self, problem_path: Path, sandbox: Path, memory_bytes: int, *, profile_phases: bool = False,
+                 affinity_mask: int | None = None):
         self.problem_path = problem_path
         self.sandbox = sandbox
         self.memory_bytes = memory_bytes
         self.profile_phases = profile_phases
+        self.affinity_mask = affinity_mask
         self._next = 1
 
     def __call__(self, problem: Problem, raw: bytes, limit: int, deadline: float) -> VerifyResult:
@@ -70,6 +72,7 @@ class IsolatedVerifier:
             result = run_invocation(
                 argv, cwd=trial, stdout_path=token_path, stderr_path=trial / "verifier.stderr",
                 wall_seconds=remaining, job_memory_limit_bytes=self.memory_bytes,
+                **({"job_affinity_mask": self.affinity_mask} if self.affinity_mask is not None else {}),
             )
         (trial / "invocation.json").write_text(
             json.dumps({**asdict(result), "deadline_met": result.deadline_met}, indent=2), encoding="utf-8",

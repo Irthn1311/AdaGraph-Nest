@@ -1,0 +1,578 @@
+diff --git a/src/adagraph_nest/r07/v06_host.py b/src/adagraph_nest/r07/v06_host.py
+index b5e083e..20784c8 100644
+--- a/src/adagraph_nest/r07/v06_host.py
++++ b/src/adagraph_nest/r07/v06_host.py
+@@ -19,6 +19,19 @@ class Core:
+         return self.mask & -self.mask
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class LogicalSlot:
++    mask: int
++    logical_cpu_index: int
++    group: int
++    core_class: str
++    efficiency_class: int
++    physical_core_index: int
++    physical_core_mask: int
++    sibling_index: int
++    smt_sibling_mask: int
++
++
+ class _MemoryStatus(C.Structure):
+     _fields_ = [("length", W.DWORD), ("load", W.DWORD)] + [
+         (name, C.c_ulonglong) for name in ("physical", "available", "commit", "commit_available",
+@@ -77,7 +90,7 @@ def _parse_core_records(raw: bytes, pointer_size: int) -> tuple[Core, ...]:
+     return tuple(sorted(records, key=lambda entry: (entry.group, entry.mask)))
+ 
+ 
+-def topology() -> tuple[Core, ...]:
++def _core_topology() -> tuple[tuple[Core, ...], int]:
+     kernel = _windows()
+     query = kernel.GetLogicalProcessorInformationEx
+     query.argtypes = (C.c_int, C.c_void_p, C.POINTER(W.DWORD))
+@@ -100,8 +113,42 @@ def topology() -> tuple[Core, ...]:
+     mask.restype = W.BOOL
+     if not mask(current(), C.byref(allowed), C.byref(system)):
+         raise C.WinError(C.get_last_error())
+-    return tuple(Core(core.efficiency_class, core.group, core.mask & allowed.value)
+-                 for core in cores if core.mask & allowed.value)
++    return cores, allowed.value
++
++
++def topology() -> tuple[Core, ...]:
++    cores, allowed = _core_topology()
++    return tuple(Core(core.efficiency_class, core.group, core.mask & allowed)
++                 for core in cores if core.mask & allowed)
++
++
++def logical_slots(masks: tuple[int, ...]) -> tuple[LogicalSlot, ...]:
++    """Map explicit CPUs to their full physical cores in the supplied slot order."""
++    cores, allowed = _core_topology()
++    classes = sorted({core.efficiency_class for core in cores})
++    labels = dict.fromkeys(classes, "intermediate")
++    if len(classes) == 1:
++        labels[classes[0]] = "uniform"
++    else:
++        labels[classes[0]] = "efficiency"
++        labels[classes[-1]] = "performance"
++
++    seen = set()
++    slots = []
++    for mask in masks:
++        if type(mask) is not int or mask <= 0 or mask & (mask - 1):
++            raise ValueError("each slot mask must select exactly one logical CPU")
++        if mask in seen:
++            raise ValueError(f"duplicate logical CPU slot mask: {mask:#x}")
++        matches = [(index, core) for index, core in enumerate(cores) if core.mask & mask]
++        if not allowed & mask or len(matches) != 1:
++            raise ValueError(f"slot mask {mask:#x} is not one detected and available logical CPU")
++        index, core = matches[0]
++        slots.append(LogicalSlot(mask, mask.bit_length() - 1, core.group,
++                                 labels[core.efficiency_class], core.efficiency_class, index,
++                                 core.mask, (core.mask & (mask - 1)).bit_count(), core.mask ^ mask))
++        seen.add(mask)
++    return tuple(slots)
+ 
+ 
+ def inventory() -> dict:
+diff --git a/src/adagraph_nest/r07/v06_parallel.py b/src/adagraph_nest/r07/v06_parallel.py
+index a8f6910..34dc527 100644
+--- a/src/adagraph_nest/r07/v06_parallel.py
++++ b/src/adagraph_nest/r07/v06_parallel.py
+@@ -1,4 +1,4 @@
+-"""Resumable, physical-core-pinned execution of R0.7 benchmark manifests."""
++"""Resumable, CPU-pinned execution of R0.7 benchmark manifests."""
+ 
+ import argparse
+ from collections import Counter, deque
+@@ -18,7 +18,7 @@ from tempfile import NamedTemporaryFile
+ import time
+ 
+ from . import benchmark as bench, problem, verifier
+-from .v06_host import cpu_times, memory_status, topology
++from .v06_host import cpu_times, logical_slots, memory_status, topology
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -94,18 +94,24 @@ def _exclusive(lock_path):
+             msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+ 
+ 
+-def _plans(cases, seeds, arms, order, slot_count, manifest_digest):
++def _plans(cases, seeds, arms, order, slot_count, manifest_digest, *, slot_by_case=None):
+     schedule, runs = [], []
+     blocks = bench._ordered_blocks(cases, seeds, arms, order)
+     if order and order["strategy"] == "counterbalance":
+         first = blocks[0][2]
+     else:
+         first = None
++    slot_block_counts = Counter()
+     for block, (case, seed, assigned) in enumerate(blocks):
+-        wave, slot = divmod(block, slot_count)
++        if slot_by_case is None:
++            slot_block_index, slot = divmod(block, slot_count)
++        else:
++            slot = slot_by_case[case.id]
++            slot_block_index = slot_block_counts[slot]
++            slot_block_counts[slot] += 1
+         if first:
+-            # Cycle arm position separately on each physical core.
+-            offset = (wave + slot) % len(arms)
++            # Cycle arm position separately on each CPU slot.
++            offset = (slot_block_index + slot) % len(arms)
+             assigned = first[offset:] + first[:offset]
+         schedule.append({"case_id": case.id, "seed": seed, "arm_ids": [arm.id for arm in assigned], "cpu_slot": slot})
+         for arm in assigned:
+@@ -186,7 +192,8 @@ def _failure(run, attempt, status, diagnostic):
+             "completed_utc": datetime.now(timezone.utc).isoformat()}
+ 
+ 
+-def _run(root, run, attempt, attempt_dir, budget, seconds, recheck, affinity, efficiency, retries_used, workers, active):
++def _run(root, run, attempt, attempt_dir, budget, seconds, recheck, affinity, efficiency, retries_used, workers, active,
++         admission=None):
+     try:
+         row = bench._run_case(root, run.index, run.case, run.seed, run.arm,
+                               budget | {"job_affinity_mask": affinity}, seconds,
+@@ -198,6 +205,8 @@ def _run(root, run, attempt, attempt_dir, budget, seconds, recheck, affinity, ef
+     row.update(run_id=run.run_id, attempt=attempt, block=run.block, cpu_slot=run.slot,
+                workers_requested=workers, concurrent_invocations_at_admission=active,
+                efficiency_class=efficiency, completed_utc=datetime.now(timezone.utc).isoformat())
++    if admission is not None:
++        row["calibration_admission"] = admission
+     if row["status"] == "runner_error" and row.get("pid") is None and row["cleanup_confirmed"]:
+         row["status"] = "infrastructure_error"
+     if row["status"] == "infrastructure_error" and retries_used < 1:
+@@ -222,7 +231,8 @@ def _status(terminal, total, cases, initial, start, elapsed_cpu, active, *, stat
+             "updated_utc": datetime.now(timezone.utc).isoformat()}
+ 
+ 
+-def _execute(checkpoint, runs, slots, workers, budget, seconds, recheck, reserve, min_disk, session_seconds, acknowledge_cleanup):
++def _execute(checkpoint, runs, slots, workers, budget, seconds, recheck, reserve, min_disk, session_seconds,
++             acknowledge_cleanup, *, calibration_slots=(), admission_memory_bytes=None):
+     root = checkpoint.root
+     done = {row["run"]: row for row in checkpoint.restore(runs)}
+     if not acknowledge_cleanup and any(not row["cleanup_confirmed"] or row["external_recheck_cleanup_confirmed"] is False
+@@ -232,7 +242,9 @@ def _execute(checkpoint, runs, slots, workers, budget, seconds, recheck, reserve
+     queues = [deque(run for run in runs if run.slot == slot and run.index not in done) for slot in range(len(slots))]
+     used = Counter(index for index, in checkpoint.db.execute("SELECT run FROM attempts WHERE json_extract(row,'$.status')='infrastructure_retry'"))
+     initial, started, host_cpu = len(done), time.monotonic(), cpu_times()
+-    cap = max(budget["job_memory_limit_bytes"], recheck["memory_bytes"])
++    per_invocation = (admission_memory_bytes if admission_memory_bytes is not None
++                      else max(budget["job_memory_limit_bytes"], recheck["memory_bytes"]))
++    slot_mapping = tuple(asdict(slot) for slot in calibration_slots)
+     running = {}
+     abort = False
+     last_update = -float("inf")
+@@ -247,15 +259,23 @@ def _execute(checkpoint, runs, slots, workers, budget, seconds, recheck, reserve
+             if not abort and not pausing and disk_ok:
+                 busy = {run.slot for run in running.values()}
+                 for slot, queue in enumerate(queues):
+-                    if len(running) == workers or remaining_ram < reserve + (len(running) + 1) * cap:
++                    if len(running) == workers or remaining_ram < reserve + (len(running) + 1) * per_invocation:
+                         break
+                     if not queue or slot in busy:
+                         continue
+                     run = queue.popleft()
+                     attempt = checkpoint.claim(run)
+                     mask, efficiency = slots[slot]
++                    admission = None
++                    if slot_mapping:
++                        admission = {
++                            "cpu": slot_mapping[slot], "memory_bytes_per_invocation": per_invocation,
++                            "physical_available_bytes": available["available_bytes"],
++                            "commit_available_bytes": available["commit_available_bytes"],
++                        }
+                     future = pool.submit(_run, root, run, attempt, checkpoint.location(run.index, attempt),
+-                                         budget, seconds, recheck, mask, efficiency, used[run.index], workers, len(running) + 1)
++                                         budget, seconds, recheck, mask, efficiency, used[run.index], workers,
++                                         len(running) + 1, admission)
+                     running[future] = run
+             if not abort and not pausing and not disk_ok:
+                 state = "waiting_disk"
+@@ -289,18 +309,33 @@ def _execute(checkpoint, runs, slots, workers, budget, seconds, recheck, reserve
+ 
+ 
+ def run_benchmark(manifest, output, *, profile, workers, slots_count, core_class, host_lock,
+-                  reserve_bytes=1 << 30, min_disk_bytes=8 << 30, acknowledge_cleanup=False, session_seconds=None):
++                  reserve_bytes=1 << 30, min_disk_bytes=8 << 30, acknowledge_cleanup=False, session_seconds=None,
++                  slot_masks=None, admission_memory_bytes=None):
+     manifest = manifest.resolve(strict=True)
+     output = output.resolve()
+-    cores = topology()
+-    classes = sorted({core.efficiency_class for core in cores})
+-    tier = classes[-1] if core_class == "performance" else classes[0]
+-    eligible = [core for core in cores if core.efficiency_class == tier]
+-    if not 1 <= workers <= slots_count <= len(eligible) or core_class not in ("performance", "efficiency"):
+-        raise ValueError(f"requested slots/workers exceed {len(eligible)} physical cores of one Windows efficiency class")
+-    if profile not in ("controlled", "throughput") or (profile == "controlled" and workers != 1):
++    if profile not in ("controlled", "throughput"):
++        raise ValueError("unknown benchmark profile")
++    if profile == "controlled" and workers != 1:
+         raise ValueError("controlled measurements require one active invocation")
+-    slots = [(core.one_thread, core.efficiency_class) for core in eligible[:slots_count]]
++    capacity_extension = slot_masks is not None or admission_memory_bytes is not None
++    if capacity_extension and profile != "throughput":
++        raise ValueError("calibration capacity flags require the throughput profile")
++    calibration_slots = ()
++    if slot_masks is not None:
++        if not 1 <= workers <= slots_count == len(slot_masks):
++            raise ValueError("supply one explicit mask per slot and 1 <= workers <= slots")
++        calibration_slots = logical_slots(slot_masks)
++        slots = [(slot.mask, slot.efficiency_class) for slot in calibration_slots]
++    else:
++        cores = topology()
++        classes = sorted({core.efficiency_class for core in cores})
++        tier = classes[-1] if core_class == "performance" else classes[0]
++        eligible = [core for core in cores if core.efficiency_class == tier]
++        if not 1 <= workers <= slots_count <= len(eligible) or core_class not in ("performance", "efficiency"):
++            raise ValueError(f"requested slots/workers exceed {len(eligible)} physical cores of one Windows efficiency class")
++        slots = [(core.one_thread, core.efficiency_class) for core in eligible[:slots_count]]
++        if admission_memory_bytes is not None:
++            calibration_slots = logical_slots(tuple(mask for mask, _ in slots))
+     with _exclusive(host_lock.resolve()), _exclusive(output / ".coordinator.lock"):
+         progress = output / "progress.json"
+         if progress.exists() and json.loads(progress.read_bytes())["status"] == "aborted_cleanup_unconfirmed" and not acknowledge_cleanup:
+@@ -309,14 +344,38 @@ def run_benchmark(manifest, output, *, profile, workers, slots_count, core_class
+         data, seeds, cases, arms, budget, seconds, recheck = bench._read_manifest(raw, manifest.parent)
+         if budget["job_affinity_mask"] is not None or budget["job_memory_limit_bytes"] is None:
+             raise ValueError("parallel manifest requires an explicit memory limit and no fixed job affinity")
++        if admission_memory_bytes is not None and (type(admission_memory_bytes) is not int
++                                                   or not 0 < admission_memory_bytes < budget["job_memory_limit_bytes"]):
++            raise ValueError("admission memory must be positive and below the solver job memory limit")
++        slot_by_case = None
++        metadata = data.get("dataset_metadata", {})
++        if "capacity_slot_by_case" in metadata:
++            if slot_masks is None:
++                raise ValueError("dataset_metadata.capacity_slot_by_case requires explicit --slot-masks")
++            case_masks = metadata["capacity_slot_by_case"]
++            if not isinstance(case_masks, dict) or case_masks.keys() != {case.id for case in cases}:
++                raise ValueError("dataset_metadata.capacity_slot_by_case must map exactly the manifest case IDs")
++            slot_by_mask = {mask: index for index, (mask, _) in enumerate(slots)}
++            if any(type(mask) is not int or mask not in slot_by_mask for mask in case_masks.values()):
++                raise ValueError("dataset_metadata.capacity_slot_by_case values must be integer masks from --slot-masks")
++            slot_by_case = {case_id: slot_by_mask[mask] for case_id, mask in case_masks.items()}
+         dig = sha256(raw).hexdigest()
+-        blocks, schedule, runs = _plans(cases, seeds, arms, data.get("order"), slots_count, dig)
++        blocks, schedule, runs = _plans(cases, seeds, arms, data.get("order"), slots_count, dig, slot_by_case=slot_by_case)
+         code = bench._code_provenance(data.get("code_commit"))
+         if code["r07_source_dirty"] is not False:
+             raise ValueError("parallel campaign requires an observed clean harness checkout")
+         bound_profile = {"profile": profile, "core_class": core_class, "slots": slots,
+                          "reserve_bytes": reserve_bytes, "minimum_free_disk_bytes": min_disk_bytes,
+                          "order_version": "counterbalanced-per-slot-v1"}
++        if calibration_slots:
++            bound_profile.update(
++                capacity_extension="calibration", core_class="explicit" if slot_masks is not None else core_class,
++                logical_slots=[asdict(slot) for slot in calibration_slots],
++                workers_requested=workers, admission_memory_bytes=admission_memory_bytes,
++                admission_guard="min_physical_and_commit_available",
++            )
++        if slot_by_case is not None:
++            bound_profile.update(capacity_slot_by_case=case_masks, order_version="counterbalanced-case-affinity-per-slot-v1")
+         provenance = {"version": 1, "manifest_path": str(manifest), "manifest_sha256": dig, "dataset": data["dataset"],
+                       "setup": data["setup"], "budget": budget, "external_recheck_budget": recheck,
+                       "solver_seconds": seconds, "contract": problem.CONTRACT_VERSION, "model_id": verifier.MODEL_ID,
+@@ -331,7 +390,8 @@ def run_benchmark(manifest, output, *, profile, workers, slots_count, core_class
+         checkpoint = Checkpoint(output)
+         try:
+             done, summary = _execute(checkpoint, runs, slots, workers, budget, seconds, recheck,
+-                                     reserve_bytes, min_disk_bytes, session_seconds, acknowledge_cleanup)
++                                     reserve_bytes, min_disk_bytes, session_seconds, acknowledge_cleanup,
++                                     calibration_slots=calibration_slots, admission_memory_bytes=admission_memory_bytes)
+             _write(output / "progress.json", summary)
+             scores = {}
+             for row in done.values():
+@@ -345,6 +405,14 @@ def run_benchmark(manifest, output, *, profile, workers, slots_count, core_class
+             checkpoint.db.close()
+ 
+ 
++def _parse_slot_masks(value):
++    try:
++        return tuple(int(part, 16 if part.lower().startswith("0x") else 10)
++                     for part in (item.strip() for item in value.split(",")))
++    except ValueError as exc:
++        raise argparse.ArgumentTypeError("supply comma-separated decimal or 0x-prefixed masks") from exc
++
++
+ def main():
+     cli = argparse.ArgumentParser(description=__doc__)
+     cli.add_argument("manifest", type=Path)
+@@ -352,7 +420,12 @@ def main():
+     cli.add_argument("--profile", choices=("controlled", "throughput"), required=True)
+     cli.add_argument("--workers", type=int, required=True)
+     cli.add_argument("--slots", type=int, required=True)
+-    cli.add_argument("--core-class", choices=("performance", "efficiency"), default="performance")
++    cli.add_argument("--core-class", choices=("performance", "efficiency"), default="performance",
++                     help="Windows efficiency tier for automatic slot selection")
++    cli.add_argument("--slot-masks", type=_parse_slot_masks,
++                     help="throughput calibration: ordered, comma-separated single-CPU masks (decimal or hex)")
++    cli.add_argument("--admission-memory-bytes", type=int,
++                     help="throughput calibration: per-invocation reservation below the solver job memory limit")
+     cli.add_argument("--host-lock", type=Path, required=True)
+     cli.add_argument("--acknowledge-cleanup-audit", action="store_true")
+     cli.add_argument("--session-seconds", type=float, help="stop admitting new runs after this elapsed interval and drain")
+@@ -361,7 +434,8 @@ def main():
+         cli.error("session-seconds must be positive and finite")
+     summary = run_benchmark(args.manifest, args.output, profile=args.profile, workers=args.workers,
+                             slots_count=args.slots, core_class=args.core_class, host_lock=args.host_lock,
+-                            acknowledge_cleanup=args.acknowledge_cleanup_audit, session_seconds=args.session_seconds)
++                            acknowledge_cleanup=args.acknowledge_cleanup_audit, session_seconds=args.session_seconds,
++                            slot_masks=args.slot_masks, admission_memory_bytes=args.admission_memory_bytes)
+     print(_json(summary), flush=True)
+     return 0 if summary["status"] in ("complete", "paused_session") else 2
+ 
+diff --git a/tests/r07/test_v06_parallel.py b/tests/r07/test_v06_parallel.py
+index b4e9a0e..c754f50 100644
+--- a/tests/r07/test_v06_parallel.py
++++ b/tests/r07/test_v06_parallel.py
+@@ -1,6 +1,7 @@
+ """Exercise affinity, checkpoint recovery, and physical-core counterbalancing."""
+ 
+ from collections import Counter
++from contextlib import contextmanager
+ from hashlib import sha256
+ import json
+ import os
+@@ -10,7 +11,7 @@ from types import SimpleNamespace
+ 
+ import pytest
+ 
+-from adagraph_nest.r07 import runner
++from adagraph_nest.r07 import runner, v06_host, v06_parallel
+ from adagraph_nest.r07.v06_host import topology
+ from adagraph_nest.r07.v06_parallel import Checkpoint, _plans, _write
+ 
+@@ -24,6 +25,213 @@ def test_each_core_counterbalances_arm_order():
+         assert Counter(row["arm_ids"][0] for row in schedule if row["cpu_slot"] == slot) == {"a": 1, "b": 1}
+ 
+ 
++def test_case_pinned_counterbalance_uses_each_slots_own_block_index():
++    cases = [SimpleNamespace(id=name) for name in ("a", "b", "c")]
++    arms = [SimpleNamespace(id=name) for name in ("left", "mid", "right")]
++    order = {"strategy": "counterbalance", "seed": 121}
++    slot_by_case = {"a": 2, "b": 2, "c": 0}
++    _, schedule, runs = _plans(cases, [5, 11, 13], arms, order, 3, "ab" * 32, slot_by_case=slot_by_case)
++    for block, row in enumerate(schedule):
++        assert row["cpu_slot"] == slot_by_case[row["case_id"]]
++        assert {run.slot for run in runs if run.block == block} == {row["cpu_slot"]}
++    for slot, block_count in ((0, 3), (2, 6)):
++        first_arms = [row["arm_ids"][0] for row in schedule if row["cpu_slot"] == slot]
++        assert len(first_arms) == block_count
++        assert Counter(first_arms) == {arm.id: block_count // 3 for arm in arms}
++        assert all(len(set(first_arms[index:index + 3])) == 3 for index in range(0, block_count, 3))
++
++
++@pytest.fixture
++def hybrid_topology(monkeypatch):
++    cores = (
++        v06_host.Core(1, 0, 0x03), v06_host.Core(1, 0, 0x0C), v06_host.Core(1, 0, 0x30),
++        v06_host.Core(0, 0, 0x40), v06_host.Core(0, 0, 0x80),
++    )
++    # The coordinator cannot use CPU 7, although it is visible in the hardware inventory.
++    monkeypatch.setattr(v06_host, "_core_topology", lambda: (cores, 0x7F))
++
++
++def test_explicit_masks_preserve_mixed_core_and_smt_mapping(hybrid_topology, monkeypatch):
++    assert v06_parallel._parse_slot_masks("0x2, 64, 0X1") == (2, 64, 1)
++    sibling, efficiency, primary = v06_host.logical_slots((2, 64, 1))
++    assert [slot.mask for slot in (sibling, efficiency, primary)] == [2, 64, 1]
++    assert (sibling.physical_core_index, sibling.physical_core_mask, sibling.sibling_index) == (0, 3, 1)
++    assert (sibling.core_class, sibling.efficiency_class, sibling.smt_sibling_mask) == ("performance", 1, 1)
++    assert (efficiency.core_class, efficiency.efficiency_class, efficiency.smt_sibling_mask) == ("efficiency", 0, 0)
++    assert (primary.physical_core_index, primary.sibling_index, primary.smt_sibling_mask) == (0, 0, 2)
++    cores, allowed = v06_host._core_topology()
++    monkeypatch.setattr(v06_host, "_core_topology", lambda: (cores, allowed & ~1))
++    assert v06_host.logical_slots((2,)) == (sibling,)
++
++
++@pytest.mark.parametrize(("masks", "message"), [
++    ((1, 1), "duplicate"), ((3,), "exactly one"), ((0,), "exactly one"),
++    ((-2,), "exactly one"), ((True,), "exactly one"), ((128,), "detected and available"),
++    ((256,), "detected and available"),
++])
++def test_explicit_masks_reject_duplicates_and_invalid_cpus(hybrid_topology, masks, message):
++    with pytest.raises(ValueError, match=message):
++        v06_host.logical_slots(masks)
++
++
++@pytest.fixture
++def calibration_manifest(tmp_path):
++    source = b'{"L":6000,"W":1500,"pieces":[{"id":"disk","quantity":1,"radius":1}]}'
++    (tmp_path / "case.json").write_bytes(source)
++    (tmp_path / "fixture.exe").write_bytes(b"never executed")
++    argv = ["fixture.exe", "{input}", "{seed}", "{seconds}"]
++    manifest = tmp_path / "manifest.json"
++    _write(manifest, {
++        "version": 1, "dataset": "synthetic",
++        "setup": {"cache_policy": "fresh", "host_conditions": "mocked", "split_notes": "development only"},
++        "wall_seconds": 4, "solver_seconds": 3, "job_memory_limit_bytes": 768 << 20,
++        "recheck_memory_limit_bytes": 512 << 20,
++        "seeds": [5, 11, 13, 17, 23, 31], "order": {"strategy": "counterbalance", "seed": 121},
++        "cases": [{"id": "disk", "input": "case.json", "split": "development", "family": "disk", "target_k": 1,
++                   "sha256": sha256(source).hexdigest()}],
++        "arms": [{"id": name, "argv": argv} for name in ("a", "b")],
++    })
++    return manifest
++
++
++@pytest.mark.parametrize(("profile", "masks", "reservation", "expected_masks", "expected_concurrent", "case_map"), [
++    ("controlled", None, None, (1, 4, 16), 1, None),
++    ("throughput", (2, 64, 1), None, (2, 64, 1), 1, None),
++    ("throughput", None, 320 << 20, (1, 4, 16), 2, None),
++    ("throughput", (2, 64, 1), 320 << 20, (2, 64, 1), 2, None),
++    ("throughput", (2, 64, 1), 320 << 20, (2, 64, 1), 1, {"disk": 64}),
++])
++def test_capacity_admission_keeps_matched_slots_and_job_caps(
++    tmp_path, monkeypatch, hybrid_topology, calibration_manifest, profile, masks, reservation,
++    expected_masks, expected_concurrent, case_map,
++):
++    output, host_lock = tmp_path / "result", tmp_path / "host.lock"
++    physical_available = (1 << 30) + (800 << 20)
++    active_locks = []
++    if case_map is not None:
++        data = json.loads(calibration_manifest.read_bytes())
++        data["dataset_metadata"] = {"capacity_slot_by_case": case_map}
++        _write(calibration_manifest, data)
++
++    @contextmanager
++    def observe_lock(path):
++        active_locks.append(path)
++        path.parent.mkdir(parents=True, exist_ok=True)
++        try:
++            yield
++        finally:
++            assert active_locks.pop() == path
++
++    def fake_case(_root, index, case, seed, arm, budget, _seconds, recheck, *, attempt_dir):
++        assert active_locks == [host_lock, output / ".coordinator.lock"]
++        assert budget["job_memory_limit_bytes"] == 768 << 20
++        assert recheck["memory_bytes"] == 512 << 20
++        assert budget["job_affinity_mask"] == recheck["affinity_mask"]
++        return {"run": index, "case_id": case.id, "seed": seed, "arm_id": arm.id,
++                "n": 0, "status": "valid", "wa_lower_mm2": "9000000",
++                "wa_upper_mm2": "9000000", "cleanup_confirmed": True, "external_recheck_cleanup_confirmed": True,
++                "requested_job_affinity_mask": budget["job_affinity_mask"]}
++
++    # The coordinator retains its scheduling, receipts and SQLite paths. All invocation work is mocked.
++    # The real manifest parser checks inputs/argv; provenance's clean-tree check is independent.
++    monkeypatch.setattr(v06_parallel, "_exclusive", observe_lock)
++    monkeypatch.setattr(v06_parallel.bench, "_code_provenance", lambda _: {"r07_source_dirty": False})
++    monkeypatch.setattr(v06_parallel.bench, "_run_case", fake_case)
++    monkeypatch.setattr(v06_parallel, "cpu_times", lambda: (0, 1))
++    monkeypatch.setattr(v06_parallel, "memory_status", lambda: {
++        "available_bytes": physical_available, "commit_available_bytes": 16 << 30,
++    })
++    monkeypatch.setattr(v06_parallel.shutil, "disk_usage", lambda _: SimpleNamespace(free=16 << 30))
++    config = dict(profile=profile, workers=1 if profile == "controlled" else 3, slots_count=3,
++                  core_class="performance", host_lock=host_lock, slot_masks=masks, admission_memory_bytes=reservation)
++    summary = v06_parallel.run_benchmark(calibration_manifest, output, **config)
++    assert summary["status"] == "complete" and summary["completed_runs"] == 12
++    schedule = json.loads((output / "schedule.json").read_bytes())
++    rows = [json.loads(line) for line in (output / "runs.jsonl").read_bytes().splitlines()]
++    runtime = json.loads((output / "provenance.json").read_bytes())["runtime_profile"]
++    assert runtime["reserve_bytes"] == 1 << 30
++    assert runtime["minimum_free_disk_bytes"] == 8 << 30
++    assert tuple(slot[0] for slot in runtime["slots"]) == expected_masks
++    assert max(row["concurrent_invocations_at_admission"] for row in rows) == expected_concurrent
++    if case_map is not None:
++        assert runtime["capacity_slot_by_case"] == case_map
++        assert runtime["order_version"] == "counterbalanced-case-affinity-per-slot-v1"
++        assert {row["requested_job_affinity_mask"] for row in rows} == {64}
++    for block, expected in enumerate(schedule):
++        paired = [row for row in rows if row["block"] == block]
++        assert {row["seed"] for row in paired} == {expected["seed"]}
++        assert {row["arm_id"] for row in paired} == set(expected["arm_ids"])
++        assert {row["cpu_slot"] for row in paired} == {expected["cpu_slot"]}
++        assert {row["requested_job_affinity_mask"] for row in paired} == {expected_masks[expected["cpu_slot"]]}
++    if masks is None and reservation is None:
++        assert "capacity_extension" not in runtime
++        assert all("calibration_admission" not in row for row in rows)
++        return
++    assert runtime["capacity_extension"] == "calibration"
++    assert runtime["admission_memory_bytes"] == reservation
++    for row in rows:
++        admission = row["calibration_admission"]
++        assert admission["cpu"] == runtime["logical_slots"][row["cpu_slot"]]
++        assert admission["cpu"]["efficiency_class"] == row["efficiency_class"]
++        assert admission["physical_available_bytes"] == physical_available
++        assert admission["memory_bytes_per_invocation"] == (reservation or (768 << 20))
++    with pytest.raises(ValueError, match="resume binding changed: provenance.json"):
++        v06_parallel.run_benchmark(calibration_manifest, output, **(config | {"workers": 2}))
++    if case_map is not None:
++        data["dataset_metadata"]["capacity_slot_by_case"] = {"disk": 2}
++        _write(calibration_manifest, data)
++        with pytest.raises(ValueError, match="resume binding changed: manifest.json"):
++            v06_parallel.run_benchmark(calibration_manifest, output, **config)
++
++
++@pytest.mark.parametrize(("case_map", "masks", "message"), [
++    ({"disk": 1}, None, "requires explicit --slot-masks"),
++    (None, (1,), "exactly the manifest case IDs"),
++    ({}, (1,), "exactly the manifest case IDs"),
++    ({"disk": 1, "extra": 1}, (1,), "exactly the manifest case IDs"),
++    ({"disk": 2}, (1,), "integer masks from --slot-masks"),
++    ({"disk": True}, (1,), "integer masks from --slot-masks"),
++    ({"disk": "1"}, (1,), "integer masks from --slot-masks"),
++])
++def test_case_slot_map_requires_complete_case_coverage_and_explicit_masks(
++    tmp_path, monkeypatch, hybrid_topology, calibration_manifest, case_map, masks, message,
++):
++    @contextmanager
++    def no_lock(_):
++        yield
++
++    monkeypatch.setattr(v06_parallel, "_exclusive", no_lock)
++    data = json.loads(calibration_manifest.read_bytes())
++    data["dataset_metadata"] = {"capacity_slot_by_case": case_map}
++    _write(calibration_manifest, data)
++    with pytest.raises(ValueError, match=message):
++        v06_parallel.run_benchmark(calibration_manifest, tmp_path / "result", profile="throughput", workers=1,
++                                   slots_count=1, core_class="performance", host_lock=tmp_path / "host.lock",
++                                   slot_masks=masks)
++
++
++@pytest.mark.parametrize(("profile", "masks", "reserve", "message"), [
++    ("controlled", (1,), None, "require the throughput profile"),
++    ("controlled", None, 320 << 20, "require the throughput profile"),
++    ("throughput", (1, 2), None, "one explicit mask per slot"),
++    ("throughput", (1,), 0, "below the solver job memory limit"),
++    ("throughput", (1,), 768 << 20, "below the solver job memory limit"),
++])
++def test_calibration_flag_validation(
++    tmp_path, monkeypatch, hybrid_topology, calibration_manifest, profile, masks, reserve, message,
++):
++    @contextmanager
++    def no_lock(_):
++        yield
++
++    monkeypatch.setattr(v06_parallel, "_exclusive", no_lock)
++    with pytest.raises(ValueError, match=message):
++        v06_parallel.run_benchmark(calibration_manifest, tmp_path / "result", profile=profile, workers=1,
++                                   slots_count=1, core_class="performance", host_lock=tmp_path / "host.lock",
++                                   slot_masks=masks, admission_memory_bytes=reserve)
++    assert not (tmp_path / "result").exists()
++
++
+ def test_resume_reads_atomic_receipt_and_deduplicates_views(tmp_path):
+     runs = [SimpleNamespace(index=1, run_id=sha256(b"x").hexdigest())]
+     checkpoint = Checkpoint(tmp_path)
+@@ -45,8 +253,16 @@ def test_resume_reads_atomic_receipt_and_deduplicates_views(tmp_path):
+ 
+ 
+ @pytest.mark.skipif(os.name != "nt", reason="Windows Job Object affinity")
+-def test_windows_job_child_observes_pinned_affinity(tmp_path):
+-    mask = topology()[0].one_thread
++@pytest.mark.parametrize("smt_sibling", [False, True])
++def test_windows_job_child_observes_pinned_affinity(tmp_path, smt_sibling):
++    cores = topology()
++    mask = cores[0].one_thread
++    if smt_sibling:
++        siblings = next((core.mask ^ core.one_thread for core in cores if core.mask.bit_count() > 1), 0)
++        if not siblings:
++            pytest.skip("no second SMT thread available to this process")
++        mask = siblings & -siblings
++        assert v06_host.logical_slots((mask,))[0].sibling_index > 0
+     code = """
+ import ctypes as c
+ k = c.WinDLL('kernel32', use_last_error=True)

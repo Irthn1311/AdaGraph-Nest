@@ -458,7 +458,8 @@ def _solver_trace(stderr, timeline, result, output_hash, verified_n):
 
 def _external_recheck(case, input_path, run_dir, raw, output_hash, budget):
     started = time.monotonic()
-    check = isolated_verify.IsolatedVerifier(input_path, run_dir, budget["memory_bytes"])
+    check = isolated_verify.IsolatedVerifier(input_path, run_dir, budget["memory_bytes"],
+                                             **({"affinity_mask": budget["affinity_mask"]} if "affinity_mask" in budget else {}))
     verified = None
     try:
         verified = check(case.problem, raw, verifier.DEFAULT_MAX_BYTES, started + budget["seconds"])
@@ -490,8 +491,8 @@ def _external_recheck(case, input_path, run_dir, raw, output_hash, budget):
     return status, diagnostic, verified, resources
 
 
-def _run_case(root, index, case, seed, arm, budget, solver_seconds, recheck_budget):
-    run_dir = root / "runs" / f"{index:06d}"
+def _run_case(root, index, case, seed, arm, budget, solver_seconds, recheck_budget, *, attempt_dir=None):
+    run_dir = attempt_dir or root / "runs" / f"{index:06d}"
     work_dir = run_dir / "work"
     work_dir.mkdir(parents=True)
     input_path = run_dir / "input.json"

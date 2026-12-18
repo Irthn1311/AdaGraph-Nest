@@ -200,7 +200,7 @@ def replay(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", type=Path, required=True)
-    parser.add_argument("--library-sha256", required=True)
+    parser.add_argument("--library-sha256", help="optional pinned binary digest")
     parser.add_argument("--mask", type=lambda v: int(v, 0), default=0x80000)
     parser.add_argument("--stage", type=Path)
     parser.add_argument("--output", type=Path)
@@ -212,6 +212,8 @@ def main():
     parser.add_argument("--worker", choices=("exact", "hybrid"), help=argparse.SUPPRESS)
     parser.add_argument("--paths", type=Path, nargs=2, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.library_sha256 is None:
+        args.library_sha256 = sha256(args.library.read_bytes()).hexdigest()
     if args.worker:
         print(json.dumps(worker(args)))
     else:

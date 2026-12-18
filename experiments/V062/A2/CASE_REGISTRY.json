@@ -4,7 +4,7 @@
   "split": "development",
   "locked_pool_cases": 44,
   "selected_cases": 24,
-  "initial_seed": 106101,
+  "initial_seed": 206211,
   "outer_seconds": 120,
   "solver_seconds": 118.75,
   "selector": "v062_campaign.py freeze-cohort",

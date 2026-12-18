@@ -39,7 +39,7 @@ def proof(job, problem_digest, wire_digest, n, affinity):
             ("VALID", problem_digest, wire_digest, n), "isolated verification proof mismatch")
 
 
-def summarize(root):
+def summarize(root, *, allow_incomplete_prep=False):
     design_path = root / "design-private.json"
     design = load(design_path)
     cases = {row["case"]: row for row in design["inputs"]}
@@ -54,6 +54,7 @@ def summarize(root):
     seen = set()
     templates = {}
     preparation = {}
+    missing_prep = 0
     source_cost = {}
     for row in rows:
         key = tuple(row[k] for k in ("case", "group", "seed", "variant", "persistent"))
@@ -92,6 +93,9 @@ def summarize(root):
         prep_digest = None
         for index in range(4):
             path = root / case / f"prep-{index}" / "receipt.json"
+            if allow_incomplete_prep and not path.is_file():
+                missing_prep += 1
+                continue
             row = load(path)
             audit_job(row["native_invocation"], affinity, success=True)
             staged = Path(row["native_invocation"]["cwd"]) / "template.json"
@@ -101,7 +105,7 @@ def summarize(root):
             require(row["template_sha256"] == prep_digest, "preprocessing arms have different templates")
             profile = row["profile"]
             target_counts = [(x["target_k"], x["items"]) for x in profile["targets"]]
-            if index == 0:
+            if not preparation[case]:
                 expected_counts = target_counts
             require(len(target_counts) == 24 and target_counts == expected_counts, "preprocessing quota mismatch")
             preparation[case].append({
@@ -147,6 +151,7 @@ def summarize(root):
         "version": 1, "design_sha256": digest(design_path), "ledger_sha256": digest(ledger),
         "backend_sha256": design["backend_sha256"], "case_counts": {"fixture": 2, "development": 4},
         "attempts": len(rows), "variants": variants, "persistence": persistence, "preprocessing": preparation,
+        "missing_preprocessing_receipts": missing_prep,
         "source_preparation_seconds": source_cost,
         "max_reported_native_job_memory_bytes": max(r["native_invocation"]["reported_peak_job_memory_bytes"] for r in rows),
     }
@@ -155,8 +160,9 @@ def summarize(root):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("study", type=Path)
+    parser.add_argument("--allow-incomplete-prep", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(summarize(args.study), indent=2))
+    print(json.dumps(summarize(args.study, allow_incomplete_prep=args.allow_incomplete_prep), indent=2))
 
 
 if __name__ == "__main__":

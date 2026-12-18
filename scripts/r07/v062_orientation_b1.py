@@ -5,6 +5,8 @@ from hashlib import sha256
 from itertools import product
 import json
 from pathlib import Path
+import re
+import subprocess
 
 from adagraph_nest.r07.benchmark import _read_manifest
 
@@ -96,7 +98,13 @@ def prepare_manifest(root: Path, code_commit: str, factors: tuple[str, ...]) -> 
     reference, = (arm for arm in donor["arms"] if arm["id"] == REFERENCE)
     if any(not Path(path).is_absolute() for path in (reference["argv"][0], *reference.get("artifacts", {}))):
         raise ValueError("the archived executable and its artifacts must have absolute paths")
-    cases = [dict(case, input=str((root / case["input"]).resolve())) for case in donor["cases"]]
+    cases = []
+    for case in donor["cases"]:
+        path = (root / case["input"]).resolve()
+        if not re.fullmatch(r"set_[0-9]{6}\.json", path.name):
+            raise ValueError("archived development input lacks an official filename")
+        cases.append({key: value for key, value in case.items() if key not in {"id", "sha256", "input"}}
+                     | {"id": path.stem, "input": str(path)})
     manifest = dict(donor, dataset="V0.6.2 B1 orientation development", code_commit=code_commit,
                     cases=cases, arms=orientation_arms(reference, factors), dataset_metadata={
                         "phase": "B1", "role": "development only", "native_engine": "direct",
@@ -112,11 +120,14 @@ def prepare_manifest(root: Path, code_commit: str, factors: tuple[str, ...]) -> 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True, help="completed A1 private horizon120 directory")
-    parser.add_argument("--code-commit", required=True, help="full SHA of the checkout that will run B1")
+    parser.add_argument("--code-commit", help="optional alternative runner checkout commit")
     parser.add_argument("--factor", action="append", choices=tuple(FACTORS), help="repeat for additional contrasts")
     parser.add_argument("--output", type=Path, required=True, help="new private manifest path")
     args = parser.parse_args()
-    raw = prepare_manifest(args.archive.resolve(), args.code_commit, tuple(args.factor or ("adaptive",)))
+    checkout = Path(__file__).resolve().parents[2]
+    commit = args.code_commit or subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD"],
+                                                        text=True).strip()
+    raw = prepare_manifest(args.archive.resolve(), commit, tuple(args.factor or ("adaptive",)))
     with args.output.open("xb") as stream:
         stream.write(raw)
     print(f"{sha256(raw).hexdigest()}  {args.output}")

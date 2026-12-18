@@ -91,6 +91,24 @@ class _VerifyAction:
         return token
 
 
+class _ActionAdmissionSupervisor(Supervisor):
+    """Use the local action cutoff during the inherited commit check."""
+
+    action_admission_end = math.inf
+
+    def _cutoff(self, length):
+        return min(super()._cutoff(length), self.action_admission_end)
+
+    def _refresh(self, now):
+        # A short action may finish while the invocation can still dispatch.
+        local = self.action_admission_end
+        self.action_admission_end = math.inf
+        try:
+            super()._refresh(now)
+        finally:
+            self.action_admission_end = local
+
+
 def _run_worker(args, problem_path, trial, engine, target, seed, lease, source, problem_digest):
     # End the process job before the lease ends so a complete frame can be admitted.
     remaining = lease.until - monotonic()
@@ -241,7 +259,8 @@ def _run(args, started, sandbox, sink):
     memory = args.job_memory_mib << 20
     budget = invocation_budget(started, args.seconds, anytime=True, measured=True)
     verifier = _VerifyAction(problem_path, memory, args.phase_profile)
-    supervisor = Supervisor(
+    supervisor_type = _ActionAdmissionSupervisor if args.packing_admission == "parent" else Supervisor
+    supervisor = supervisor_type(
         problem, budget=budget, limits=Limits(1, memory, max_pending=1), verify_candidate=verifier,
     )
     if args.bound_profile == "v06":
@@ -344,8 +363,15 @@ def _run(args, started, sandbox, sink):
         commit_at = None
         if last_outcome == "queued":
             verifier.trial, verifier.target_k, verifier.action_end = trial, target, action_end
-            with profile.measure("verification_drain"):
-                last_outcome, commit_at = _drain(supervisor, started)
+            local_admission = isinstance(supervisor, _ActionAdmissionSupervisor) and engine == "Packing"
+            if local_admission:
+                supervisor.action_admission_end = action_end
+            try:
+                with profile.measure("verification_drain"):
+                    last_outcome, commit_at = _drain(supervisor, started)
+            finally:
+                if local_admission:
+                    supervisor.action_admission_end = math.inf
         source_confirmed = (worker_reaped and source_raw is not None
                             and _source_handoff(trial, lease, source_raw, receipt))
         if commit_at is not None:

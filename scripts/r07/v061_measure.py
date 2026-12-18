@@ -18,6 +18,8 @@ FROZEN = "b1db02b1bd9aec4ab5a30c0f70f702e611fc4248"
 BACKEND = "43062ab1acda30b605fb406e0318a6a2eee1dbb0"
 BACKEND_SHA = "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
 SEED = 106101
+ADAPTIVE_FACTORS = ("adaptive-verifier-reserve", "adaptive-orthogonal-duration", "near-bound", "stagnation",
+                    "cardinal-escalation", "geometry-informed")
 
 
 def sha(path):
@@ -63,6 +65,12 @@ def factorial_arm(backend, angle, engine, fixed):
             "artifacts": {str(backend): BACKEND_SHA}}
 
 
+def adaptive_arm(backend, factor):
+    return {"id": factor, "mode": "anytime", "artifacts": {str(backend): BACKEND_SHA},
+            "argv": [sys.executable, "-m", "adagraph_nest.r07.v061_adaptive", *common(backend), "--anytime",
+                     "--engine", "packing-v061", "--" + factor]}
+
+
 def archive_incumbents(stage):
     best = defaultdict(int)
     for name in ("full120-baselines", "full120-v06-challengers"):
@@ -78,6 +86,19 @@ def sample(workspace, case_file):
     assert len(source) == 1000
     if case_file:
         selection = read(case_file)
+        if isinstance(selection, dict) and "long_case_ids" in selection:
+            official_by_sha = {row["sha256"]: row for row in source}
+            selected_ids = set(selection["long_case_ids"])
+            selected = [row for row in selection["cases"] if row["id"] in selected_ids]
+            if len(selected) != len(selected_ids) or len({row["sha256"] for row in selected}) != len(selected):
+                raise ValueError("duplicate or missing long-horizon selection")
+            cases = []
+            for row in selected:
+                canonical = official_by_sha[row["sha256"]]
+                if row["split"] != "development" or canonical["split"] != "development":
+                    raise ValueError("a research measurement cannot use a held-out case")
+                cases.append(dict(canonical, id=row["id"]))
+            return [dict(case, input=str((register.parent / case["input"]).resolve(strict=True))) for case in cases]
         chosen = set(selection if isinstance(selection, list) else selection["case_ids"])
         cases = [row for row in source if row["id"] in chosen]
         if len(cases) != len(chosen):
@@ -116,6 +137,7 @@ def freeze(args):
             raise ValueError("anytime phases require a frozen case ID list")
         arms = [packing_wrapper(workspace, backend)]
         arms.extend(factorial_arm(backend, angle, engine, False) for angle, engine in args.recipes)
+        arms.extend(adaptive_arm(backend, factor) for factor in args.adaptive)
         if args.extra_arms:
             arms.extend(read(args.extra_arms))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -187,6 +209,7 @@ def main():
     prepare.add_argument("--engines", nargs="+", choices=("auto", "tree", "direct", "tree-plus-maximal"),
                          default=("auto", "tree", "direct"))
     prepare.add_argument("--recipes", type=lambda s: s.split(":"), nargs="+", default=[])
+    prepare.add_argument("--adaptive", nargs="+", choices=ADAPTIVE_FACTORS, default=[])
     prepare.add_argument("--extra-arms", type=Path)
     score = commands.add_parser("score")
     score.add_argument("--phase", type=Path, required=True)

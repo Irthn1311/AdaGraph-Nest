@@ -726,6 +726,8 @@ def run_benchmark(manifest_path: Path, output_dir: Path) -> dict:
             "harness checkout. Child tools and external backends need declared artifacts.",
         ],
     }
+    if any("sha256" not in record for record in data["cases"]):
+        provenance["input_sha256_by_case"] = {case.id: case.problem.source_sha256 for case in cases}
     with (output_dir / "provenance.json").open("w", encoding="utf-8") as stream:
         _write_json(stream, provenance)
 

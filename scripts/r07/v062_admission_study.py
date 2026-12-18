@@ -60,9 +60,11 @@ def freeze(workspace, output, *, phase, seconds):
         )]
     else:
         arms = [legacy_cardinal(workspace, backend),
+                reserve_arm(backend, "study-cardinal"),
                 reserve_arm(backend, "angle-adaptive", "--angle-policy", "adaptive"),
                 reserve_arm(backend, "target-linear", "--target-policy", "linear"),
-                reserve_arm(backend, "target-near-bound", "--target-policy", "near-bound")]
+                reserve_arm(backend, "target-near-bound", "--target-policy", "near-bound"),
+                reserve_arm(backend, "target-jump-backfill", "--target-policy", "jump-backfill")]
     manifest = {
         "version": 1, "dataset": "ADA-DO-02 A1-exposed diagnostic development", "arms": arms, "cases": cases,
         "code_commit": head(Path(__file__).resolve().parents[2]), "seeds": [206201], "wall_seconds": seconds,

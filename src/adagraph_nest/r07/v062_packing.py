@@ -15,11 +15,12 @@ from .v05_external import _event
 from .v06_packing import MIN_ACTION_SECONDS, _Schedule, _SCAN_DRAIN_SECONDS, _instance
 from .v061_adaptive import AdaptivePackingSolver
 from .v061_factorial import FactorialSolver
+from .v062_orientation import OrientationConfig, PreparedAngles, select_target
 
 
 ENGINE = "packing-v062"
 RESERVES = ("static", "a1", "shape")
-TARGET_POLICIES = ("bound", "linear", "near-bound")
+TARGET_POLICIES = ("bound", "linear", "near-bound", "jump-backfill")
 ANGLE_POLICIES = ("cardinal", "adaptive")
 
 
@@ -179,21 +180,34 @@ def scan(solver: StudySolver, *, seed: int, started: float, deadline: float,
     raw = empty_output()
     action_id = 0
     misses: dict[int, int] = {}
+    angles = PreparedAngles(solver.problem) if angle_policy == "adaptive" else None
+    angle_config = OrientationConfig(angle_policy="adaptive") if angles is not None else None
+    target_config = None if target_policy == "bound" else OrientationConfig(target_policy=target_policy)
     while schedule.target > schedule.best:
         dispatched = monotonic()
         remaining = deadline - dispatched - _SCAN_DRAIN_SECONDS
         if remaining < MIN_ACTION_SECONDS:
             break
         target = schedule.target
-        reason = "fixed_cardinal"
-        if angle_policy == "adaptive":
-            solver._domains, reason = _orientation(solver.problem, misses.get(target, 0))
+        target_reason = "bound_backfill"
+        if target_config is not None:
+            target_plan = select_target(n=schedule.best, upper=schedule.upper, locked_target=target,
+                                        misses=misses, config=target_config)
+            target = schedule.target = target_plan.target_k
+            target_reason = target_plan.reason
+        angle_trace = {}
+        if angles is not None:
+            count = misses.get(target, 0)
+            plan = angles.select(target_misses=count, config=angle_config)
+            solver._domains = plan.domains
+            angle_trace = {"angle_stage": plan.stage, "angle_reason": plan.reason, "angle_prior_misses": count,
+                           "cardinal_blocked_types": plan.cardinal_blocked_types, "kernel_reason": plan.reason}
         action_id += 1
         allocation = min(remaining, schedule.allowance())
         _event("dispatch", engine=ENGINE, action_id=action_id, target_k=target, reserve_profile=solver.reserve,
-               target_policy=target_policy, angle_policy=angle_policy, angle_reason=reason,
+               target_policy=target_policy, target_reason=target_reason, angle_policy=angle_policy,
                seed=seed + action_id - 1, allocation_seconds=allocation, at=dispatched,
-               elapsed_seconds=dispatched - started)
+               elapsed_seconds=dispatched - started, **angle_trace)
         cutoff = dispatched + allocation
         result = solver.run_action(target_k=target, seed=seed + action_id - 1, deadline=cutoff)
         committed = (result.cleanup_confirmed and result.output is not None and result.n == target
@@ -214,16 +228,7 @@ def scan(solver: StudySolver, *, seed: int, started: float, deadline: float,
         if not result.cleanup_confirmed:
             return raw, schedule.best, False
         schedule.record(committed)
-        if committed and target_policy == "near-bound" and 1 < schedule.upper - schedule.best <= 6:
-            schedule.target = schedule.best + 1
     return raw, schedule.best, True
-
-
-def _orientation(problem, misses):
-    from .v062_orientation import OrientationConfig, select_angles
-
-    plan = select_angles(problem, target_misses=misses, config=OrientationConfig(angle_policy="adaptive"))
-    return plan.domains, plan.reason
 
 
 def main() -> int:

@@ -196,6 +196,22 @@ def summarize(root):
     return result
 
 
+def select(phase, output):
+    summary = summarize(phase)
+    if summary["seconds"] != 30:
+        raise ValueError("the horizon selection requires complete 30-second development ablation")
+    assessments = summary["arms"]
+    choices = [name for name in assessments if name != "v06-frozen-bound-cardinal"]
+    best = min(choices, key=lambda name: (-assessments[name]["status_counts"].get("valid", 0),
+                                         Fraction(assessments[name]["wa_upper_mm2"]),
+                                         -assessments[name]["kits"], name))
+    freeze = {"challenger": best, "control": "v06-frozen-bound-cardinal",
+              "selection_criterion": "max valid results, min exact upper WA, max kits, deterministic name tie-break",
+              "source_ledger_sha256": summary["ledger_sha256"], "target_budgets_seconds": [120, 300],
+              "scope": "development confirmation on same diagnostic cases, no holdout inference"}
+    _pin(output, (json.dumps(freeze, separators=(",", ":")) + "\n").encode("ascii"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -214,11 +230,16 @@ def main():
     score = commands.add_parser("score")
     score.add_argument("--phase", type=Path, required=True)
     score.add_argument("--output", type=Path, required=True)
+    choose = commands.add_parser("select")
+    choose.add_argument("--phase", type=Path, required=True)
+    choose.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "freeze":
         freeze(args)
-    else:
+    elif args.command == "score":
         _write(args.output, summarize(args.phase))
+    else:
+        select(args.phase, args.output)
 
 
 if __name__ == "__main__":

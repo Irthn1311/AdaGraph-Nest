@@ -327,6 +327,85 @@ def historical(path, cases):
     return links, _digest(raw)
 
 
+def landscape_phase(root):
+    manifest_raw = read_bounded_file(root / "manifest.json", JSON_LIMIT)
+    provenance = document(root / "provenance.json")
+    manifest = object_document(manifest_raw)
+    hashes = {"manifest": _digest(manifest_raw)}
+    checked = _check_provenance(root, manifest, hashes)
+    _require(checked["status"] == "manifest_linked" and "schedule" in hashes
+             and provenance.get("model_id") == MODEL_ID and provenance.get("contract") == CONTRACT_VERSION
+             and checked["verifier_version"] == VERIFIER_VERSION, f"{root.name}: historical provenance mismatch")
+    schedule_raw = read_bounded_file(root / "schedule.json", JSON_LIMIT)
+    _require(_digest(schedule_raw) == hashes["schedule"], f"{root.name}: historical schedule hash mismatch")
+    order = [(block["case_id"], block["seed"], arm) for block in decode(schedule_raw) for arm in block["arm_ids"]]
+    ledger_raw = read_bounded_file(root / "runs.jsonl", LEDGER_LIMIT)
+    rows = records(ledger_raw)
+    by_run = {row["run"]: row for row in rows}
+    _require(len(by_run) == len(rows), f"{root.name}: historical ledger has duplicate runs")
+    return manifest, checked, order, _digest(ledger_raw), by_run
+
+
+def landscape_overlay(path, selection_path, cases):
+    catalog_raw = read_bounded_file(path, JSON_LIMIT)
+    selection_raw = read_bounded_file(selection_path, JSON_LIMIT)
+    catalog = object_document(catalog_raw)
+    selection = object_document(selection_raw)["identity_by_alias"]
+    experiments = next((root for root in path.parents if root.name == "experiments"), None)
+    _require(experiments is not None and catalog.get("version") == 1
+             and selection.keys() == cases.keys(), "landscape and selection must match the workspace case manifest")
+    official_ids = set()
+    phase_cache = {}
+    result = defaultdict(list)
+    for alias, (_, problem, bound) in sorted(cases.items()):
+        identity = selection[alias]
+        official = identity["official_id"]
+        _require(re.fullmatch(r"set_[0-9]{6}", official) and official not in official_ids
+                 and identity["problem_digest"] == problem.problem_digest, f"{alias}: landscape alias identity mismatch")
+        official_ids.add(official)
+        entry = catalog["cases"][problem.problem_digest]["tiers"]
+        for tier, witness in sorted(entry.items()):
+            phase = witness["phase"]
+            _require(witness["source"] == "historical_ledger_and_preserved_recheck"
+                     and re.fullmatch(r"V0[3-6]/[A-Za-z0-9_-]+", phase), "unexpected landscape source")
+            root = (experiments / phase).resolve(strict=True)
+            _require(root.is_relative_to(experiments), "landscape phase escapes the archive")
+            if root not in phase_cache:
+                phase_cache[root] = landscape_phase(root)
+            manifest, provenance, order, ledger_sha, rows = phase_cache[root]
+            budget = manifest["wall_seconds"]
+            run_id = witness["run"]
+            row = rows[run_id]
+            expected = official, witness["seed"], witness["arm"]
+            _require(ledger_sha == witness["runs_sha256"] and budget == witness["wall_budget_seconds"]
+                     and witness["code_commit"] == (provenance["observed_git_head"] or provenance["code_commit"])
+                     and type(run_id) is int and 1 <= run_id <= len(order) and order[run_id - 1] == expected
+                     and (row["case_id"], row["seed"], row["arm_id"]) == expected and row["status"] == "valid"
+                     and row.get("attempt") == witness["attempt"] and row["split"] == "development"
+                     and row["mode"] in ("anytime", "external") and row["target_k"] is None
+                     and row["problem_digest"] == problem.problem_digest
+                     and row["input_sha256"] == witness["input_sha256"] == problem.source_sha256,
+                     f"{alias}: historical landscape witness differs from its source ledger")
+            input_path = _run_directory(root, row)
+            _require(input_path.parent == Path(witness["run_dir"]).resolve(strict=True),
+                     f"{alias}: landscape source attempt path differs")
+            n, wa, hashes = _read_verified(input_path, row, problem, budget, provenance["verifier_version"])
+            _require(n == witness["n"] <= bound["upper"] and list(map(str, wa)) == witness["wa_interval_mm2"]
+                     and hashes["candidate.json"] == witness["candidate_sha256"]
+                     and hashes["token.json"] == witness["token_sha256"],
+                     f"{alias}: landscape score or exact receipt differs from the provenance")
+            result[alias].append({"source": "historical_landscape_receipt", "phase": phase, "historical_tier": tier,
+                                  "clock": "outer_wall_run_elapsed", "wall_seconds": row["wall_seconds"],
+                                  "budget_seconds": budget, "solver_budget_seconds": manifest["solver_seconds"],
+                                  "n": n, "seed": row["seed"], "arm": row["arm_id"], "run": run_id,
+                                  "attempt": row.get("attempt"), "model": MODEL_ID, "verifier": VERIFIER_VERSION,
+                                  "upper": bound["upper"], "problem_digest": problem.problem_digest,
+                                  "input_sha256": problem.source_sha256, "ledger_sha256": ledger_sha,
+                                  "artifact_sha256": hashes["candidate.json"], "receipt_sha256": hashes,
+                                  "candidate_path": str(input_path.parent / "verify-0001/candidate.json")})
+    return result, {"catalog_sha256": _digest(catalog_raw), "selection_sha256": _digest(selection_raw)}
+
+
 def tier_summary(refs, upper, references):
     best = max((link["n"] for link in refs), default=None)
     ties = set()
@@ -463,7 +542,7 @@ def comparisons(phases, runs, arm_alias):
     return output
 
 
-def build(phase_paths, case_manifest, historical_path):
+def build(phase_paths, case_manifest, historical_path, *, landscape_path=None, selection_path=None):
     cases, cohort, cases_sha = read_cases(case_manifest)
     phases = {}
     for root in phase_paths:
@@ -480,6 +559,14 @@ def build(phase_paths, case_manifest, historical_path):
     links_by_case, historical_sha = historical(historical_path, cases) if historical_path else (defaultdict(list), None)
     runs = []
     phase_inputs, references = {}, {}
+    landscape_info = None
+    if landscape_path is not None:
+        overlay, landscape_info = landscape_overlay(landscape_path, selection_path, cases)
+        for alias, witnesses in overlay.items():
+            links_by_case[alias].extend(witnesses)
+            for witness in witnesses:
+                references[_digest(_encode(witness))] = witness
+        landscape_info.update(cases_with_witnesses=len(overlay), witnesses=sum(map(len, overlay.values())))
     for (budget, _), phase in sorted(phases.items()):
         phase_inputs[phase.name] = {"path": str(phase.root), "hashes": phase.hashes, "budget_seconds": budget,
                                     "workload_epoch": phase.workload_epoch, "arm_count": len(phase.arms),
@@ -510,7 +597,7 @@ def build(phase_paths, case_manifest, historical_path):
         for tier, values in tiers.items():
             combined = tier_summary(values, bound["upper"], references)
             new_links = [link for link in values if link["source"] == "r0_phase"]
-            historical_links = [link for link in values if link["source"] == "v05_historical_capsule"]
+            historical_links = [link for link in values if link["source"] != "r0_phase"]
             tier_reports[tier] = {**combined, "phase_best": tier_summary(new_links, bound["upper"], references),
                                   "historical_best": tier_summary(historical_links, bound["upper"], references)}
         case_results[alias] = {"problem_digest": problem.problem_digest, "input_sha256": problem.source_sha256,
@@ -569,16 +656,18 @@ def build(phase_paths, case_manifest, historical_path):
             _require(_digest(read_bounded_file(phase.root / name, limit)) == phase.hashes[name],
                      f"{phase.root.name}: closed evidence changed during analysis")
     private = {"version": 1, "case_manifest_sha256": cases_sha, "historical_index_sha256": historical_sha,
-               "historical_index_path": str(historical_path) if historical_path else None, "phase_inputs": phase_inputs,
+               "historical_index_path": str(historical_path) if historical_path else None,
+               "historical_landscape": landscape_info, "phase_inputs": phase_inputs,
                "arm_aliases": arm_alias, "runs": runs, "cases": case_results, "references_by_sha256": references}
     return private, public
 
 
-def write(output, phase_paths, case_manifest, historical_path):
+def write(output, phase_paths, case_manifest, historical_path, *, landscape_path=None, selection_path=None):
     output = output.resolve()
     _require(not output.exists() and all(not output.is_relative_to(root.resolve()) for root in phase_paths),
              "output must be a new directory outside all phase roots")
-    private, public = build(phase_paths, case_manifest, historical_path)
+    private, public = build(phase_paths, case_manifest, historical_path,
+                            landscape_path=landscape_path, selection_path=selection_path)
     output.mkdir(parents=True)
     (output / "headroom-private.json").write_bytes(_encode(private))
     (output / "headroom-summary.json").write_bytes(_encode(public))
@@ -592,6 +681,9 @@ def main():
     parser.add_argument("--case-manifest", type=Path, required=True)
     parser.add_argument("--historical-bks", type=Path,
                         help="V05 BKS index; defaults to the sibling V05 index if present")
+    parser.add_argument("--landscape-bks", type=Path, help="optional A0 bks-provenance.json overlay")
+    parser.add_argument("--selection-provenance", type=Path,
+                        help="private alias join; defaults to selection-provenance.json beside the landscape file")
     parser.add_argument("--output", type=Path, required=True, help="new directory for private and shareable JSON")
     args = parser.parse_args()
     manifest = args.case_manifest.resolve()
@@ -599,8 +691,14 @@ def main():
     if historical_path is None:
         historical_path = next((parent / "V05/bks-index-private.json" for parent in manifest.parents
                                 if (parent / "V05/bks-index-private.json").is_file()), None)
+    landscape_path = args.landscape_bks.resolve() if args.landscape_bks else None
+    if args.selection_provenance and landscape_path is None:
+        parser.error("--selection-provenance requires --landscape-bks")
+    selection_path = (args.selection_provenance or landscape_path.with_name("selection-provenance.json")
+                      if landscape_path else None)
     try:
-        write(args.output, args.phase, manifest, historical_path.resolve() if historical_path else None)
+        write(args.output, args.phase, manifest, historical_path.resolve() if historical_path else None,
+              landscape_path=landscape_path, selection_path=selection_path)
     except EVIDENCE_ERRORS + (BadZipFile,) as exc:
         parser.exit(2, f"headroom audit refused evidence: {exc}\n")
 

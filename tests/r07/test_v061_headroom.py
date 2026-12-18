@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from adagraph_nest.r07.problem import CONTRACT_VERSION
+from adagraph_nest.r07.problem import CONTRACT_VERSION, parse
 from adagraph_nest.r07.v05_bks import add_from_ledger
 from adagraph_nest.r07.v06_registry import _encode
 from adagraph_nest.r07.verifier import MODEL_ID, VERIFIER_VERSION
@@ -246,3 +246,50 @@ def test_ladder_rejects_unmatched_companions(tmp_path, frozen, mismatch, message
     phases = [ladder] if mismatch == "missing_anchor" else [ladder, fresh]
     with pytest.raises(ValueError, match=message):
         headroom.build(phases, manifest, None)
+
+
+def test_landscape_overlay_reconciles_official_alias_and_exact_receipt(tmp_path, frozen):
+    case, manifest = frozen
+    fresh = closed_phase(tmp_path / "ablation30", case, 30,
+                         {headroom.CONTROL: (1, None), CHALLENGER: (1, None)})
+    experiments = tmp_path / "experiments"
+    (experiments / "V06").mkdir(parents=True)
+    official_id = "set_000123"
+    older = closed_phase(experiments / "V06/screen-baselines", dict(case, id=official_id), 30,
+                         {headroom.CONTROL: (3, None)})
+    row = json.loads((older / "runs/000001/result.json").read_bytes())
+    other = parse((tmp_path / f"{UNSCHEDULED}.json").read_bytes())
+    landscape = experiments / "bks-provenance.json"
+    candidate = {"source": "historical_ledger_and_preserved_recheck", "phase": "V06/screen-baselines",
+                 "runs_sha256": digest((older / "runs.jsonl").read_bytes()), "wall_budget_seconds": 30,
+                 "code_commit": "a" * 40, "run": 1, "attempt": 1, "seed": 7, "arm": headroom.CONTROL,
+                 "input_sha256": case["sha256"], "n": 3, "candidate_sha256": row["output_sha256"],
+                 "token_sha256": row["external_recheck_evidence"]["token.json"],
+                 "wa_interval_mm2": [row["wa_lower_mm2"], row["wa_upper_mm2"]],
+                 "run_dir": str(older / "runs/000001")}
+    membership = {"version": 1, "cases": {
+        PROBLEM.problem_digest: {"tiers": {"medium_lt_120s": candidate}}, other.problem_digest: {"tiers": {}},
+    }}
+    dump(landscape, membership)
+    selection_path = experiments / "selection-provenance.json"
+    selection = {"identity_by_alias": {
+        ALIAS: {"official_id": official_id, "problem_digest": PROBLEM.problem_digest},
+        UNSCHEDULED: {"official_id": "set_000124", "problem_digest": other.problem_digest},
+    }}
+    dump(selection_path, selection)
+    raw = landscape.read_bytes()
+    private, public = headroom.build([fresh], manifest, None, landscape_path=landscape, selection_path=selection_path)
+    tier = private["cases"][ALIAS]["tiers"]["le120"]
+    assert tier["bks"] == 3 and tier["phase_best"]["bks"] == 1 and tier["historical_best"]["bks"] == 3
+    [reference] = tier["ties"]
+    assert private["references_by_sha256"][reference]["source"] == "historical_landscape_receipt"
+    assert private["historical_landscape"]["witnesses"] == 1
+    assert landscape.read_bytes() == raw and official_id not in json.dumps(public)
+    candidate["token_sha256"] = "b" * 64
+    dump(landscape, membership)
+    with pytest.raises(ValueError, match="landscape score or exact receipt differs"):
+        headroom.build([fresh], manifest, None, landscape_path=landscape, selection_path=selection_path)
+    selection["identity_by_alias"][ALIAS]["problem_digest"] = other.problem_digest
+    dump(selection_path, selection)
+    with pytest.raises(ValueError, match="landscape alias identity mismatch"):
+        headroom.build([fresh], manifest, None, landscape_path=landscape, selection_path=selection_path)

@@ -2,6 +2,19 @@
 
 Tôi đang phát triển AdaGraph-Nest cho bài toán xếp tối đa số bộ chi tiết hoàn chỉnh lên tấm vật liệu cố định. Mục tiêu là đầu ra hợp lệ, tổng WA thấp và thời gian chạy nằm trong 120 giây. Sáu nguyên tắc nghiên cứu trước đây vẫn áp dụng. Nguyên tắc thứ bảy lấy kết quả theo đề thi làm tiêu chí ưu tiên khi chọn kiến trúc, engine và chính sách.
 
+## Trạng thái bàn giao
+
+Benchmark và các bộ điều phối đã dừng theo yêu cầu lúc 15:08 ICT ngày 18/12/2026. Checkpoint gốc và các lượt đã ghi được giữ lại.
+Cohort chính thức đã lưu 160/4.000 lượt 120 giây và 1.054/6.000 lượt sàng lọc 15 giây.
+
+| Profile | Lượt kết thúc | Hợp lệ | Worker cao nhất ghi nhận | Lượt/giờ ở lần ghi cuối |
+|---|---:|---:|---:|---:|
+| p6 | 80/80 | 80 | 6 | 1028 |
+| all20 | 77/80 | 77 | 17 | 2139 |
+
+Dòng `all20` dùng cấu hình yêu cầu 20 slot. Nếu chưa đủ lượt, tốc độ là số đọc đến lúc dừng và chưa dùng để chọn profile.
+Các claim chưa hoàn tất giữ nguyên trong SQLite để đối chiếu nếu chiến dịch được tiếp tục trong tương lai.
+
 ## Checkpoint và hướng nghiên cứu
 
 - Repository `Irthn1311/AdaGraph-Nest`. Thiết kế R0.7. Public v0.5 đọc lại đúng `b8222ff`. Implementation v0.5 là `ba630ae`. Mã giải đã khóa của đợt v0.6 hiện tại là `b1db02b`. Công cụ điều phối và phân tích tích hợp hiện tại là `1a4f39e`.
@@ -13,7 +26,7 @@ Tôi đang phát triển AdaGraph-Nest cho bài toán xếp tối đa số bộ 
 
 | Hướng | Đã làm và bằng chứng thực tế | Phần còn mở |
 |---|---|---|
-| R0 · Hạ tầng benchmark | Windows Job Object, affinity, SQLite, ledger ghi theo lượt, resume từ checkpoint, kiểm định ngoài độc lập và ghi đủ WA phạt. Hiệu chuẩn 12 giây đạt 64/64 hợp lệ. Ở 1/2/4/6 worker lần lượt đo 338/681/1.309/1.324 lượt mỗi giờ. Replay controlled 120 giây đạt 12/12 hợp lệ và 11/12 cặp cùng số bộ với chế độ sáu worker. | Pilot phần cứng mới đo 6 P, 12 luồng P-SMT, 14 lõi vật lý P+E và đủ 20 luồng. Giữ nguyên hard cap và cùng mask trong từng block đối chứng. Kết quả thực nghiệm 20 worker đang chờ. |
+| R0 · Hạ tầng benchmark | Windows Job Object, affinity, SQLite, ledger ghi theo lượt, resume từ checkpoint, kiểm định ngoài độc lập và ghi đủ WA phạt. Hiệu chuẩn 12 giây đạt 64/64 hợp lệ. Ở 1/2/4/6 worker lần lượt đo 338/681/1.309/1.324 lượt mỗi giờ. Replay controlled 120 giây đạt 12/12 hợp lệ và 11/12 cặp cùng số bộ với chế độ sáu worker. | Pilot phần cứng mới đo 6 P, 12 luồng P-SMT, 14 lõi vật lý P+E và đủ 20 luồng. Giữ nguyên hard cap và cùng mask trong từng block đối chứng. Số liệu đã ghi trước lúc dừng nằm ở đầu tài liệu. |
 | S12 · PackingSolver | Giữ Quota Ladder v0.5. Đã triển khai lịch target linear, adaptive, exponential và bound-guided, kernel cardinal và full-angle, ghi receipt và lưu nghiệm xác minh. `bound + orthogonal` dẫn đầu vòng development đã đo. | Đo trên mẫu chính thức rộng hơn, kiểm tra ổn định qua nhóm hình học, seed và holdout độc lập. |
 | S13 · Dual-Core | D6 và Packing chia sẻ số bộ đã xác minh, cận và target. D6 nhập lại bố cục đã xác minh của cùng engine. Các nhánh thử nghiệm thêm menu theo stagnation, dự phòng dọn Job và đưa đề xuất Packing nguyên byte tới verifier độc lập của coordinator. Đã có test chức năng kiểm tra quota, deadline, byte và fallback. | Đo ablation cùng ngân sách để biết các cơ chế mới giúp Dual đến mức nào. Chuyển giao khóa cứng chỉ đã qua fixture native và có rào cản số học trên bố cục thật. |
 | S14 · Mathematical Intelligence | Census 1.000/1.000 input hoàn tất. Đã tái tính 12 chứng nhận chiếu đĩa. Cận mạnh nhất trên 1.000 ca giữ nguyên so với v0.5, tổng cận trên 22.148 bộ trong mô hình R0.7. | Đối chiếu scorecard cuối với cận và BKS, ghi số ca đạt cận có chứng minh. Kết quả phủ định trên pool hữu hạn giữ phạm vi pool. |
@@ -48,7 +61,7 @@ Các hàng dưới là kết quả development. Tổng WA đã tính phạt cho 
 
 Các phép đo khép vòng trên development nằm trong aggregate. Bảng tiến độ giữ riêng phạm vi chứng cứ của các lượt hữu hạn.
 
-## Việc tiếp theo
+## Khi tiếp tục chiến dịch
 
 1. Đọc kết quả pilot phần cứng theo tốc độ, số slot thực, WA, lỗi, RAM và lớp P/E/SMT. Dùng profile rộng hơn nếu phép đo xác nhận lợi ích và vẫn ghép đối chứng cùng tài nguyên. Phương án tăng tốc đang chuẩn bị là một cohort phần còn lại có phân lớp CPU. Các kết quả đã đo giữ trong checkpoint gốc.
 2. Chạy qualification 30 giây trên khoảng 100 ca chính thức phân tầng. Đưa Packing v0.5, D6 v0.5, Packing `bound` và các biến thể triển vọng vào cùng block. Sau đó chạy 120 giây trên khoảng 40 ca khác để kiểm tra các finalist. Phần tạo manifest qualification đang triển khai. Các tập này thuộc development.

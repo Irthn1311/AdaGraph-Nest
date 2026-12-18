@@ -1,6 +1,6 @@
 {
   "as_of_utc": "2026-12-18T07:58:39.006143+00:00",
-  "status": "work in progress",
+  "status": "stopped on user request, handed over",
   "frozen_solver": "b1db02b1bd9aec4ab5a30c0f70f702e611fc4248",
   "integration": "1a4f39e",
   "official_progress": {
@@ -58,20 +58,20 @@
       "manifest_sha256": "9b758c4c6f0f032025f8be5b2849ddbc2d55075fe72561e7ea7ca03f31b192d4"
     },
     "screen-v06-full": {
-      "terminal_runs": 461,
+      "terminal_runs": 524,
       "planned_runs": 4000,
-      "complete_case_blocks": 114,
+      "complete_case_blocks": 129,
       "planned_cases": 1000,
       "status_counts": {
-        "valid": 461
+        "valid": 524
       },
-      "state_observed": "running",
+      "state_observed": "paused_session",
       "outer_seconds": 15,
       "seed": [
         10601
       ],
-      "progress_updated_utc": "2026-12-18T07:58:33.388091+00:00",
-      "last_tranche_runs_hour": 1553.3249936075317,
+      "progress_updated_utc": "2026-12-18T08:01:04.343829+00:00",
+      "last_tranche_runs_hour": 1552.9262893558475,
       "manifest_sha256": "b9a7d81cde46d173d7f59cf16d954293305f1b5dd74b559847bb7aaba65cf958"
     }
   },
@@ -3107,5 +3107,42 @@
     ],
     "planning_ram_mib": 320,
     "hard_job_limit_mib": 768
+  },
+  "stop_receipt": {
+    "stopped_at": "2026-12-18T15:08:09.9588899+07:00",
+    "reason": "user requested stop and handover",
+    "confirmed_running_benchmark_coordinators": 0,
+    "profiles": {
+      "all20": {
+        "status": "stopped_incomplete",
+        "requested_slots": 20,
+        "peak_admitted_workers_observed": 17,
+        "terminal_runs": 77,
+        "planned_runs": 80,
+        "unfinished_claims": 3,
+        "status_counts": {
+          "valid": 77
+        },
+        "throughput_runs_hour_reported_at_last_sample": 2139.362599276781,
+        "last_sample_runs": 76,
+        "outer_budget_seconds": 18,
+        "available_physical_bytes_at_last_sample": 6741979136
+      },
+      "p6": {
+        "status": "complete",
+        "requested_slots": 6,
+        "peak_admitted_workers_observed": 6,
+        "terminal_runs": 80,
+        "planned_runs": 80,
+        "unfinished_claims": 0,
+        "status_counts": {
+          "valid": 80
+        },
+        "throughput_runs_hour_reported_at_last_sample": 1027.8579461173726,
+        "last_sample_runs": 80,
+        "outer_budget_seconds": 18,
+        "available_physical_bytes_at_last_sample": 7042244608
+      }
+    }
   }
 }

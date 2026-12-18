@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import csv
 import os
 from pathlib import Path
 import platform
@@ -323,6 +324,9 @@ def run_benchmark(manifest, output, *, profile, workers, slots_count, core_class
                       "verifier_version": verifier.VERIFIER_VERSION, "planned_runs": len(runs), "platform": platform.platform(),
                       "python_executable_sha256": bench._hash_file(Path(sys.executable)), "runtime_profile": bound_profile,
                       "arms": [{**asdict(arm), "cwd": str(arm.cwd) if arm.cwd is not None else None} for arm in arms], **code}
+        # Auto-pin unpinned case contents so a resumed run cannot silently change input.
+        if any("sha256" not in record for record in data["cases"]):
+            provenance["input_sha256_by_case"] = {case.id: case.problem.source_sha256 for case in cases}
         schedule_raw = (_json(schedule) + "\n").encode("ascii")
         provenance["schedule_sha256"] = sha256(schedule_raw).hexdigest()
         _pin(output / "manifest.json", raw)
@@ -340,6 +344,12 @@ def run_benchmark(manifest, output, *, profile, workers, slots_count, core_class
                 }
             _write(output / "matched-quality.json", bench._matched_quality(blocks, arms, scores))
             _write(output / "summary.json", summary)
+            names = {case.id: case.path.name for case in cases}
+            with (output / "results.csv").open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=bench.TEAM_RESULT_FIELDS)
+                writer.writeheader()
+                for _, row in sorted(done.items()):
+                    writer.writerow(bench.readable_result(row, names[row["case_id"]], budget["wall_seconds"]))
             return summary
         finally:
             checkpoint.db.close()

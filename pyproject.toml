@@ -10,3 +10,10 @@ dependencies = ["shapely>=2,<3"]
 test = ["pytest>=8"]
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+# Historical research/pilots are standalone archives with their own dependencies.
+# Normal collection targets the maintained suite; archived pilots can still be
+# run explicitly in the appropriate environment.
+testpaths = ["tests"]
+pythonpath = ["."]

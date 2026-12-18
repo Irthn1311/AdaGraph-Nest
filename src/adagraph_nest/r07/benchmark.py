@@ -2,7 +2,7 @@
 
 Run python -m adagraph_nest.r07.benchmark MANIFEST NEW_OUTPUT_DIR with the
 lane src on PYTHONPATH. The manifest is strict JSON. Example (replace paths
-and digests with local values):
+with local values; hashes are collected automatically):
 
 {
   "version": 1,
@@ -19,7 +19,7 @@ and digests with local values):
   "job_affinity_mask": 1,
   "seeds": [13, 17],
   "cases": [
-    {"id": "case-a", "input": "data/a.json", "sha256": "<64 hex digits>",
+    {"id": "set_000001", "input": "data/set_000001.json",
      "split": "development", "family": "family-a", "target_k": 2}
   ],
   "arms": [
@@ -30,8 +30,9 @@ and digests with local values):
 }
 
 Relative paths in input, argv[0], optional arm cwd, and optional arm
-artifacts (a path-to-SHA-256 object for backend binaries, scripts, etc.)
-resolve against the manifest directory. Other literal arguments pass through
+artifacts (a list of file paths, or a legacy path-to-SHA-256 object)
+resolve against the manifest directory. Case sha256 is optional: when supplied,
+it is checked as before. Otherwise the actual input digest is recorded automatically. Other literal arguments pass through
 as written. Use absolute paths there for files outside the child cwd, which
 defaults to a fresh per-run work directory. Placeholders occupy whole argv
 elements and the solver writes only official output bytes to stdout. Every
@@ -170,10 +171,10 @@ def _read_cases(items, base):
     families = {}
     content = {}
     for record in _list(items, "cases"):
-        _fields(record, "case", ("id", "input", "sha256", "split", "family"), ("target_k", "metadata"))
+        _fields(record, "case", ("id", "input", "split", "family"), ("sha256", "target_k", "metadata"))
         case_id = _string(record["id"], "case id")
         path = _path(base, record["input"], f"{case_id} input")
-        expected = _digest(record["sha256"], f"{case_id} input hash")
+        expected = _digest(record["sha256"], f"{case_id} input hash") if "sha256" in record else None
         split = _string(record["split"], "split")
         if split not in _SPLITS:
             raise ValueError(f"{case_id} split must be development or heldout")
@@ -188,7 +189,7 @@ def _read_cases(items, base):
             parsed = problem.parse(raw)
         except problem.ContractError as exc:
             raise ValueError(f"{case_id} invalid input: {exc}") from exc
-        if parsed.source_sha256 != expected:
+        if expected is not None and parsed.source_sha256 != expected:
             raise ValueError(f"{case_id} input SHA-256 mismatch")
         if families.setdefault(family, split) != split:
             raise ValueError(f"family {family!r} crosses development and heldout")
@@ -205,8 +206,8 @@ def _read_arms(items, base):
         arm_id = _string(record["id"], "arm id")
         argv = _list(record["argv"], f"{arm_id} argv")
         executable = _path(base, argv[0], f"{arm_id} executable")
-        if not executable.is_file() or executable.suffix.lower() != ".exe":
-            raise ValueError(f"{arm_id} argv[0] must be a native .exe")
+        if not executable.is_file():
+            raise ValueError(f"{arm_id} argv[0] must be an existing executable file")
         used = set()
         for arg in argv[1:]:
             if not isinstance(arg, str) or "\0" in arg:
@@ -239,14 +240,19 @@ def _read_arms(items, base):
             raise ValueError(f"{arm_id} cwd must be a directory")
         artifacts = {}
         declared = record.get("artifacts", {})
-        if not isinstance(declared, dict):
-            raise ValueError(f"{arm_id} artifacts must map paths to SHA-256 digests")
-        for artifact, digest in declared.items():
-            path = _path(base, artifact, "artifact")
-            actual = _hash_file(path)
-            if actual != _digest(digest, "artifact hash"):
-                raise ValueError(f"{arm_id} artifact SHA-256 mismatch for {path}")
-            artifacts[str(path)] = actual
+        if isinstance(declared, list):
+            for artifact in declared:
+                path = _path(base, artifact, "artifact")
+                artifacts[str(path)] = _hash_file(path)
+        elif isinstance(declared, dict):
+            for artifact, digest in declared.items():
+                path = _path(base, artifact, "artifact")
+                actual = _hash_file(path)
+                if actual != _digest(digest, "artifact hash"):
+                    raise ValueError(f"{arm_id} artifact SHA-256 mismatch for {path}")
+                artifacts[str(path)] = actual
+        else:
+            raise ValueError(f"{arm_id} artifacts must be file paths or a path-to-digest object")
         arms.append(Arm(arm_id, (str(executable), *argv[1:]), cwd, _hash_file(executable), artifacts, mode))
     return arms
 
@@ -554,6 +560,20 @@ def _run_case(root, index, case, seed, arm, budget, solver_seconds, recheck_budg
     }
 
 
+TEAM_RESULT_FIELDS = ("input", "arm", "seed", "budget_seconds", "status", "kits",
+                      "wa_lower_m2", "wa_upper_m2", "wall_seconds", "deadline_met", "cleanup_confirmed")
+
+
+def readable_result(row, input_name, seconds):
+    """Human-readable view of a ledger row; do not modify or replace the evidence."""
+    return dict(zip(TEAM_RESULT_FIELDS, (
+        input_name, row["arm_id"], row["seed"], seconds, row["status"], row["n"],
+        f"{float(Fraction(row['wa_lower_mm2']) / 1_000_000):.6f}",
+        f"{float(Fraction(row['wa_upper_mm2']) / 1_000_000):.6f}",
+        row.get("wall_seconds"), row.get("deadline_met"), row.get("cleanup_confirmed"),
+    )))
+
+
 def _write_json(stream, data):
     stream.write(json.dumps(data, ensure_ascii=True, allow_nan=False) + "\n")
     stream.flush()
@@ -706,6 +726,8 @@ def run_benchmark(manifest_path: Path, output_dir: Path) -> dict:
             "harness checkout. Child tools and external backends need declared artifacts.",
         ],
     }
+    if any("sha256" not in record for record in data["cases"]):
+        provenance["input_sha256_by_case"] = {case.id: case.problem.source_sha256 for case in cases}
     with (output_dir / "provenance.json").open("w", encoding="utf-8") as stream:
         _write_json(stream, provenance)
 
@@ -715,8 +737,12 @@ def run_benchmark(manifest_path: Path, output_dir: Path) -> dict:
     aborted = False
     with (output_dir / "runs.jsonl").open("w", encoding="utf-8") as ledger, (
         output_dir / "runs.csv"
-    ).open("w", encoding="utf-8", newline="") as table:
+    ).open("w", encoding="utf-8", newline="") as table, (
+        output_dir / "results.csv"
+    ).open("w", encoding="utf-8", newline="") as readable:
         writer = None
+        team_writer = csv.DictWriter(readable, fieldnames=TEAM_RESULT_FIELDS)
+        team_writer.writeheader()
         for index, (case, seed, arm) in enumerate(
             ((case, seed, arm) for case, seed, block_arms in blocks for arm in block_arms), 1,
         ):
@@ -729,6 +755,8 @@ def run_benchmark(manifest_path: Path, output_dir: Path) -> dict:
                 writer.writeheader()
             writer.writerow(csv_row)
             table.flush()
+            team_writer.writerow(readable_result(row, case.path.name, budget["wall_seconds"]))
+            readable.flush()
             completed += 1
             key = case.split, arm.id, seed
             counts, lo, hi = summaries.get(key, (Counter(), Fraction(), Fraction()))

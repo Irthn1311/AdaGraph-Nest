@@ -3,10 +3,8 @@
 import argparse
 from collections import Counter, defaultdict
 import hashlib
-import hmac
 import json
 from pathlib import Path
-import secrets
 
 
 SCREEN_PHASES = ("screen-baselines", "screen-v06-full")
@@ -150,22 +148,21 @@ def select(workspace):
         raise ValueError("expected official development only")
     screen, snapshots = source_rows(workspace, inventory)
     selections = pick(inventory, screen)
-    secret = secrets.token_bytes(32)
     private_cases, public_cases, mappings = [], [], {}
     official_root = (workspace / "datasets/ITHackathon/train").resolve(strict=True)
     for case, role, label, is_long in selections:
         identity = case["id"]
-        alias = "agn-" + hmac.digest(secret, identity.encode(), "sha256").hex()[:16]
         path = (inventory_file.parent / case["input"]).resolve(strict=True)
         if not path.is_relative_to(official_root) or sha256(path) != case["sha256"]:
-            raise ValueError(f"unexpected official input bytes for {alias}")
+            raise ValueError(f"unexpected official input bytes for {identity}")
         metadata = {"stratum": case["metadata"]["stratum"], "role": role, "long_horizon": is_long}
-        public_cases.append({"id": alias, **metadata})
+        public_cases.append({"id": identity, "input": path.name, **metadata})
         private_cases.append({
-            "id": alias, "input": path.as_posix(), "sha256": case["sha256"], "split": "development",
+            "id": identity, "input": path.as_posix(), "sha256": case["sha256"], "split": "development",
             "family": "contest-training", "metadata": {**metadata, "diagnostic": label},
         })
-        mappings[alias] = {"official_id": identity, "problem_digest": case["metadata"]["problem_digest"]}
+        # Legacy evidence readers still accept this identity map; no pseudonym is generated.
+        mappings[identity] = {"official_id": identity, "problem_digest": case["metadata"]["problem_digest"]}
     public_cases.sort(key=lambda case: case["id"])
     private_cases.sort(key=lambda case: case["id"])
     manifest = {"version": 1, "purpose": "A0.2 development selection",

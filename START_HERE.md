@@ -7,7 +7,7 @@ Chào thành viên mới. Mục tiêu là giải bài toán nesting theo số b�
 1. [README](README.md): trạng thái và kết quả mới nhất.
 2. [Bài toán](docs/01_PROJECT_OVERVIEW.md): input, output, WA, clearance, deadline.
 3. [Kiến trúc](docs/03_SYSTEM_ARCHITECTURE.md): luồng xử lý và vai trò từng lớp.
-4. [Roadmap](docs/09_ROADMAP.md): A2 đang chạy, phần nào chưa có bằng chứng.
+4. [Roadmap](docs/09_ROADMAP.md) và [kết quả A2](experiments/V062/A2/REPORT_VI.md).
 5. [Kết quả và giới hạn](docs/08_RESULTS_AND_EVIDENCE.md) · [Known limitations](docs/12_KNOWN_LIMITATIONS.md).
 
 ## Level 2 — Bắt đầu đóng góp

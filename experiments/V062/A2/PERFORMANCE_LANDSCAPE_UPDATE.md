@@ -30,4 +30,4 @@ One seed and four or five arms produce 96 or 120 runs. The matched throughput pr
 
 Pass either phase by itself when it closes first. The evidence command audits matched coverage, exact result receipts and retry selection, preserves source ledgers, and scores from the independent final token. `grouped-aggregate.json` has a publication-safe field list. The private `bks-overlay-private.json` retains the witness paths, digests and tier provenance. A source budget over 120 s never enters the fresh-120 tier. Ties retain the previous historical witness. These are verified observed BKS values under R0.7.
 
-B2 performance remains unmeasured at the cohort freeze.
+B2 closed at 120/120 terminal runs with 119 independently valid outputs. Locked Cardinal-Direct recorded 482 kits and 45.819171 m² WA. Near-bound recorded 481 kits and 46.023524 m², and its cache combination recorded 480 kits and 46.235608 m². The 16-case group new to A1 tied the near-bound and Cardinal-Direct totals. Evidence remains official development with one seed. [Paired ablation](INTEGRATION_ABLATION.md)

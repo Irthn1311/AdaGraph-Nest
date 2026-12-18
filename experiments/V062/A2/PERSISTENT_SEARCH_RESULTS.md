@@ -8,8 +8,8 @@ Direct trigonometry lưu loss theo cặp. Guard chặn trên 4.000 placement và
 
 ## Thử preprocessing và persistence
 
-Trên 12 lượt matched persistent/restart, tất cả đạt target và dừng trong slice đầu, chỉ dựng một separator ở mỗi lượt. Trung vị native wall là 0,423 giây cùng persistent và 0,432 giây cùng restart. Phép thử này xác nhận cả hai đường chạy, chưa đo được giá trị tiếp diễn qua ranh giới slice.
+Trên 12 lượt conditioned persistent/restart, tất cả đạt target và dừng trong slice đầu, chỉ dựng một separator ở mỗi lượt. Trung vị native wall là 0,423 giây cùng persistent và 0,432 giây cùng restart. Các lượt anytime sau đó đã qua ranh giới slice. Persistent có 22/65 action chạy nhiều slice và ghi 65 lần dựng separator, còn restart có 17/63 action chạy nhiều slice và ghi 96 lần dựng. Persistent đạt 104 bộ và WA 10,575330 m² so với restart 103 bộ và 10,839984 m² (2 thắng, 1 hòa, 1 thua trên bốn ca). Đây là tín hiệu dương với mẫu nhỏ. Số lần dựng khác nhau còn phụ thuộc vào quota và số action thực sự chạy.
 
-Trong loop dựng 24 target, cache template giảm trung vị phần parse từ khoảng 60,6 ms xuống 15,7 ms trên 23 receipt ban đầu. Trung vị toàn native batch quan sát là 1.250,5 ms với parse lặp và 1.384,2 ms với cache. Việc xây lại instance vẫn chiếm phần lớn và mẫu này chưa cho thấy cải thiện toàn batch. Một receipt còn thiếu được giữ trạng thái đang chờ đối chiếu.
+Trong loop dựng 24 target, cache template giảm trung vị phần parse từ 59,0 ms xuống 15,7 ms trên 24 receipt đã đối chiếu. Trung vị toàn native batch là 1.395,0 ms với parse lặp và 1.384,2 ms với cache, chênh khoảng 0,8%. Việc xây lại instance vẫn chiếm phần lớn thời gian. Một lượt preprocessing bị ngắt khi người dùng tạm dừng, sau đó chỉ lượt còn thiếu được chạy tiếp.
 
 Ở tầng Python adapter, lưu đoạn JSON đã mã hóa theo problem, backend và miền xoay cho kết quả **1.056/1.056** byte instance giống nhau trên 44 ca. Trung vị mỗi lần mã hóa 2,369 ms xuống 0,0266 ms sau khi chuẩn bị cache. Tính cả chuẩn bị, tỷ lệ tổng thời gian là **4,66×** trong microbenchmark 8 mục tiêu mỗi block. Số mili giây tiết kiệm nhỏ so với verifier và search; chất lượng 120 giây cần đánh giá riêng.

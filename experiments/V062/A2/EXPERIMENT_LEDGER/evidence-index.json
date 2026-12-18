@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "scored_official_rows": 308,
+  "phase_sources": {
+    "b1-paired-admission": {
+      "rows": 24,
+      "arm_count": 2,
+      "runtime": "throughput",
+      "core_class": "performance",
+      "solver_checkout": "28d54a3fb70ca8fa98c1028d7484aab965f716de",
+      "hashes": {
+        "manifest.json": "fb74880cc38858a87f081b47fab529b52487a3a6960552d7157762c91f4bbcd9",
+        "provenance.json": "5fbfc2f9a1bbd55fa1898af7e56de4fa2a47b79266963320feaa210c73ede05e",
+        "schedule.json": "08e2009441ce0b3cb9fbd2023d552a5d8c4d6e4c27e081c0358b257354f5e980",
+        "progress.json": "696b8c7ba31084af926af893009ae8c3d5b0621aa84dc610ca866bec69e0c483",
+        "summary.json": "696b8c7ba31084af926af893009ae8c3d5b0621aa84dc610ca866bec69e0c483",
+        "runs.jsonl": "b8597f3e9e57f8a668e09b4ae5fe1ddedbb68c5a0fbacbfeb86632ad44685646",
+        "attempts.jsonl": "b8597f3e9e57f8a668e09b4ae5fe1ddedbb68c5a0fbacbfeb86632ad44685646",
+        "checkpoint.sqlite3": "74ea4b6cff285a95193e42f9f4af34c3d8c84bfa8481f641c96f4619fd4f2f94"
+      }
+    },
+    "b1-team-reserve": {
+      "rows": 60,
+      "arm_count": 5,
+      "runtime": "throughput",
+      "core_class": "performance",
+      "solver_checkout": "feb6ed89fed4409087ff4ef10db48ecd4efe3990",
+      "hashes": {
+        "manifest.json": "8ec63da31513dc3cdf45d6800628ce7d090ba3350a2370c4e858131436f44b20",
+        "provenance.json": "daf706e0133f8665f8142e1bd4bfa3db3b6bb6503739c9e5f1a046c4625788af",
+        "schedule.json": "8b8d9d01ce5c74e88c811491360ec63324d9ea55927b76f74cd9c7fdd130d52d",
+        "progress.json": "96fd386e1c84e91d12b1ad0df10ce075cf077b20802fc33c9b2866408262d8a0",
+        "summary.json": "96fd386e1c84e91d12b1ad0df10ce075cf077b20802fc33c9b2866408262d8a0",
+        "runs.jsonl": "3c300560bc00c7196c3742e9210ee5a271a116164cf7df79eb5f81bd7647ca76",
+        "attempts.jsonl": "3c300560bc00c7196c3742e9210ee5a271a116164cf7df79eb5f81bd7647ca76",
+        "checkpoint.sqlite3": "9ad9b4a97d5faedded757830b37002ca531fe36e87d6e7cab4137873d90982c4"
+      }
+    },
+    "b1-team-orientation": {
+      "rows": 72,
+      "arm_count": 6,
+      "runtime": "throughput",
+      "core_class": "performance",
+      "solver_checkout": "feb6ed89fed4409087ff4ef10db48ecd4efe3990",
+      "hashes": {
+        "manifest.json": "755c27558436dbce4c398c062bfd15a499b55cbeef9db1575b7465de6d5db72f",
+        "provenance.json": "2e85e91795cfaa6505295f0b73eddee14998daf639428f783cdbf22c831eb089",
+        "schedule.json": "691fa43b470c9aa678aeec08c42a6f23ba0ff508e6f45eb0b36a5893147b57c9",
+        "progress.json": "fa8bf87438867bcf0782c24a3c2e35e9bd37d78481c288a17510c03751cbabe9",
+        "summary.json": "fa8bf87438867bcf0782c24a3c2e35e9bd37d78481c288a17510c03751cbabe9",
+        "runs.jsonl": "081decd4316d9f67df09adf6bf649429e3b7469a914f6c27f8d7f82dd7f5e854",
+        "attempts.jsonl": "081decd4316d9f67df09adf6bf649429e3b7469a914f6c27f8d7f82dd7f5e854",
+        "checkpoint.sqlite3": "de6b0b3646d601ef179e30c8e46feea7f88b488a96449511cba7efe1a1f33a06"
+      }
+    },
+    "b2-team": {
+      "rows": 120,
+      "arm_count": 5,
+      "runtime": "throughput",
+      "core_class": "performance",
+      "solver_checkout": "49c0a4ba3f9bf764fde786ce010d90bbb4a2f785",
+      "hashes": {
+        "manifest.json": "cf0b4ed12527f9554b4b54afe0ae2d8685e53532a37faab99c79aa0bd73d3378",
+        "provenance.json": "282c6f0af8031f91daeb2b241b8ac24ab8841e8a66bae26485f8b104d230625e",
+        "schedule.json": "3dc4449553c199cf0d8ad9b60abb29a137cce5fc09a1c791cff3a5900931b904",
+        "progress.json": "0734df5828e515770b660d4049e747ee2196539e31eec09e3d35d1478694c7c1",
+        "summary.json": "0734df5828e515770b660d4049e747ee2196539e31eec09e3d35d1478694c7c1",
+        "runs.jsonl": "8a8bba8d40f7091c0581e3f4270c0486d00043dc050c6297f115aa40aec07c53",
+        "attempts.jsonl": "2e41c364c57917a17653b3c1340ef08648bafdcf5aadb3bccf2510546d110cf4",
+        "checkpoint.sqlite3": "9ab604c591bd3acadc7de06bc32ee5979f418515b20af1451ad772dbb78c1795"
+      }
+    },
+    "focused-warm": {
+      "rows": 28,
+      "arm_count": 7,
+      "runtime": "throughput",
+      "core_class": "efficiency",
+      "solver_checkout": "eed57cb831a784e5b7856095a232734582b849d1",
+      "hashes": {
+        "manifest.json": "6f447d1699e36fa9cf6b354005621259858f6e55268b4cbbff625030d3f61291",
+        "provenance.json": "c33611b80a863f00839280d2e7bda0c566e04fc6ce70db1bc235d30bc2a747cd",
+        "schedule.json": "ad1549f721334553308caf9de4efbe1bc51306fe2d36369ec25c2954f14078f9",
+        "progress.json": "1c3e64b780eb3e8a77989bc2fc5ac38a732442de843766098bf8ce01c244f036",
+        "summary.json": "1c3e64b780eb3e8a77989bc2fc5ac38a732442de843766098bf8ce01c244f036",
+        "runs.jsonl": "f54d7d216561690dd5bd6129ffef04aa357bc3fe5ceedb179896dad3098bdd90",
+        "attempts.jsonl": "f54d7d216561690dd5bd6129ffef04aa357bc3fe5ceedb179896dad3098bdd90",
+        "checkpoint.sqlite3": "393b682c19e3e67721ce15945e644f3ad56ec10b633543e01d8655a42b0c8f9e"
+      }
+    },
+    "focused-controlled": {
+      "rows": 4,
+      "arm_count": 2,
+      "runtime": "controlled",
+      "core_class": "performance",
+      "solver_checkout": "eed57cb831a784e5b7856095a232734582b849d1",
+      "hashes": {
+        "manifest.json": "d4470395fe01e69f23b7e32241a33dc2f820e4dc31d5cabc44dc47d3bbeae924",
+        "provenance.json": "27ac1d9cb1972456789c9c2de558ba53e8de213361164b18179c7a44b67cc005",
+        "schedule.json": "e28bd95b1e2e439cd9ed2fc77c6dac98e8e408f19cfd9a77254bb1494b103089",
+        "progress.json": "04371bf751a3f418892575fa4cf5ed03dcb9925cec3c24dcb8bbeee4c7b30de0",
+        "summary.json": "04371bf751a3f418892575fa4cf5ed03dcb9925cec3c24dcb8bbeee4c7b30de0",
+        "runs.jsonl": "ac62ae89ed243fe178d588ccb7a97b1d23dbbc97e85065e97ae91b4d8d0f3b50",
+        "attempts.jsonl": "ac62ae89ed243fe178d588ccb7a97b1d23dbbc97e85065e97ae91b4d8d0f3b50",
+        "checkpoint.sqlite3": "ac72c72cf2229691e52ee22ae9bc8c5e820ba97c07278ff8ad1a7f218f6b2489"
+      }
+    }
+  },
+  "terminal_statuses": {
+    "valid": 306,
+    "timeout": 1,
+    "nonzero_exit": 1
+  },
+  "independent_grouped_sha256": "d4015541f65f47ab7deb6e4a22e2c05dc9b2811aec2909a3f0751164a30d01b4",
+  "private_bks_sha256": "083e3c2d60b48fa966e3bae5c112da54e5fb27ec9621bdd23b4a868daa807994",
+  "notes": "Synthetic orientation fixture and conditioned diagnostics belong to separate evidence scopes."
+}

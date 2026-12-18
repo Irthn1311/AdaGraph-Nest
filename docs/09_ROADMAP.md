@@ -1,4 +1,4 @@
-# 09 — Roadmap (cập nhật tại v0.6.1 / 18-12-2026)
+# 09 — Roadmap (cập nhật tại v0.6.2)
 
 Tư tưởng: tăng trần chất lượng thuật toán trước, đo toàn bộ 1.000 input sau. Không thay mục tiêu cuối vì thời gian thực thi benchmark.
 
@@ -9,19 +9,21 @@ Tư tưởng: tăng trần chất lượng thuật toán trước, đo toàn b�
 - v0.6 progress: quota scan, dual, throughput harness, census; full1000 tạm hoãn.
 - A0–A1/v0.6.1: landscape, source audit, factor ablation, cardinal-direct, long horizon, movable warm PoC. Bằng chứng: [report](../experiments/V061/A0-A1/REPORT_VI.md).
 
-## Đang làm: ADA-DO-02 / A2 / v0.6.2
+## ADA-DO-02 / A2 / v0.6.2
 
 | Lane | Mục tiêu | Trạng thái |
 |---|---|---|
-| A2.0 | Hotspot audit và native migration matrix | Đang triển khai, chưa có báo cáo mới |
-| A2.1 | Verification/admission, reserve thích nghi | Kế hoạch thực nghiệm |
-| A2.2 | Mutable warm start, matched cold/warm | PoC A1; performance còn mở |
-| A2.3 | Persistent native/preprocessing | Nghiên cứu khả thi |
-| A2.4 | Adaptive orientation và target | Nghiên cứu |
-| A2.5 | Escape stagnation / repair | Nghiên cứu |
-| A2.6 | C++ native verifier/kernel parity và acceleration | Định hướng mới, chưa xác nhận |
+| A2.0 | Hotspot audit và native migration matrix | Exact narrowphase chiếm 74–82% ở sáu layout được profile |
+| A2.1 | Verification/admission, reserve thích nghi | Parent-only có tín hiệu ở 30 giây. Chưa giảm được timeout tail |
+| A2.2 | Mutable warm start, matched cold/warm | Selective và destroy cải thiện trên bốn ca. Full movable một slice có một lỗi cleanup |
+| A2.3 | Persistent native/preprocessing | Giữ separator giữa các slice cùng target. Đã đo riêng cache template và mã hóa instance |
+| A2.4 | Adaptive orientation và target | Có fixture native cần góc ngoài cardinal. A1 tốt nhất về WA trên panel 24 ca ở 120 giây |
+| A2.5 | Escape stagnation / repair | Đạt fixture. Layout thực thử vẫn gặp giới hạn strict seed |
+| A2.6 | C++ native verifier/kernel parity và acceleration | Bộ lọc gap C++ qua đối chiếu và chạy shadow. D6 AABB batch nhanh hơn trong microbenchmark |
 
 Native-first nghĩa là chọn hotspot có bằng chứng, không viết lại mọi thứ. Python reference tiếp tục độc lập, native verifier shadow/differential trước production. Không promotion từ microbenchmark đơn lẻ.
+
+[Báo cáo A2](../experiments/V062/A2/REPORT_VI.md) · [Thiết kế A3–A5](../experiments/V062/A2/A3_A5_UPDATED_DESIGN.md)
 
 ## Tiếp theo
 

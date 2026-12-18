@@ -44,4 +44,6 @@ Read paired exact WA, verified kits, and startup-inclusive times to first and la
 | Near-bound | 12/12 | 204 | 36,898027 |
 | Jump/backfill | 12/12 | 171 | 45,627221 |
 
-Against the A2 wrapper control, near-bound won two, tied nine and lost one. It used the adjacent quota under its threshold on 12 dispatches. Adaptive angle won three, tied seven and lost two, with one geometry widening after a cardinal search miss. Linear and jump/backfill worsened total WA in this screen. Near-bound had the best within-wrapper contrast and was selected for B2. The locked A1 arm had lower total WA than all wrappers in this B1 tranche. The matched fixture witness and fresh 120 s comparison are separate evidence scopes.
+Against the A2 wrapper control, near-bound won two, tied nine and lost one. It used the adjacent quota under its threshold on 12 dispatches. Adaptive angle won three, tied seven and lost two, with one geometry widening after a cardinal search miss. Linear and jump/backfill worsened total WA in this screen. Near-bound had the best within-wrapper contrast and was selected for B2. The locked A1 arm had lower total WA than all wrappers in this B1 tranche.
+
+The pinned native Direct solver ran the noncardinal fixture at 12 s on one E-core. Cardinal returned a valid empty layout. The discrete geometry menu returned one kit after 0.794 s from invocation start, independently verified with WA 8.751945 m². This is a native correctness counterexample for the restricted angle domain.

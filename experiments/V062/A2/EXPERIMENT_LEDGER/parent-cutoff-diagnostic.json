@@ -1,0 +1,11 @@
+{
+  "cutoff_actions": 46,
+  "distinct_layouts": 46,
+  "planned_replays": 5,
+  "historical_score_unchanged": true,
+  "replayed": 5,
+  "verdicts": {
+    "exact_valid": 5
+  },
+  "matched_cutoff_actions": 5
+}

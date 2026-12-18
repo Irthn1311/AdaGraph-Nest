@@ -30,4 +30,16 @@ Cùng một input ở hai trạng thái nguồn. Kết quả có thể chỉ ra 
 
 ## Đo toàn hành trình
 
-Các arm anytime tự tạo nghiệm đầu, tính chuyển đổi và kiểm định trong cùng ngân sách 120 giây. Warm và cold đều có thể lấy miền góc từ nghiệm ngay trước; chỉ warm nhập các pose được chọn. Nếu hành động sai quota, lỗi hình học hoặc trễ thì incumbent hợp lệ còn nguyên. Miền góc có thể thay đổi qua những incumbent khác nhau trong thí nghiệm anytime; đây là phép đo cả chính sách chuyển dữ liệu. Ledger sẽ tách rõ kết quả này khỏi conditioned.
+Các arm anytime tự tạo nghiệm đầu, tính chuyển đổi và kiểm định trong cùng ngân sách 120 giây. Warm và cold đều có thể lấy miền góc từ nghiệm ngay trước; chỉ warm nhập các pose được chọn. Miền góc có thể thay đổi khi hai arm đạt incumbent khác nhau. Bốn case dùng chung E-core mask giữa các arm của từng block, seed 206217.
+
+| Arm | Valid | Tổng bộ | WA (m²) | Thắng/hòa/thua so với cold native |
+|---|---:|---:|---:|---|
+| Cardinal-Direct A1 | 4/4 | 100 | 11,387587 | 2/2/0 |
+| Cold native | 4/4 | 96 | 12,268618 | — |
+| Full movable | 3/4 | 82 | 15,742297 | 1/0/3 |
+| Selective | 4/4 | 103 | 10,738854 | 2/2/0 |
+| Destroy | 4/4 | 103 | 10,738854 | 2/2/0 |
+| Full movable · restart | 4/4 | 103 | 10,839984 | 2/0/2 |
+| Full movable · persistent | 4/4 | 104 | 10,575330 | 2/1/1 |
+
+Persistent có tổng WA thấp nhất trên bốn ca này. Full movable một slice thua cold khi tính cả lượt exit 2. Trong lượt đó solver đã ghi incumbent 10 bộ lên stdout nhưng khâu dọn verifier con chưa được xác nhận kịp hạn, nên bảng giữ điểm phạt toàn tấm. Trung vị dựng lại pose cho mọi arm native nằm trong khoảng 0,954–1,032 giây mỗi action có source. So sánh chất lượng có phạm vi bốn input trên profile E-core. [Sổ thực nghiệm](EXPERIMENT_LEDGER/README.md)

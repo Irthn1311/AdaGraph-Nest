@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "chosen_arm": "target-near-bound",
+  "recipe": "static,near-bound",
+  "reason": "All-valid arm with the largest within-phase reduction in exact total WA",
+  "b1_ledger_pins": {
+    "reserve": "3c300560bc00c7196c3742e9210ee5a271a116164cf7df79eb5f81bd7647ca76",
+    "orientation": "081decd4316d9f67df09adf6bf649429e3b7469a914f6c27f8d7f82dd7f5e854"
+  },
+  "contrasts": [
+    {
+      "arm": "reserve-shape",
+      "delta_wa_mm2": "235284308631/400000",
+      "all_valid": true
+    },
+    {
+      "arm": "reserve-a1",
+      "delta_wa_mm2": "163987817753/200000",
+      "all_valid": true
+    },
+    {
+      "arm": "reuse-only",
+      "delta_wa_mm2": "456515847619/1000000",
+      "all_valid": true
+    },
+    {
+      "arm": "angle-adaptive",
+      "delta_wa_mm2": "-1168482570501/2000000",
+      "all_valid": true
+    },
+    {
+      "arm": "target-linear",
+      "delta_wa_mm2": "43570992173769/2000000",
+      "all_valid": true
+    },
+    {
+      "arm": "target-near-bound",
+      "delta_wa_mm2": "-237214009371/250000",
+      "all_valid": true
+    },
+    {
+      "arm": "target-jump-backfill",
+      "delta_wa_mm2": "15560676044149/2000000",
+      "all_valid": true
+    }
+  ]
+}

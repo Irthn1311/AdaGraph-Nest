@@ -1,0 +1,33 @@
+{
+  "baseline_ns": {
+    "max": 16420700,
+    "median": 2369250.0,
+    "p95": 4840300,
+    "samples": 1056
+  },
+  "bytes": {
+    "max": 25538,
+    "median": 13623.5,
+    "p95": 24084,
+    "samples": 1056
+  },
+  "bytes_equal": 1056,
+  "cached_ns": {
+    "max": 2758300,
+    "median": 26550.0,
+    "p95": 49400,
+    "samples": 1056
+  },
+  "calls_per_arm": 1056,
+  "cases": 44,
+  "measured_ratio": 71.67731824841775,
+  "measured_ratio_including_preparation": 4.66224609351013,
+  "prepare_ns": {
+    "max": 14807700,
+    "median": 3897450.0,
+    "p95": 8045800,
+    "samples": 132
+  },
+  "register_sha256": "9deb9b6e417da5f8d26cf41e6eadf65ccfe7960ac47165b060a26d01c062056e",
+  "scope": "Python encoding only; private development inputs; native process not launched"
+}

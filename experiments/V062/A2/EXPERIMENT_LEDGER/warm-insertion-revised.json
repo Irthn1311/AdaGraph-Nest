@@ -1,0 +1,72 @@
+{
+  "source-1": {
+    "input": "set_000855.json",
+    "source_n": 5,
+    "target_k": 6,
+    "archived_arm": "v06-frozen-bound-cardinal",
+    "arms": {
+      "full": {
+        "outcome": "verified_target",
+        "n": 6,
+        "preinserted": 0,
+        "requested": 150,
+        "initial_retained": 150,
+        "final_source_retained": 140,
+        "wall_seconds": 4.348044300015317
+      },
+      "random-insert": {
+        "outcome": "verified_target",
+        "n": 6,
+        "preinserted": 18,
+        "requested": 168,
+        "initial_retained": 168,
+        "final_source_retained": 135,
+        "wall_seconds": 3.978915899991989
+      },
+      "geometry-insert": {
+        "outcome": "verified_target",
+        "n": 6,
+        "preinserted": 7,
+        "requested": 157,
+        "initial_retained": 43,
+        "final_source_retained": 41,
+        "wall_seconds": 4.3677730000054
+      }
+    }
+  },
+  "source-2": {
+    "input": "set_000855.json",
+    "source_n": 5,
+    "target_k": 6,
+    "archived_arm": "v05-quota-ladder",
+    "arms": {
+      "geometry-insert": {
+        "outcome": "verified_target",
+        "n": 6,
+        "preinserted": 6,
+        "requested": 156,
+        "initial_retained": 42,
+        "final_source_retained": 41,
+        "wall_seconds": 6.458871200011345
+      },
+      "random-insert": {
+        "outcome": "verified_target",
+        "n": 6,
+        "preinserted": 18,
+        "requested": 168,
+        "initial_retained": 168,
+        "final_source_retained": 123,
+        "wall_seconds": 3.7925281999923754
+      },
+      "full": {
+        "outcome": "verified_target",
+        "n": 6,
+        "preinserted": 0,
+        "requested": 150,
+        "initial_retained": 150,
+        "final_source_retained": 142,
+        "wall_seconds": 4.375682100013364
+      }
+    }
+  }
+}

@@ -37,6 +37,8 @@ Không yêu cầu trường `sha256`. Nếu cần khai báo backend/script trong
 
 Sau mỗi lượt benchmark, đọc `results.csv` (input, arm, seed, budget, status, kits, WA m², thời gian). Các ledger đầy đủ vẫn được tạo tự động nhưng không phải thứ thành viên cần đọc để xem kết quả.
 
+[Bảng A2](../experiments/V062/A2/EXPERIMENT_LEDGER/results.csv) ghi riêng B1, B2, warm E-core và replay một P-core. Lọc theo phase trước khi so hai arm.
+
 Với A0–A1, bản xuất có tên gốc của cả 44 ca đã khóa và 10 ca bổ sung chỉ thuộc factorial 12 giây. Bảng CSV giữ đủ 276 lượt từ bảy pha đã đóng. Các ledger lịch sử dùng định danh đã khóa tại thời điểm đo. [Danh mục tên chính thức](../experiments/V061/A0-A1/team-readable/CASE_REGISTRY_READABLE.json) · [Bảng kết quả](../experiments/V061/A0-A1/team-readable/BENCHMARK_RESULTS.csv)
 
 Có thể tái xuất trên máy có manifest và ledger gốc. Chọn thư mục đầu ra mới:

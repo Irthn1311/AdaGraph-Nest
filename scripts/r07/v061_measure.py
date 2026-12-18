@@ -261,6 +261,61 @@ def ladder_replay(workspace, phase, output):
     _pin(output, (json.dumps(manifest, ensure_ascii=True, separators=(",", ":")) + "\n").encode("ascii"))
 
 
+def factorial_replay(workspace, phase, output, *, discrete=False):
+    reference = summarize(phase)
+    manifest = read(phase / "manifest.json")
+    if reference["seconds"] != 30 or "cardinal-direct" not in reference["arms"]:
+        raise ValueError("anytime factorial requires a closed cardinal-direct 30-second anchor")
+    backend, = (workspace / "backends/packingsolver" / BACKEND / "distribution").rglob("packingsolver_irregular.exe")
+    if sha(backend) != BACKEND_SHA:
+        raise ValueError("unexpected native binary")
+    recipes = [("cardinal", "auto"), ("continuous", "auto"), ("continuous", "direct")]
+    if discrete:
+        recipes.append(("geometry-discrete", "direct"))
+    manifest.update(code_commit=head(Path(__file__).resolve().parents[2]),
+        dataset_metadata={**manifest["dataset_metadata"], "role": "anytime angle × engine development replay",
+                          "paired_reference_ledger_sha256": reference["ledger_sha256"]},
+        arms=[factorial_arm(backend, angle, engine, False) for angle, engine in recipes])
+    _pin(output, (json.dumps(manifest, ensure_ascii=True, separators=(",", ":")) + "\n").encode("ascii"))
+
+
+def compare_tranches(first, second, anchor=None):
+    def load(root):
+        summary = summarize(root)
+        provenance = read(root / "provenance.json")
+        return summary, provenance, rows(root / "runs.jsonl")
+
+    a, pa, left = load(first)
+    b, pb, right = load(second)
+    for key in ("budget", "solver_seconds", "external_recheck_budget", "runtime_profile", "verifier_version",
+                "python_executable_sha256"):
+        if pa[key] != pb[key]:
+            raise ValueError(f"tranches differ on {key}")
+    if anchor:
+        left = [row for row in left if row["arm_id"] == anchor]
+    if not left or not right:
+        raise ValueError("both tranches need completed rows")
+    pairs = {}
+    for source in (left, right):
+        for row in source:
+            key = row["case_id"], row["seed"], row["input_sha256"]
+            pairs.setdefault(row["arm_id"], {})[key] = row
+    contrasts = []
+    for x, y in itertools.combinations(pairs, 2):
+        best, other = pairs[x], pairs[y]
+        if best.keys() != other.keys():
+            raise ValueError("tranches do not have the same case and seed keys")
+        for key in best:
+            if best[key]["requested_job_affinity_mask"] != other[key]["requested_job_affinity_mask"]:
+                raise ValueError("different affinity mask within a paired input")
+        delta = [Fraction(best[k]["wa_upper_mm2"]) - Fraction(other[k]["wa_upper_mm2"]) for k in best]
+        contrasts.append({"arm": x, "reference": y, "wins": sum(d < 0 for d in delta), "ties": sum(d == 0 for d in delta),
+                          "losses": sum(d > 0 for d in delta), "exact_delta_mm2": str(sum(delta))})
+    return {"scope": "Development quality comparison across serial matched tranches; a runtime speed claim requires controlled replay.",
+            "ledger_sha256": [a["ledger_sha256"], b["ledger_sha256"]], "outer_seconds": a["seconds"],
+            "arms": {k: (a["arms"] | b["arms"])[k] for k in pairs}, "paired_wa": contrasts}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -286,6 +341,16 @@ def main():
     replay.add_argument("--workspace", type=Path, required=True)
     replay.add_argument("--phase", type=Path, required=True)
     replay.add_argument("--output", type=Path, required=True)
+    factors = commands.add_parser("replay-factorial")
+    factors.add_argument("--workspace", type=Path, required=True)
+    factors.add_argument("--phase", type=Path, required=True)
+    factors.add_argument("--output", type=Path, required=True)
+    factors.add_argument("--discrete", action="store_true")
+    comparison = commands.add_parser("compare-tranches")
+    comparison.add_argument("--first", type=Path, required=True)
+    comparison.add_argument("--second", type=Path, required=True)
+    comparison.add_argument("--anchor")
+    comparison.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "freeze":
         freeze(args)
@@ -293,8 +358,12 @@ def main():
         _write(args.output, summarize(args.phase))
     elif args.command == "select":
         select(args.phase, args.output)
-    else:
+    elif args.command == "replay-ladder":
         ladder_replay(args.workspace.resolve(), args.phase.resolve(), args.output.resolve())
+    elif args.command == "replay-factorial":
+        factorial_replay(args.workspace.resolve(), args.phase.resolve(), args.output.resolve(), discrete=args.discrete)
+    else:
+        _write(args.output, compare_tranches(args.first, args.second, args.anchor))
 
 
 if __name__ == "__main__":

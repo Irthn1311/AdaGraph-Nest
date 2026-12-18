@@ -31,3 +31,18 @@ Mỗi cờ độc lập thay đổi một phần chính sách. Hạn theo đồn
 | `--geometry-informed` | Chuyển sang full-angle khi kiểm tra span loại mọi góc cardinal cho ít nhất một polygon. Đây là tín hiệu chọn engine, không cắt target. |
 
 Phiên matched 30 giây dùng 12 ca chẩn đoán, một arm mỗi cờ, `cardinal + direct` và `bound + orthogonal` từ checkout v0.6 đã khóa. Vòng 120 và 300 giây khởi chạy độc lập với arm tối ưu WA và đối chứng. Tín hiệu 30 giây có vai trò lựa chọn, hai ngân sách dài cung cấp quỹ đạo riêng cho cùng ca, seed và profile. Kết quả được ghi vào `EXPERIMENT_LEDGER` sau khi từng pha đóng.
+
+| Arm 30 giây | Số bộ | WA (m²) |
+|---|---:|---:|
+| v0.6 `bound + orthogonal` | 167 | 50,653073 |
+| `cardinal + direct` | 221 | 31,989472 |
+| Adaptive verifier reserve | 173 | 47,933890 |
+| Adaptive orthogonal duration | 166 | 49,783802 |
+| Near-bound | 173 | 47,876403 |
+| Stagnation | 172 | 49,400354 |
+| Cardinal escalation | 167 | 49,796728 |
+| Geometry-informed | 164 | 49,605816 |
+
+Cả 96 lượt hợp lệ theo R0.7. Recipe `cardinal + direct` có WA thấp hơn v0.6 ở cả 12 block, với tổng WA thấp hơn 36,85%. Recipe này vừa cố định engine, miền góc và lịch allowance lâu hơn cardinal 2,6 giây. Phép so với v0.6 đo hiệu quả của cả recipe. Phép đo anytime factorial ghép các arm có cùng target schedule và allowance để tách ảnh hưởng góc và engine.
+
+Reserve thích nghi thay đổi thực tế ở 148 hành động có receipt. Near-bound dùng quota liền kề thêm ở bốn dispatch. Trace của ca đã chọn chưa kích hoạt tuyến `polygon_cardinal_wall_miss` hay retry `cardinal_retry`. Dao động score ở các arm đó chưa phải bằng chứng về hai nhánh chưa kích hoạt. Đường chuyển engine theo geometry cần một ca có span loại cardinal để đo trong A1.2.

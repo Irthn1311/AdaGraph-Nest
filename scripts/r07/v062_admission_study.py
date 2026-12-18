@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from fractions import Fraction
 import json
 from pathlib import Path
 from statistics import median
@@ -121,6 +122,44 @@ def score(root):
     return result
 
 
+def select_challenger(root):
+    """Rank positive within-phase WA contrasts on the shared B1 cohort."""
+    recipes = {
+        "reserve": {"reserve-shape": "shape", "reserve-a1": "a1", "reuse-only": "static,cache"},
+        "orientation": {"angle-adaptive": "static,adaptive", "target-linear": "static,linear",
+                        "target-near-bound": "static,near-bound", "target-jump-backfill": "static,jump-backfill"},
+    }
+    controls = {"reserve": "reserve-static", "orientation": "study-cardinal"}
+    candidates, evidence = [], {}
+    for phase, options in recipes.items():
+        directory = root / f"b1-team-{phase}"
+        result = read(root / f"b1-team-{phase}-aggregate.json")
+        require = (result["ledger_sha256"] == sha(directory / "runs.jsonl") and result["seconds"] == 30
+                   and result["cases"] == 12)
+        if not require:
+            raise ValueError(f"unbound B1 score for {phase}")
+        evidence[phase] = result["ledger_sha256"]
+        control = result["arms"][controls[phase]]
+        base = Fraction(control["wa_upper_mm2"])
+        for arm, recipe in options.items():
+            row = result["arms"][arm]
+            delta = Fraction(row["wa_upper_mm2"]) - base
+            candidates.append((row["status_counts"] == {"valid": 12} and control["status_counts"] == {"valid": 12},
+                               delta, arm, recipe))
+    qualified = sorted((delta, name, recipe) for valid, delta, name, recipe in candidates if valid and delta < 0)
+    if qualified:
+        _, name, recipe = qualified[0]
+        reason = "All-valid arm with the largest within-phase reduction in exact total WA"
+    else:
+        name, recipe = "reuse-only", "static,cache"
+        reason = "No all-valid factor improved total WA on B1; carry the byte-identical encoding control"
+    return {
+        "version": 1, "chosen_arm": name, "recipe": recipe, "reason": reason, "b1_ledger_pins": evidence,
+        "contrasts": [{"arm": arm, "delta_wa_mm2": str(delta), "all_valid": valid}
+                      for valid, delta, arm, _ in candidates],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -130,13 +169,17 @@ def main():
     make.add_argument("--seconds", type=float, default=30)
     report = commands.add_parser("score")
     report.add_argument("--phase", type=Path, required=True)
-    for command in (make, report):
+    select = commands.add_parser("select")
+    select.add_argument("--stage", type=Path, required=True)
+    for command in (make, report, select):
         command.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "freeze":
         freeze(args.workspace.resolve(), args.output, phase=args.phase, seconds=args.seconds)
-    else:
+    elif args.command == "score":
         _pin(args.output, (json.dumps(score(args.phase), separators=(",", ":")) + "\n").encode("ascii"))
+    else:
+        _pin(args.output, (json.dumps(select_challenger(args.stage), indent=2) + "\n").encode("ascii"))
 
 
 if __name__ == "__main__":

@@ -120,8 +120,10 @@ def prep_runs(solver, folder, source, n):
 
 
 def run(args):
-    if digest(args.backend_path.read_bytes()) != args.backend_sha256:
+    observed = digest(args.backend_path.read_bytes())
+    if args.backend_sha256 is not None and observed != args.backend_sha256:
         raise ValueError("native binary does not match the requested build")
+    args.backend_sha256 = observed
     inputs = list(study_inputs(args))
     design = {
         "version": 1, "backend_sha256": args.backend_sha256, "affinity": args.affinity,
@@ -209,7 +211,7 @@ def action_key(row):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--backend-path", required=True, type=Path)
-    parser.add_argument("--backend-sha256", required=True)
+    parser.add_argument("--backend-sha256", help="optional pinned binary digest")
     parser.add_argument("--fixture-root", required=True, type=Path)
     parser.add_argument("--ledger", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)

@@ -37,13 +37,15 @@ Không yêu cầu trường `sha256`. Nếu cần khai báo backend/script trong
 
 Sau mỗi lượt benchmark, đọc `results.csv` (input, arm, seed, budget, status, kits, WA m², thời gian). Các ledger đầy đủ vẫn được tạo tự động nhưng không phải thứ thành viên cần đọc để xem kết quả.
 
-Với A0–A1 lịch sử, `CASE_REGISTRY.json` cũ dùng alias. Chỉ laptop có manifest gốc biết tên chính thức của 44 ca. Không suy đoán từ mã alias. Chạy từ repo trên laptop sau khi campaign đã đóng:
+Với A0–A1, bản xuất có tên gốc của cả 44 ca đã khóa và 10 ca bổ sung chỉ thuộc factorial 12 giây. Bảng CSV giữ đủ 276 lượt từ bảy pha đã đóng. Các ledger lịch sử dùng định danh đã khóa tại thời điểm đo. [Danh mục tên chính thức](../experiments/V061/A0-A1/team-readable/CASE_REGISTRY_READABLE.json) · [Bảng kết quả](../experiments/V061/A0-A1/team-readable/BENCHMARK_RESULTS.csv)
+
+Có thể tái xuất trên máy có manifest và ledger gốc. Chọn thư mục đầu ra mới:
 
 ```powershell
-python scripts/r07/export_team_results.py --stage E:/DuAn/AdaGraphNest_DHQT/experiments/V061/A0-A1 --output experiments/V061/A0-A1/team-readable
+python scripts/r07/export_team_results.py --stage "$workspace/experiments/V061/A0-A1" --output team-export-new
 ```
 
-Nó tạo `CASE_REGISTRY_READABLE.json` và `BENCHMARK_RESULTS.csv` cho các phase đã hoàn tất, chỉ xuất official development, không xuất raw geometry, holdout, hash, đường dẫn máy cá nhân. Có thể commit riêng hai tệp xuất này vào repo. Không ghi đè manifest hoặc ledger lịch sử.
+Script xuất các ca official development từ pha đã hoàn tất. Hai tệp chạy lại chứa tên file, metadata phân tầng và điểm. Dữ liệu hình học, nghiệm, holdout, hash kỹ thuật và đường dẫn máy cá nhân nằm trong bộ bằng chứng cục bộ theo quyền chia sẻ. Manifest và ledger gốc giữ nguyên.
 
 ## Chấm điểm và bằng chứng
 

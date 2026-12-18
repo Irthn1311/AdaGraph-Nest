@@ -33,4 +33,6 @@ Thay vì chỉ nói nhanh hơn, cung cấp:
 - commit/checker/backend pin;
 - cách reproduce và giới hạn.
 
+Đính kèm `results.csv` để reviewer đọc theo tên input gốc. Harness ghi provenance tự động. Với pha lịch sử, dẫn bảng xuất riêng và giữ ledger gốc làm bằng chứng.
+
 PR có thể là code, test, report, survey hoặc design; xem [CONTRIBUTING](../CONTRIBUTING.md). Holdout do controller khóa, private data chỉ chia theo quyền. Không phải mọi thành viên cần raw artifact hay truy cập máy chủ.

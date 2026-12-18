@@ -23,8 +23,9 @@ def digest(path):
     return sha256(Path(path).read_bytes()).hexdigest()
 
 
-def audit_job(job, affinity, *, success):
-    require(job["cleanup_confirmed"] and job["deadline_met"] and job["total_processes"] == 1
+def audit_job(job, affinity, *, success, verifier=False):
+    expected_process_counts = (1, 2) if verifier else (1,)
+    require(job["cleanup_confirmed"] and job["deadline_met"] and job["total_processes"] in expected_process_counts
             and job["job_affinity_mask"] == affinity and job["job_memory_limit_bytes"] == 512 << 20
             and not job["errors"], "Job cleanup, topology, process count or cap mismatch")
     if success:
@@ -32,7 +33,7 @@ def audit_job(job, affinity, *, success):
 
 
 def proof(job, problem_digest, wire_digest, n, affinity):
-    audit_job(job, affinity, success=True)
+    audit_job(job, affinity, success=True, verifier=True)
     token = _read_token(Path(job["stdout_path"]))
     require((token.verdict, token.problem_digest, token.byte_sha256, token.n) ==
             ("VALID", problem_digest, wire_digest, n), "isolated verification proof mismatch")
@@ -84,15 +85,20 @@ def summarize(root):
             proof(row["candidate_invocation"], row["problem_digest"], row["output_sha256"], row["target_k"], affinity)
             require(row["started_at"] <= row["verified_at"] <= row["deadline"], "late candidate")
         elif "candidate_invocation" in row:
-            audit_job(row["candidate_invocation"], affinity, success=False)
+            audit_job(row["candidate_invocation"], affinity, success=False, verifier=True)
     require(seen == expected, "study is incomplete")
     for case in cases:
         preparation[case] = []
+        prep_digest = None
         for index in range(4):
             path = root / case / f"prep-{index}" / "receipt.json"
             row = load(path)
             audit_job(row["native_invocation"], affinity, success=True)
-            require(row["template_sha256"] == templates[case], "preprocessing template mismatch")
+            staged = Path(row["native_invocation"]["cwd"]) / "template.json"
+            require(digest(staged) == row["template_sha256"], "preprocessing template bytes changed")
+            if prep_digest is None:
+                prep_digest = row["template_sha256"]
+            require(row["template_sha256"] == prep_digest, "preprocessing arms have different templates")
             profile = row["profile"]
             target_counts = [(x["target_k"], x["items"]) for x in profile["targets"]]
             if index == 0:

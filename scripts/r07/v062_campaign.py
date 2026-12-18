@@ -195,19 +195,33 @@ def challenger_arm(spec, backend):
     name, separator, recipe = spec.partition("=")
     reserve, *options = recipe.split(",")
     require(separator and re.fullmatch(r"[a-zA-Z][a-zA-Z0-9-]{0,47}", name) and name not in ANCHORS
-            and reserve in ("a1", "shape") and len(set(options)) == len(options)
-            and set(options) <= {"adaptive", "linear", "near-bound"}
-            and not {"linear", "near-bound"} <= set(options),
-            "challenger must be NAME=a1|shape[,adaptive][,linear|near-bound]")
+            and reserve in ("static", "a1", "shape") and len(set(options)) == len(options)
+            and set(options) <= {"adaptive", "linear", "near-bound", "jump-backfill", "cache"}
+            and len({"linear", "near-bound", "jump-backfill"}.intersection(options)) <= 1,
+            "challenger must be NAME=static|a1|shape[,adaptive][,linear|near-bound|jump-backfill][,cache]")
     argv = [sys.executable, "-m", "adagraph_nest.r07.v062_packing", "{input}",
             "--backend-path", str(backend), "--work-dir", "{work_dir}", "--seconds", "{seconds}",
             "--seed", "{seed}", "--anytime", "--engine", "packing-v062", "--reserve", reserve]
     if "adaptive" in options:
         argv.extend(("--angle-policy", "adaptive"))
-    for target in ("near-bound", "linear"):
+    for target in ("near-bound", "linear", "jump-backfill"):
         if target in options:
             argv.extend(("--target-policy", target))
-    return {"id": name, "mode": "anytime", "argv": argv, "artifacts": {str(backend): a1.BACKEND_SHA}}
+    if "cache" in options:
+        argv.append("--reuse-instance-encoding")
+    return {"id": name, "mode": "anytime", "argv": argv, "artifacts": [str(backend)]}
+
+
+def official_cases(cases):
+    """Expose locked inputs under their official names; the harness hashes bytes."""
+    result = []
+    for case in cases:
+        path = Path(case["input"])
+        require(re.fullmatch(r"set_[0-9]{6}\.json", path.name), "not an official development filename")
+        result.append({key: value for key, value in case.items() if key not in {"id", "sha256"}}
+                      | {"id": path.stem})
+    require(len(result) == len({case["id"] for case in result}), "duplicate official filename")
+    return result
 
 
 def capture_profile(workspace, slots):
@@ -226,9 +240,9 @@ def capture_profile(workspace, slots):
 
 def private_output(workspace, output):
     output = output.resolve()
-    private_root = (workspace / "experiments/V062/private").resolve()
-    require(output.is_relative_to(private_root) and private_root.is_relative_to(workspace),
-            "put private manifests under workspace experiments/V062/private")
+    roots = [workspace / "experiments/V062/private", workspace / "experiments/V062/A2/private"]
+    require(any(output.is_relative_to(root.resolve()) and root.resolve().is_relative_to(workspace)
+                for root in roots), "put private manifests under the campaign private directory")
     return output
 
 
@@ -238,7 +252,7 @@ def freeze_cohort(workspace):
     cases = load_locked(workspace)
     history = [(name, ledger) for name, _, ledger in indexed_a1(stage)]
     selected = choose_cases(cases, exposures(history, cases))
-    return {"version": 1, "phase": "B2", "cases": selected,
+    return {"version": 1, "phase": "B2", "cases": official_cases(selected),
             "case_manifest_sha256": a1.sha(stage / "private/CASE_MANIFEST.json"),
             "a1_evidence_index_sha256": a1.sha(stage / "EXPERIMENT_LEDGER/evidence-index.json")}
 

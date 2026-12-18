@@ -19,14 +19,17 @@ import v061_headroom
 from v06_registry_merge import PHASE_FILES, Phase, _by_id, _checkpoint, _hash_file, _p_class, _planned, _validate_ledgers
 from v062_campaign import (
     A1, ANCHORS, CHECKOUT, DATASET, check_sums, choose_cases, exposures, indexed_a1, load_locked,
-    official_inventory, require,
+    official_cases, official_inventory, require,
 )
 from v061_measure import read, sha
 
 PENALTY = Fraction(9_000_000)
 PUBLIC_STATUS = {"valid", "timeout", "cleanup_error", "runner_error", "process_error", "invalid",
                  "recheck_error", "invalid_output", "oversize", "missing_output", "oversized_output", "input_changed"}
-PUBLIC_ARMS = {*ANCHORS, "dual-adapter", "dual-parent", "reserve-shape", "angle-adaptive"}
+PUBLIC_ARMS = {*ANCHORS, "dual-adapter", "dual-parent", "reserve-shape", "angle-adaptive",
+               "a1-cardinal-direct", "reserve-static", "reserve-a1", "reuse-only", "study-cardinal",
+               "target-linear", "target-near-bound", "target-jump-backfill", "a2-selected", "a2-cache-only",
+               "a2-combined", "a2-selected-only"}
 STRATA = {f"area-q{quartile}-complexity-{complexity}" for quartile in range(1, 6) for complexity in ("low", "high")}
 
 
@@ -80,8 +83,13 @@ def read_phase(root):
     observed = _by_id(provenance["arms"], root.name, "observed arm")
     require(observed.keys() == arms.keys(), f"{root.name}: arm coverage differs from provenance")
     for key, arm in arms.items():
+        artifacts = arm.get("artifacts", {})
+        if isinstance(artifacts, list):
+            files = [(root / item).resolve(strict=True) for item in artifacts]
+            artifacts = {str(file): _hash_file(file) for file in files}
         require(all(arm.get(field, default) == observed[key].get(field, default)
-                    for field, default in (("argv", None), ("cwd", None), ("mode", "fixed"), ("artifacts", {}))),
+                    for field, default in (("argv", None), ("cwd", None), ("mode", "fixed")))
+                and artifacts == observed[key].get("artifacts", {}),
                 f"{root.name}: arm provenance differs")
     efficiency = _p_class(provenance, root.name)
     slots = provenance["runtime_profile"]["slots"]
@@ -100,12 +108,14 @@ def phase_scores(phase, permitted):
     by_digest = {}
     for case_id, case in phase.cases.items():
         case_bytes = (phase.root / case["input"]).resolve(strict=True)
-        require(case["sha256"] in permitted, f"{phase.root.name}: case digest is outside the permitted development inputs")
-        locked = permitted[case["sha256"]]
+        source_digest = (case["sha256"] if "sha256" in case
+                         else phase.provenance.get("input_sha256_by_case", {}).get(case_id))
+        require(source_digest in permitted, f"{phase.root.name}: case digest is outside the permitted development inputs")
+        locked = permitted[source_digest]
         require(case_bytes == Path(locked["input"]) and case["family"] == locked["family"],
                 f"{phase.root.name}: source case disagrees with the locked cohort")
         problem = parse(read_bounded_file(case_bytes, MAX_INPUT_BYTES))
-        require(problem.source_sha256 == case["sha256"] and problem.problem_digest not in by_digest,
+        require(problem.source_sha256 == source_digest and problem.problem_digest not in by_digest,
                 f"{phase.root.name}: stale or duplicate case source")
         by_digest[problem.problem_digest] = (case_id, problem, locked)
     runs = []
@@ -140,7 +150,8 @@ def phase_scores(phase, permitted):
                              "origin": str(phase.root), "problem_digest": problem.problem_digest,
                              "input_sha256": problem.source_sha256, "code_commit": phase.manifest["code_commit"],
                              "ledger_sha256": phase.hashes["runs.jsonl"], "receipt_sha256": evidence,
-                             "candidate_path": str(path.parent / "verify-0001/candidate.json"),
+                             "candidate_sha256": evidence["candidate.json"], "verifier": VERIFIER_VERSION,
+                             "recipe": arm["id"], "candidate_path": str(path.parent / "verify-0001/candidate.json"),
                              "token_path": str(path.parent / "verify-0001/token.json")})
         else:
             require(row.get("verdict") != "VALID" and row["n"] == 0
@@ -159,7 +170,7 @@ def validate_b2(phase, workspace, cases, history):
     host = metadata["host_capture"]
     stage = workspace / A1
     exposure = exposures(((name, ledger) for name, _, ledger in history), cases)
-    cohort = choose_cases(cases, exposure)
+    cohort = official_cases(choose_cases(cases, exposure))
     require(manifest["dataset"] == DATASET and metadata["phase"] == "B2" and manifest["wall_seconds"] == 120
             and tuple(phase.cases) == tuple(case["id"] for case in cohort)
             and all(phase.cases[case["id"]] == case for case in cohort)
@@ -294,8 +305,9 @@ def aggregate(workspace, output, inputs):
     workspace = workspace.resolve(strict=True)
     output = output.resolve()
     private = (workspace / "experiments/V062/private").resolve()
-    require(output.is_relative_to(private) and private.is_relative_to(workspace) and not output.exists(),
-            "output must be a new directory under workspace experiments/V062/private")
+    controller_private = workspace / "experiments/V062/A2/private"
+    require((output.is_relative_to(private) or output.is_relative_to(controller_private)) and not output.exists(),
+            "output must be a new directory under campaign private staging")
     phases = {}
     for label, root, manifest_sha in inputs:
         root = root.resolve(strict=True)
@@ -328,8 +340,14 @@ def aggregate(workspace, output, inputs):
             "improved": sum(tier in refs and (tier not in before[alias] or refs[tier]["n"] > before[alias][tier]["n"])
                             for alias, refs in after.items())}
     output.mkdir(parents=True)
+    def named(tiers):
+        return {Path(case["input"]).name: {
+            tier: {field: val for field, val in record.items() if field != "alias"}
+            for tier, record in tiers[identity].items()} for identity, case in cases.items()}
+
     _write(output / "bks-overlay-private.json",
-           {"version": 1, "a1_reconciliation": counts, "phases": origins, "before": before, "after": after})
+           {"version": 1, "a1_reconciliation": counts, "phases": origins, "before": named(before),
+            "after": named(after)})
     _write(output / "grouped-aggregate.json", public)
 
 

@@ -21,7 +21,8 @@ from .native_engines import _digest
 from .packing_direct import MAX_CERTIFICATE_BYTES, RELEASE_COMMIT, complete_candidate, fixed_sheet_instance
 from .problem import MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, ContractError, empty_output, parse, parse_output, serialize
 from .runner import run_invocation
-from .v05_external import _isolated_python
+from .v05_external import _event, _isolated_python
+from .v06_packing import _Schedule
 
 ENGINE = "packing-warm-v062"
 VARIANTS = ("cold", "full", "selective", "perturbed", "destroy")
@@ -171,15 +172,16 @@ def _retained(submitted, actual):
 class WarmPackingSolver:
     """The caller owns incumbent state. Sources condition the angles even in cold mode."""
 
-    def __init__(self, input_path, *, backend_path, backend_sha256, work_dir,
-                 job_affinity_mask, memory_limit_bytes=DEFAULT_MEMORY_LIMIT, gap_mm=1, wall_mm=0):
-        if (type(job_affinity_mask) is not int or job_affinity_mask <= 0
+    def __init__(self, input_path, *, backend_path, work_dir, backend_sha256=None,
+                 job_affinity_mask=None, memory_limit_bytes=DEFAULT_MEMORY_LIMIT, gap_mm=1, wall_mm=0):
+        if ((job_affinity_mask is not None and (type(job_affinity_mask) is not int or job_affinity_mask <= 0))
                 or type(memory_limit_bytes) is not int or memory_limit_bytes <= 0):
             raise ContractError("positive Job affinity mask and memory limit required")
         self.backend_path = Path(backend_path).resolve(strict=True)
-        if _digest(self.backend_path) != backend_sha256:
+        actual = _digest(self.backend_path)
+        if backend_sha256 is not None and actual != backend_sha256:
             raise ContractError("warm PackingSolver executable digest mismatch")
-        self.backend_sha256 = backend_sha256
+        self.backend_sha256 = actual
         self.memory_limit_bytes = memory_limit_bytes
         self.job_affinity_mask = job_affinity_mask
         self.gap_mm = gap_mm
@@ -283,7 +285,10 @@ class WarmPackingSolver:
         receipt.update(n=n, outcome=outcome, verified_at=verified_at, ended_at=monotonic(),
                        output_sha256=sha256(output).hexdigest() if output is not None else None)
         path = folder / "receipt.json"
-        path.write_bytes(_json_bytes(receipt))
+        receipt_bytes = _json_bytes(receipt)
+        path.write_bytes(receipt_bytes)
+        if output is not None and receipt["cleanup_confirmed"]:
+            self._prepared_source = (receipt["output_sha256"], n, str(path), sha256(receipt_bytes).hexdigest())
         return WarmActionResult(output, n, verified_at, outcome, path,
                                 receipt.get("native_invocation", {}).get("started_at"),
                                 receipt["cleanup_confirmed"])
@@ -382,15 +387,56 @@ class _Action:
         return output, "verified_target"
 
 
+def scan(solver, *, seed, deadline, started, variant, slices, persistent):
+    schedule = _Schedule(solver.upper, min(2, solver.upper), variant="auto", first_kernel="auto", growth="bound")
+    current = None
+    action_id = 0
+    while schedule.target > schedule.best:
+        dispatched = monotonic()
+        allowance = min(schedule.allowance(), deadline - dispatched - 0.35)
+        if allowance < 1.9:
+            break
+        action_id += 1
+        chosen = "cold" if current is None else variant
+        target = schedule.target
+        cutoff = dispatched + allowance
+        _event("dispatch", engine=ENGINE, action_id=action_id, target_k=target, variant=chosen, at=dispatched,
+               allocation_seconds=allowance, source_present=current is not None, seed=seed + action_id - 1)
+        action = solver.run_action(target_k=target, seed=seed + action_id - 1, deadline=cutoff, variant=chosen,
+                                   source=current, slices=slices, persistent=persistent)
+        accepted = (
+            action.output is not None and action.cleanup_confirmed and action.n == target
+            and action.verified_at is not None and dispatched <= action.verified_at < cutoff
+            and monotonic() < deadline - 0.35
+        )
+        if accepted:
+            current = action.output
+            _event("verification", action_id=action_id, outcome="committed", b_before=schedule.best,
+                   b_after=action.n, at=action.verified_at, elapsed_seconds=action.verified_at - started,
+                   header={"byte_sha256": sha256(current).hexdigest()})
+        now = monotonic()
+        _event("action_outcome", engine=ENGINE, action_id=action_id, outcome=action.outcome,
+               gain=target - schedule.best if accepted else 0, cleanup_confirmed=action.cleanup_confirmed,
+               receipt_path=str(action.receipt_path), seconds=now - dispatched, at=now)
+        if not action.cleanup_confirmed:
+            return current or empty_output(), schedule.best, False
+        schedule.record(accepted)
+    return current or empty_output(), schedule.best, True
+
+
 def main(argv=None):
+    started = monotonic()
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("--backend-path", type=Path, required=True)
-    parser.add_argument("--backend-sha256", required=True)
+    parser.add_argument("--backend-sha256", help="optional pinned binary digest")
     parser.add_argument("--work-dir", type=Path, required=True)
-    parser.add_argument("--job-affinity-mask", type=lambda value: int(value, 0), required=True)
+    parser.add_argument("--job-affinity-mask", type=lambda value: int(value, 0))
     parser.add_argument("--memory-limit-bytes", type=int, default=DEFAULT_MEMORY_LIMIT)
-    parser.add_argument("--target-k", type=int, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--target-k", type=int)
+    mode.add_argument("--anytime", action="store_true")
+    parser.add_argument("--engine", choices=(ENGINE,))
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--seconds", type=float, required=True)
     parser.add_argument("--variant", choices=VARIANTS, default="cold")
@@ -398,14 +444,24 @@ def main(argv=None):
     parser.add_argument("--slices", type=int, default=1)
     parser.add_argument("--persistent", action="store_true")
     args = parser.parse_args(argv)
-    if not math.isfinite(args.seconds) or args.seconds <= 0:
-        parser.error("--seconds must be finite and positive")
-    deadline = monotonic() + args.seconds
+    if not math.isfinite(args.seconds) or args.seconds <= 0 or args.anytime != bool(args.engine):
+        parser.error("a positive finite budget is required, and --engine is paired with --anytime")
+    if args.anytime and args.source is not None:
+        parser.error("anytime builds its own incumbent within the measured budget")
+    deadline = started + args.seconds
     solver = WarmPackingSolver(
         args.input, backend_path=args.backend_path, backend_sha256=args.backend_sha256,
         work_dir=args.work_dir, job_affinity_mask=args.job_affinity_mask,
         memory_limit_bytes=args.memory_limit_bytes,
     )
+    if args.anytime:
+        raw, n, cleanup = scan(solver, seed=args.seed, deadline=deadline, started=started, variant=args.variant,
+                               slices=args.slices, persistent=args.persistent)
+        sys.stdout.buffer.write(raw)
+        sys.stdout.buffer.flush()
+        _event("final", engine=ENGINE, n=n, byte_sha256=sha256(raw).hexdigest(), cleanup_confirmed=cleanup,
+               engine_outcome="committed" if n else "no_proposal", at=monotonic())
+        return 0 if cleanup else 2
     source = read_bounded_file(args.source, MAX_OUTPUT_BYTES) if args.source else None
     result = solver.run_action(target_k=args.target_k, seed=args.seed, deadline=deadline, variant=args.variant,
                                source=source, slices=args.slices, persistent=args.persistent)

@@ -29,5 +29,383 @@
     "area-q4-complexity-low": 2,
     "area-q5-complexity-high": 2,
     "area-q5-complexity-low": 2
-  }
+  },
+  "cases": [
+    {
+      "id": "set_000019",
+      "input": "set_000019.json",
+      "stratum": "area-q2-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000036",
+      "input": "set_000036.json",
+      "stratum": "area-q2-complexity-high",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": true,
+      "b2_a1_exposure": "a1_long"
+    },
+    {
+      "id": "set_000042",
+      "input": "set_000042.json",
+      "stratum": "area-q1-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000076",
+      "input": "set_000076.json",
+      "stratum": "area-q3-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000092",
+      "input": "set_000092.json",
+      "stratum": "area-q4-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000095",
+      "input": "set_000095.json",
+      "stratum": "area-q2-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000098",
+      "input": "set_000098.json",
+      "stratum": "area-q1-complexity-low",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000101",
+      "input": "set_000101.json",
+      "stratum": "area-q1-complexity-low",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000128",
+      "input": "set_000128.json",
+      "stratum": "area-q1-complexity-high",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000130",
+      "input": "set_000130.json",
+      "stratum": "area-q1-complexity-high",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000147",
+      "input": "set_000147.json",
+      "stratum": "area-q1-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000157",
+      "input": "set_000157.json",
+      "stratum": "area-q5-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000205",
+      "input": "set_000205.json",
+      "stratum": "area-q2-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000229",
+      "input": "set_000229.json",
+      "stratum": "area-q1-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000232",
+      "input": "set_000232.json",
+      "stratum": "area-q4-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000234",
+      "input": "set_000234.json",
+      "stratum": "area-q3-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000241",
+      "input": "set_000241.json",
+      "stratum": "area-q5-complexity-low",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000266",
+      "input": "set_000266.json",
+      "stratum": "area-q3-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000326",
+      "input": "set_000326.json",
+      "stratum": "area-q1-complexity-high",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000354",
+      "input": "set_000354.json",
+      "stratum": "area-q5-complexity-high",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000359",
+      "input": "set_000359.json",
+      "stratum": "area-q3-complexity-low",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": true,
+      "b2_a1_exposure": "a1_long"
+    },
+    {
+      "id": "set_000382",
+      "input": "set_000382.json",
+      "stratum": "area-q1-complexity-low",
+      "role": "diagnostic",
+      "long_horizon": true,
+      "b2_selected": true,
+      "b2_a1_exposure": "a1_long"
+    },
+    {
+      "id": "set_000409",
+      "input": "set_000409.json",
+      "stratum": "area-q1-complexity-high",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000415",
+      "input": "set_000415.json",
+      "stratum": "area-q5-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000437",
+      "input": "set_000437.json",
+      "stratum": "area-q4-complexity-high",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000495",
+      "input": "set_000495.json",
+      "stratum": "area-q4-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000498",
+      "input": "set_000498.json",
+      "stratum": "area-q4-complexity-high",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000506",
+      "input": "set_000506.json",
+      "stratum": "area-q1-complexity-high",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000545",
+      "input": "set_000545.json",
+      "stratum": "area-q3-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000549",
+      "input": "set_000549.json",
+      "stratum": "area-q5-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000563",
+      "input": "set_000563.json",
+      "stratum": "area-q5-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000583",
+      "input": "set_000583.json",
+      "stratum": "area-q5-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000592",
+      "input": "set_000592.json",
+      "stratum": "area-q2-complexity-low",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": true,
+      "b2_a1_exposure": "a1_long"
+    },
+    {
+      "id": "set_000593",
+      "input": "set_000593.json",
+      "stratum": "area-q4-complexity-high",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000599",
+      "input": "set_000599.json",
+      "stratum": "area-q4-complexity-low",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": true,
+      "b2_a1_exposure": "a1_long"
+    },
+    {
+      "id": "set_000672",
+      "input": "set_000672.json",
+      "stratum": "area-q2-complexity-high",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000682",
+      "input": "set_000682.json",
+      "stratum": "area-q4-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000700",
+      "input": "set_000700.json",
+      "stratum": "area-q1-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": false
+    },
+    {
+      "id": "set_000726",
+      "input": "set_000726.json",
+      "stratum": "area-q3-complexity-high",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": true,
+      "b2_a1_exposure": "a1_long"
+    },
+    {
+      "id": "set_000755",
+      "input": "set_000755.json",
+      "stratum": "area-q1-complexity-high",
+      "role": "diagnostic",
+      "long_horizon": true,
+      "b2_selected": true,
+      "b2_a1_exposure": "a1_long"
+    },
+    {
+      "id": "set_000782",
+      "input": "set_000782.json",
+      "stratum": "area-q1-complexity-low",
+      "role": "stratified",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000855",
+      "input": "set_000855.json",
+      "stratum": "area-q5-complexity-low",
+      "role": "stratified",
+      "long_horizon": true,
+      "b2_selected": true,
+      "b2_a1_exposure": "a1_long"
+    },
+    {
+      "id": "set_000896",
+      "input": "set_000896.json",
+      "stratum": "area-q2-complexity-low",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    },
+    {
+      "id": "set_000915",
+      "input": "set_000915.json",
+      "stratum": "area-q5-complexity-high",
+      "role": "diagnostic",
+      "long_horizon": false,
+      "b2_selected": true,
+      "b2_a1_exposure": "new_to_a1"
+    }
+  ]
 }

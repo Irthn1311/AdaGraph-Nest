@@ -171,15 +171,35 @@ def summarize(root):
         selected = [row for row in raw if row["arm_id"] == name]
         verdicts = Counter(row["status"] for row in selected)
         outcomes = Counter()
+        dispatch_reasons = Counter()
+        reserve_changed = 0
+        policy_receipts = 0
         for row in selected:
-            if row["mode"] == "fixed" and row.get("timeline_path"):
-                events = [record["reported"] for record in rows(Path(row["timeline_path"]))]
+            if not row.get("timeline_path"):
+                continue
+            timeline = Path(row["timeline_path"])
+            if sha(timeline) != row["timeline_sha256"]:
+                raise ValueError("solver timeline digest changed")
+            events = [record["reported"] for record in rows(timeline)]
+            if row["mode"] == "fixed":
                 outcomes.update(event["outcome"] for event in events if event.get("event") == "fixed_target_result")
+            for event in events:
+                if event.get("event") == "dispatch":
+                    dispatch_reasons.update(event[key] for key in ("kernel_reason", "target_reason") if key in event)
+                if name == "adaptive-verifier-reserve" and event.get("event") == "action_outcome":
+                    path = Path(event["receipt_path"]).resolve()
+                    if not path.is_relative_to(timeline.resolve().parent):
+                        raise ValueError("verification reserve receipt leaves its invocation")
+                    data = read(path)
+                    if "base_verification_reserve_seconds" in data:
+                        policy_receipts += 1
+                        reserve_changed += data["verification_reserve_seconds"] != data["base_verification_reserve_seconds"]
         result["arms"][name] = {"status_counts": verdicts, "kits": sum(row["n"] for row in selected),
             "positive": sum(row["n"] > 0 for row in selected),
             "target_reached": sum(row["n"] > 0 and row["n"] == row["target_k"] for row in selected),
             "wa_upper_mm2": str(sum(Fraction(row["wa_upper_mm2"]) for row in selected)),
-            "fixed_target_outcomes": outcomes,
+            "fixed_target_outcomes": outcomes, "dispatch_reasons": dispatch_reasons,
+            "adaptive_reserve_actions_with_receipt": policy_receipts, "adaptive_reserve_actions_changed": reserve_changed,
             "first_gain_s": distribution([row["time_to_first_gain_outer_seconds_reported"] for row in selected
                 if row["status"] == "valid" and row.get("time_to_first_gain_outer_seconds_reported") is not None]),
             "best_gain_s": distribution([row["time_to_last_gain_outer_seconds_reported"] for row in selected
@@ -193,6 +213,14 @@ def summarize(root):
             bucket["runs"] += 1
             bucket["kits"] += row["n"]
             bucket["positive"] += row["n"] > 0
+    per_arm = {arm["id"]: {(row["case_id"], row["seed"]): Fraction(row["wa_upper_mm2"])
+                            for row in raw if row["arm_id"] == arm["id"]} for arm in manifest["arms"]}
+    result["paired_wa"] = []
+    for (first, a), (second, b) in itertools.combinations(per_arm.items(), 2):
+        delta = [a[key] - b[key] for key in a]
+        result["paired_wa"].append({"arm": first, "reference": second, "wins": sum(x < 0 for x in delta),
+                                    "ties": sum(x == 0 for x in delta), "losses": sum(x > 0 for x in delta),
+                                    "exact_delta_mm2": str(sum(delta))})
     return result
 
 

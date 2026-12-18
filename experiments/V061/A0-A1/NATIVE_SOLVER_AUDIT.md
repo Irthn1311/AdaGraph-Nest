@@ -76,7 +76,7 @@ A1.2 should retain native proof metadata for diagnosis and keep the existing cer
 
 ## Replay
 
-Run the [probe helper](../../scripts/r07/v061_native_audit.py) with the checkout's `src` on `PYTHONPATH` and the pinned Windows executable. Supply a fresh private output directory and the shared benchmark host lock.
+Run the [probe helper](../../../scripts/r07/v061_native_audit.py) with the checkout's `src` on `PYTHONPATH` and the pinned Windows executable. Supply a fresh private output directory and the shared benchmark host lock.
 
 ```powershell
 python scripts/r07/v061_native_audit.py <pinned-exe> <new-private-output> --affinity 0x80000 --host-lock <shared-host-lock>

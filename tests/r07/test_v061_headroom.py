@@ -254,7 +254,7 @@ def test_landscape_overlay_reconciles_official_alias_and_exact_receipt(tmp_path,
                          {headroom.CONTROL: (1, None), CHALLENGER: (1, None)})
     experiments = tmp_path / "experiments"
     (experiments / "V06").mkdir(parents=True)
-    official_id = "set_000123"
+    official_id = "set_999901"
     older = closed_phase(experiments / "V06/screen-baselines", dict(case, id=official_id), 30,
                          {headroom.CONTROL: (3, None)})
     row = json.loads((older / "runs/000001/result.json").read_bytes())
@@ -274,7 +274,7 @@ def test_landscape_overlay_reconciles_official_alias_and_exact_receipt(tmp_path,
     selection_path = experiments / "selection-provenance.json"
     selection = {"identity_by_alias": {
         ALIAS: {"official_id": official_id, "problem_digest": PROBLEM.problem_digest},
-        UNSCHEDULED: {"official_id": "set_000124", "problem_digest": other.problem_digest},
+        UNSCHEDULED: {"official_id": "set_999902", "problem_digest": other.problem_digest},
     }}
     dump(selection_path, selection)
     raw = landscape.read_bytes()

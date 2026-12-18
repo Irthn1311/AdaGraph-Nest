@@ -1,0 +1,136 @@
+{
+  "bks_provenance": {
+    "campaign_overlay_sha256": "4681993d980565b4e29a847f79da586bcae2219210fbe8bb1c9ffbfc8b70d85e",
+    "historical_catalog_sha256": "3a11200b1e4ca72fafbed301a99e32643ecee5a86eb390c0e667de26aeb696d0",
+    "historical_geometry_population": 1000,
+    "historical_official_with_observed_bks": 311,
+    "measured_horizon_cases": 12,
+    "selected_cases": 44,
+    "tiers": "Independent terminal evidence by source outer budget; up to 120 seconds separately from above 120; skip fixed targets and never credit the 120-second prefix of a 300-second invocation."
+  },
+  "phases": [
+    {
+      "hashes": {
+        "attempts.jsonl": "537dccd19e33fa04d0d5d1bb5399e04459b31de943c94b58c1c9b89340f7351d",
+        "checkpoint.sqlite3": "ac91d3de8728fd69f6bb7416b864c749e07b9184baa13921c0d02eaa92a8a621",
+        "manifest.json": "ab53e6e4af50d2eabdab996f8136996542c32236d4cc649d018d2e50da0f7226",
+        "provenance.json": "e9951e144b45d99d071ba7e9e28e948cf35a2f9830ce0087760fd6ea840e9d50",
+        "runs.jsonl": "537dccd19e33fa04d0d5d1bb5399e04459b31de943c94b58c1c9b89340f7351d",
+        "schedule.json": "bbdcb1cdd6c693d215a29b881e99b919516165923b9ec898f5285b644adacf7d",
+        "summary.json": "b6195b1cab0c81efd986b8240e32cfa9e47ad53d9236f835f5a6e418d7e41efe"
+      },
+      "outer_seconds": 12,
+      "phase": "factorial12",
+      "runs": 60,
+      "solver_checkout": "65155b9003ec9436052ea13babac7a3f7319cb8e",
+      "valid": 60,
+      "verifier": "agn.r07.verifier.v2"
+    },
+    {
+      "hashes": {
+        "attempts.jsonl": "b8ba9b16e9242a9827c645ea2a32ec7c769c65d6550d5fe53dbed6cd7d8ac51d",
+        "checkpoint.sqlite3": "81825d38d82760ef25c0dd7a5be2b2a23b1dae835eebb3ecd35cf0f5d80a5ff2",
+        "manifest.json": "10b560611d5919ce90ee92a5bb2fbc4c714bce99ea9fcb955c40e4663454b076",
+        "provenance.json": "355ce6f6a66fa0116c77211037336611b6e278abd8ed25cfa56ddd0b67e635d1",
+        "runs.jsonl": "b8ba9b16e9242a9827c645ea2a32ec7c769c65d6550d5fe53dbed6cd7d8ac51d",
+        "schedule.json": "57f284aaaaf4369e6c894a20d22dd3b41795e7903a2a3bd6f60e87871f30898e",
+        "summary.json": "390020752591c6d0453bb2ee23e95a8022fd40b7ad6084393d5a33004ac05fdc"
+      },
+      "outer_seconds": 30,
+      "phase": "ablation30",
+      "runs": 96,
+      "solver_checkout": "a2340d7c82d5550b8d0ff3e6d6f180b10950d94f",
+      "valid": 96,
+      "verifier": "agn.r07.verifier.v2"
+    },
+    {
+      "hashes": {
+        "attempts.jsonl": "0424aa9113c7ce48a4add7c03223b18af5684e1c1ff7cf22209bbb9fa168695a",
+        "checkpoint.sqlite3": "3c8082b9c0e103684b6361fef32e0fee42f61b0f1050f36c4ed002880052e67b",
+        "manifest.json": "83c656abe18f508ebfec48341c6bdfc3c14243d7abe4c8520c9e4c272bc3b03b",
+        "provenance.json": "4ac2cbcb23eccd19682f31035137128ecf90c911af8656722242d4620a81e5c7",
+        "runs.jsonl": "0424aa9113c7ce48a4add7c03223b18af5684e1c1ff7cf22209bbb9fa168695a",
+        "schedule.json": "165e7dc2f6d30094a9074ac60ac015957d99badabae408fee3616124aa6cc703",
+        "summary.json": "c077c8b756de0e10041cd5b635046ee609158a4cff485d21dd7a958ddfe80ef8"
+      },
+      "outer_seconds": 120,
+      "phase": "horizon120",
+      "runs": 24,
+      "solver_checkout": "bcebaf890346da3db95e6f49ab3f48cdb4e5f588",
+      "valid": 24,
+      "verifier": "agn.r07.verifier.v2"
+    },
+    {
+      "hashes": {
+        "attempts.jsonl": "2a3c72ccf0d7852a5bb01874a4952a6a538166a927e6681cb99ed19e881a08c5",
+        "checkpoint.sqlite3": "506b66fb9a800df694b03c63c4c688faefd541b2bf30bc46825f2584dd7f8015",
+        "manifest.json": "b262c5c92bbdaebe1d17dc10097766356c321c31ef286c8f0fa1e9e52d4cb929",
+        "provenance.json": "e8d0fee408f854da5178a472dfa7aefc3b9fcd62fbe7e6778d56a59c4b5fafc1",
+        "runs.jsonl": "2a3c72ccf0d7852a5bb01874a4952a6a538166a927e6681cb99ed19e881a08c5",
+        "schedule.json": "165e7dc2f6d30094a9074ac60ac015957d99badabae408fee3616124aa6cc703",
+        "summary.json": "47c49eb9d4d709f7ae2d37b81321f41f6285125f8f803149e56413c5c4d2dedc"
+      },
+      "outer_seconds": 300,
+      "phase": "horizon300",
+      "runs": 24,
+      "solver_checkout": "bcebaf890346da3db95e6f49ab3f48cdb4e5f588",
+      "valid": 24,
+      "verifier": "agn.r07.verifier.v2"
+    },
+    {
+      "hashes": {
+        "attempts.jsonl": "1de49c7c7f309ab248c0f6d34c6a11020fd3a9c4333ddf524c33c89eb6c1e219",
+        "checkpoint.sqlite3": "c95d33932d4c7d002aa9064f7bea9b478bd58dce1b1448f7d230cc5d9adbd12e",
+        "manifest.json": "ad4bd2346e20643b53c7dc3d9117afeaaa565d61969f86dcb9a854cfe53bcdd4",
+        "provenance.json": "c44df8d4890c95ca1cc789ba889a01da05eec61f67fe9c96136f3e86898a991c",
+        "runs.jsonl": "1de49c7c7f309ab248c0f6d34c6a11020fd3a9c4333ddf524c33c89eb6c1e219",
+        "schedule.json": "2b0c1f9042733125c5528898280c907dbe5f0089211635846abb21c23c8f65b1",
+        "summary.json": "452064a34046fd547050ee6df85f1b0dcf0b93735545938c0738a3629ee07719"
+      },
+      "outer_seconds": 120,
+      "phase": "horizon120-ladder",
+      "runs": 12,
+      "solver_checkout": "e058f3c36fb7a1fc0a048372fabf711b4f790508",
+      "valid": 12,
+      "verifier": "agn.r07.verifier.v2"
+    },
+    {
+      "hashes": {
+        "attempts.jsonl": "b8ca17e5e45c2c888ab30ba3c30a7112dfd66d4fc8e973b6f1408b0e16d8fef9",
+        "checkpoint.sqlite3": "7897c5f8b2b9650e02430f46f85229d30da5e4ddebce55b74d3295a660cfb7fa",
+        "manifest.json": "59286dcc1f428ca6733598a2d97ad4341999800b99ddc5e1044f99cc45f217f8",
+        "provenance.json": "11562d1ed29e5a23f60f6deb48c680ab01ed1c42243b751ad5cd042c4eed22a3",
+        "runs.jsonl": "b8ca17e5e45c2c888ab30ba3c30a7112dfd66d4fc8e973b6f1408b0e16d8fef9",
+        "schedule.json": "2b0c1f9042733125c5528898280c907dbe5f0089211635846abb21c23c8f65b1",
+        "summary.json": "6e3186b2f19aee1fa70e8e08baa0abbcced3c623cf861c161f45890ee245ef10"
+      },
+      "outer_seconds": 300,
+      "phase": "horizon300-ladder",
+      "runs": 12,
+      "solver_checkout": "e058f3c36fb7a1fc0a048372fabf711b4f790508",
+      "valid": 12,
+      "verifier": "agn.r07.verifier.v2"
+    },
+    {
+      "hashes": {
+        "attempts.jsonl": "9be18d547101734e42392e7db51fda7701d4375630d3f17b6362764680421d6b",
+        "checkpoint.sqlite3": "1b831680b08722e2352330d4c3167bbb51044c67c2263b65bfd81cddd7033474",
+        "manifest.json": "0b33d638efa02121e5a21220731fb8cd6e6e4a5ba814c1f486124a31f5c45245",
+        "provenance.json": "be1f36c0e84cd11ebbdef9d0774021c11f2d15faa3c3bd43baf6e4901a20782d",
+        "runs.jsonl": "9be18d547101734e42392e7db51fda7701d4375630d3f17b6362764680421d6b",
+        "schedule.json": "0bffd878b8c254d079145f665ddb803dcc2119805ee532062f62fd089561bc75",
+        "summary.json": "1c4731949205d06496f3a17efb667da1ad1f30482d698d831734e2120414b5c6"
+      },
+      "outer_seconds": 30,
+      "phase": "anytime-factorial30",
+      "runs": 48,
+      "solver_checkout": "4d770fe534cb8b387d4a5abf0b23abe17b3a1b94",
+      "valid": 48,
+      "verifier": "agn.r07.verifier.v2"
+    }
+  ],
+  "scope": "development only",
+  "seed": 106101,
+  "terminal_runs": 276,
+  "version": 1
+}

@@ -49,8 +49,10 @@ def fill_seed(problem, source_rows, *, target_k, variant, seed, deadline, gap, w
         angles = sorted({row["angle"] for row in source_rows if row["id"] == index})
         if not angles:
             angles = [0.0] if piece.radius is not None else [0.0, 90.0, 180.0, 270.0]
-        deficits = max(0, target_k * piece.quantity - counts[index])
-        for _ in range(min(piece.quantity, deficits)):
+        # The executable accepts a movable partial seed with at least one
+        # unfilled slot per type. Let native insertion handle these slots.
+        prefill = max(0, target_k * piece.quantity - counts[index] - 1)
+        for _ in range(min(piece.quantity, prefill)):
             if monotonic() >= deadline:
                 return rows
             angle_options = list(angles)

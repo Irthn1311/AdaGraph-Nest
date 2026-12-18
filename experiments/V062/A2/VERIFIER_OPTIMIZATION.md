@@ -27,6 +27,8 @@ Shape reserve ước lượng từ số placement, vertex, placement đa giác v
 
 Reserve tĩnh có tổng WA thấp nhất trong pha này. Adaptive shape hòa tám block với reserve tĩnh, thắng hai và thua hai. Cả hai reserve thích nghi giữ vai trò nghiên cứu. Timeout chỉ ghi mất cơ hội admission; layout cụ thể cần kiểm định lại để xác định nó hợp lệ. Hậu kiểm có nhãn riêng, gồm sáu snapshot lịch sử tương ứng 12 hành động đã timeout. [Phân rã A0–A1](../../V061/A0-A1/BOTTLENECK_DECOMPOSITION.md)
 
+Trong 46 timeout coordinator của arm parent, cả 46 đề xuất có byte digest khác nhau. Mẫu hậu kiểm năm đề xuất theo các mốc quota và ngân sách cutoff xác nhận **5/5** hợp lệ tại đúng quota. Hậu kiểm dùng lại đúng byte proposal trong ledger. Số lượt hợp lệ còn lại chưa xác định. Điểm B1 giữ theo deadline ban đầu.
+
 ## Phạm vi triển khai
 
 Admission dùng Python exact reference. Native verifier đang ở replay và shadow. In-search projection, production admission, benchmark final recheck và retrospective diagnosis có bốn đầu ra riêng. Bước tiếp theo là đo một lần admission gồm cả cache/oracle, lần miss vì deadline, và kết quả WA ghép cặp trên các action lớn. [Native parity](NATIVE_VERIFIER_PARITY.md)

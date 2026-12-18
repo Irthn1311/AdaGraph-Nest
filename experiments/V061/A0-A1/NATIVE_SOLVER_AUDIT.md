@@ -4,7 +4,7 @@
 
 The pinned Windows executable supports tree search and direct-trigonometry local search as separately selectable proposal engines. The polygon angle domain is a separate input parameter. Both engines produced independently valid R0.7 layouts with cardinal rotations and with a full-range input that required a noncardinal rotation. Use explicit engine flags and per-polygon JSON domains for a controlled comparison. Include the automatic portfolio as its own recipe if required.
 
-The existing `v06_packing` profiles change both factors together. `orthogonal` uses cardinal JSON and enables tree search. `auto` uses full-range JSON and defers engine selection to the backend. A1.2 can preserve these recipes as comparators, but their direct difference does not isolate engine choice or angle domain. Use the same single-sheet, exact-quota instance, gap, limits, seed policy and independent verifier across arms. Keep failed attempts as search misses. [Current wrapper](../../src/adagraph_nest/r07/v06_packing.py)
+The existing `v06_packing` profiles change both factors together. `orthogonal` uses cardinal JSON and enables tree search. `auto` uses full-range JSON and defers engine selection to the backend. A1.2 uses a separate angle-domain factor, with the same single-sheet, exact-quota instance, gap, limits, seed policy and independent verifier across arms. [Current wrapper](../../../src/adagraph_nest/r07/v06_packing.py)
 
 ## Pin and build
 
@@ -23,7 +23,7 @@ The executable registers `-h`, which prints the option list and exits 1. `--help
 | Both explicitly selected | `--use-tree-search true --use-local-search-direct-trigonometry true` |
 | Native automatic selection | Omit engine arguments. Both flags set to `false` also enter automatic selection when no other eligible engine is enabled. |
 
-These selections describe the scheduled engines for the single-bin `feasibility` objective. Shared item-fit checks, preprocessing, bounds and trivial shortcuts can run before the selected engines. Automatic selection can pick periodic packing or maximal spaces instead of ordinary tree search, and enables direct trigonometry for single-bin feasibility. The engines selected in one invocation can run concurrently. Native solver flags do not fix the CPU affinity of the Windows process tree. [CLI parsing](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/src/irregular/main.cpp#L63-L151) · [Dispatch](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/src/irregular/optimize.cpp#L1221-L1383)
+These selections describe the scheduled engines for the single-bin `feasibility` objective. Shared item-fit checks, preprocessing, bounds and trivial shortcuts can run before the selected engines. The pinned feasibility branch disables periodic packing before dispatch. Its default may schedule tree search, column generation and direct trigonometry together, or favor sequential value correction at high copy counts. A request for maximal spaces alone also leaves automatic dispatch eligible in this branch. Windows Job Object affinity determines the resources available to the participating threads. [CLI parsing](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/src/irregular/main.cpp#L63-L151) · [Feasibility dispatch](https://github.com/fontanf/packingsolver/blob/43062ab1acda30b605fb406e0318a6a2eee1dbb0/src/irregular/optimize.cpp#L1384-L1413)
 
 | Other switches exposed by this build | Scope and disposition |
 | --- | --- |

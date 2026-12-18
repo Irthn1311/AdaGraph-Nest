@@ -16,6 +16,7 @@ DEFAULT_MAX_BYTES = 8 * 1024 * 1024
 _EPS = Fraction(1, 1_000_000)
 _GAP = 1 - _EPS
 _ROOT_SCALE = 1 << 96
+_EDGE_BOX_SCALE = 1024
 _Box = tuple[Fraction, Fraction, Fraction, Fraction]
 _Failure = Literal["INVALID", "UNKNOWN"]
 
@@ -194,6 +195,22 @@ def _edge_boxes(edges: tuple[tuple[Point, Point], ...], pad: Fraction):
         )
 
 
+def _outward_edge_boxes(edges: tuple[tuple[Point, Point], ...]):
+    # Enclose exact rational coordinates in integer boxes. Rounding outwards
+    # may admit additional segment pairs to the exact distance check.
+    def interval(point: Point):
+        return tuple(divmod(value.numerator * _EDGE_BOX_SCALE, value.denominator) for value in point)
+
+    corners = [interval(a) for a, _ in edges]
+    for ((a, b), ((ax, ar), (ay, at)), ((bx, br), (by, bt))) in zip(
+        edges, corners, corners[1:] + corners[:1],
+    ):
+        yield (
+            a, b, min(ax, bx), min(ay, by),
+            max(ax + bool(ar), bx + bool(br)), max(ay + bool(at), by + bool(bt)),
+        )
+
+
 def _polygon_gap_failure(first: _Solid, second: _Solid, error: Fraction) -> _Failure | None:
     edges1, edges2 = _edges(first.points), _edges(second.points)
     lower, upper = _GAP - error, _GAP + error
@@ -202,11 +219,15 @@ def _polygon_gap_failure(first: _Solid, second: _Solid, error: Fraction) -> _Fai
         return "INVALID" if lower > 0 else "UNKNOWN"
 
     unknown = False
-    bounds2 = tuple(_edge_boxes(edges2, Fraction(0)))
-    for a, b, left, bottom, right, top in _edge_boxes(edges1, upper):
+    pad = -((-upper.numerator * _EDGE_BOX_SCALE) // upper.denominator)
+    bounds2 = sorted(_outward_edge_boxes(edges2), key=lambda entry: entry[2])
+    for a, b, left, bottom, right, top in _outward_edge_boxes(edges1):
+        left, bottom, right, top = left - pad, bottom - pad, right + pad, top + pad
         for c, d, x1, y1, x2, y2 in bounds2:
             # A full gap along a single axis suffices, including equality.
-            if x1 >= right or x2 <= left or y1 >= top or y2 <= bottom:
+            if x1 >= right:
+                break
+            if x2 <= left or y1 >= top or y2 <= bottom:
                 continue
             if _segments_intersect(a, b, c, d):
                 return "INVALID" if lower > 0 else "UNKNOWN"

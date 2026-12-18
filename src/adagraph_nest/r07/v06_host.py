@@ -1,11 +1,13 @@
-"""Windows CPU topology and capacity observations for benchmark admission."""
+"""Windows and Linux CPU topology and capacity observations."""
 
 import ctypes as C
 from ctypes import wintypes as W
 from dataclasses import asdict, dataclass
 import os
+from pathlib import Path
 import platform
 import struct
+import sys
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,6 +35,18 @@ def _windows():
 
 
 def memory_status() -> dict:
+    if sys.platform.startswith("linux"):
+        info = {}
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            name, value, *_ = line.split()
+            info[name.rstrip(":")] = int(value) * 1024
+        total, available = info["MemTotal"], info["MemAvailable"]
+        # CommitLimit is a hard admission limit only in strict overcommit mode.
+        strict_commit = Path("/proc/sys/vm/overcommit_memory").read_text().strip() == "2"
+        commit_available = max(0, info["CommitLimit"] - info["Committed_AS"]) if strict_commit else available
+        return {"physical_bytes": total, "available_bytes": available,
+                "commit_available_bytes": commit_available,
+                "load_percent": 100 * (total - available) / total}
     api = _windows().GlobalMemoryStatusEx
     api.argtypes = (C.POINTER(_MemoryStatus),)
     api.restype = W.BOOL
@@ -45,6 +59,10 @@ def memory_status() -> dict:
 
 
 def cpu_times() -> tuple[int, int]:
+    if sys.platform.startswith("linux"):
+        # Guest counters are already included in user and nice.
+        ticks = [int(value) for value in Path("/proc/stat").read_text().splitlines()[0].split()[1:9]]
+        return ticks[3] + ticks[4], sum(ticks)
     api = _windows().GetSystemTimes
     api.argtypes = (C.POINTER(W.FILETIME),) * 3
     api.restype = W.BOOL
@@ -78,6 +96,22 @@ def _parse_core_records(raw: bytes, pointer_size: int) -> tuple[Core, ...]:
 
 
 def topology() -> tuple[Core, ...]:
+    if sys.platform.startswith("linux"):
+        allowed = os.sched_getaffinity(0)
+        cpu_dir = Path("/sys/devices/system/cpu")
+        masks = {}
+        for cpu in sorted(allowed):
+            directory = cpu_dir / f"cpu{cpu}"
+            siblings = set()
+            for span in (directory / "topology/thread_siblings_list").read_text().strip().split(","):
+                first, _, last = span.partition("-")
+                siblings.update(range(int(first), int(last or first) + 1))
+            mask = sum(1 << member for member in siblings & allowed)
+            capacity = directory / "cpu_capacity"
+            masks[mask] = int(capacity.read_text()) if capacity.is_file() else 0
+        if not masks or 0 in masks:
+            raise ValueError("no usable Linux CPU topology")
+        return tuple(Core(efficiency, 0, mask) for mask, efficiency in sorted(masks.items()))
     kernel = _windows()
     query = kernel.GetLogicalProcessorInformationEx
     query.argtypes = (C.c_int, C.c_void_p, C.POINTER(W.DWORD))

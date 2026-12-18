@@ -75,6 +75,21 @@ def _pin(path, raw):
 
 @contextmanager
 def _exclusive(lock_path):
+    if os.name == "posix":
+        import fcntl
+
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        with lock_path.open("a+b") as stream:
+            try:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise ValueError(f"another benchmark coordinator owns {lock_path}") from exc
+            try:
+                yield
+            finally:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+        return
+
     import msvcrt
 
     lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -297,7 +312,7 @@ def run_benchmark(manifest, output, *, profile, workers, slots_count, core_class
     tier = classes[-1] if core_class == "performance" else classes[0]
     eligible = [core for core in cores if core.efficiency_class == tier]
     if not 1 <= workers <= slots_count <= len(eligible) or core_class not in ("performance", "efficiency"):
-        raise ValueError(f"requested slots/workers exceed {len(eligible)} physical cores of one Windows efficiency class")
+        raise ValueError(f"requested slots/workers exceed {len(eligible)} physical cores of one efficiency class")
     if profile not in ("controlled", "throughput") or (profile == "controlled" and workers != 1):
         raise ValueError("controlled measurements require one active invocation")
     slots = [(core.one_thread, core.efficiency_class) for core in eligible[:slots_count]]

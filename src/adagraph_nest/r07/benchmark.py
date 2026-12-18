@@ -205,8 +205,11 @@ def _read_arms(items, base):
         arm_id = _string(record["id"], "arm id")
         argv = _list(record["argv"], f"{arm_id} argv")
         executable = _path(base, argv[0], f"{arm_id} executable")
-        if not executable.is_file() or executable.suffix.lower() != ".exe":
+        if os.name == "nt" and (not executable.is_file() or executable.suffix.lower() != ".exe"):
             raise ValueError(f"{arm_id} argv[0] must be a native .exe")
+        if os.name == "posix" and (not os.path.isfile(executable) or not os.access(executable, os.X_OK)
+                                   or executable.suffix.lower() in (".bat", ".cmd")):
+            raise ValueError(f"{arm_id} argv[0] must be an executable file")
         used = set()
         for arg in argv[1:]:
             if not isinstance(arg, str) or "\0" in arg:
@@ -651,8 +654,8 @@ def run_benchmark(manifest_path: Path, output_dir: Path) -> dict:
     manifest_path = manifest_path.resolve(strict=True)
     raw = manifest_path.read_bytes()
     data, seeds, cases, arms, budget, solver, recheck = _read_manifest(raw, manifest_path.parent)
-    if os.name != "nt":
-        raise ValueError("the benchmark runner requires Windows Job Objects")
+    if os.name not in ("nt", "posix"):
+        raise ValueError("the benchmark runner requires Windows or POSIX")
 
     code = _code_provenance(data.get("code_commit"))
     blocks = _ordered_blocks(cases, seeds, arms, data.get("order"))

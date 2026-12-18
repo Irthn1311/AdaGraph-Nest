@@ -1,4 +1,4 @@
-"""Measured local invocations on Windows 10 / Server 2016 and later."""
+"""Measured local invocations using Windows jobs or POSIX process groups."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import time
 from collections.abc import Sequence
 from contextlib import ExitStack
 from ctypes import wintypes as W
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import lru_cache
 from typing import Literal
 
@@ -75,6 +75,7 @@ _ERROR_INVALID_PARAMETER = 87
 _ERROR_MORE_DATA = 234
 _DWORD_FAILURE = 0xFFFFFFFF
 _SYNCHRONIZE = 0x00100000
+_posix_cancelled = False
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
 
@@ -385,6 +386,203 @@ def _cleanup_job(api, job, process, deadline, errors):
         return True, False
 
 
+def _sample_posix_group(pgid, sampler):
+    from pathlib import Path
+
+    total = 0
+    try:
+        for entry in Path("/proc").iterdir():
+            if not entry.name.isdecimal():
+                continue
+            try:
+                # comm may contain spaces and parentheses.
+                fields = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+                if int(fields[2]) == pgid:
+                    total += int((entry / "statm").read_text().split()[1])
+            except (FileNotFoundError, ProcessLookupError, PermissionError):
+                continue
+    except (OSError, IndexError, ValueError):
+        sampler.errors += 1
+    else:
+        if total:
+            sampler.samples += 1
+            sampler.peak = max(sampler.peak or 0, total * os.sysconf("SC_PAGE_SIZE"))
+
+
+def _run_invocation_posix(argv, cwd, stdout_path, stderr_path, started_at, cutoff, deadline,
+                          job_memory_limit_bytes, job_affinity_mask, sample_working_set):
+    import resource
+    import signal
+    import sys
+
+    errors = []
+    proc = None
+    status = "error"
+    returncode = None
+    termination_requested = False
+    cleanup_confirmed = True
+    cpu_seconds = peak_memory = total_processes = None
+    sampler = _WorkingSetSampler() if sample_working_set else None
+
+    def limit_child():
+        if job_affinity_mask is not None and hasattr(os, "sched_setaffinity"):
+            try:
+                cpus = {cpu for cpu in os.sched_getaffinity(0) if job_affinity_mask >> cpu & 1}
+                if cpus:
+                    os.sched_setaffinity(0, cpus)
+            except OSError:
+                pass
+        if job_memory_limit_bytes is not None and hasattr(resource, "RLIMIT_AS"):
+            try:
+                _, hard = resource.getrlimit(resource.RLIMIT_AS)
+                cap = job_memory_limit_bytes if hard == resource.RLIM_INFINITY else min(hard, job_memory_limit_bytes)
+                resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
+            except (OSError, ValueError, OverflowError):
+                pass
+
+    def account(usage):
+        nonlocal cpu_seconds, peak_memory, total_processes
+        cpu_seconds = (cpu_seconds or 0) + usage.ru_utime + usage.ru_stime
+        peak_memory = max(peak_memory or 0, usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024))
+        total_processes = (total_processes or 0) + 1
+
+    def poll_root():
+        if proc.returncode is None:
+            pid, code, usage = os.wait4(proc.pid, os.WNOHANG)
+            if pid:
+                proc.returncode = os.waitstatus_to_exitcode(code)
+                account(usage)
+        return proc.returncode
+
+    def group_exists():
+        try:
+            os.killpg(proc.pid, 0)
+        except ProcessLookupError:
+            return False
+        return True
+
+    next_sample = started_at
+    try:
+        with ExitStack() as streams:
+            stdin = streams.enter_context(open(os.devnull, "rb"))
+            outputs = []
+            stats = []
+            for path in (stdout_path, stderr_path):
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_NONBLOCK, 0o666)
+                stream = streams.enter_context(os.fdopen(fd, "wb"))
+                info = os.fstat(fd)
+                if not stat.S_ISREG(info.st_mode):
+                    raise OSError("stdout and stderr must be regular files")
+                outputs.append(stream)
+                stats.append(info)
+            if os.path.samestat(*stats):
+                raise OSError("stdout and stderr must be separate files")
+            for stream in outputs:
+                stream.truncate(0)
+            if _posix_cancelled:
+                raise _ExecutionCutoff
+            _require_execution_time(cutoff)
+            proc = subprocess.Popen(
+                argv, executable=os.path.join(cwd, argv[0]), cwd=cwd,
+                stdin=stdin, stdout=outputs[0], stderr=outputs[1], start_new_session=True,
+                preexec_fn=limit_child if job_memory_limit_bytes or job_affinity_mask else None,
+            )
+        while True:
+            if _posix_cancelled:
+                # A nested invocation's helper remains in its caller's
+                # group. Forward cancellation to the detached child group.
+                raise _ExecutionCutoff
+            _require_execution_time(cutoff)
+            code = poll_root()
+            if code is not None:
+                _require_execution_time(cutoff)
+                status, returncode = "exited", code
+                break
+            now = time.monotonic()
+            if sampler is not None and now >= next_sample:
+                _sample_posix_group(proc.pid, sampler)
+                next_sample = now + 0.075
+            time.sleep(max(0, min(0.005, cutoff - time.monotonic())))
+    except _ExecutionCutoff:
+        status = "timed_out"
+    except (OSError, subprocess.SubprocessError) as exc:
+        errors.append(str(exc))
+    finally:
+        if proc is not None:
+            cleanup_confirmed = False
+            try:
+                now = time.monotonic()
+                cleanup_until = min(deadline, now + 0.20) if _posix_cancelled else deadline
+                grace = 0 if _posix_cancelled else 0.05
+                force_at = now + min(grace, max(0, cleanup_until - now) / 3)
+                if group_exists():
+                    termination_requested = True
+                    try:
+                        os.killpg(proc.pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        pass
+                while True:
+                    if poll_root() is not None:
+                        while True:
+                            try:
+                                pid, _, usage = os.wait4(-proc.pid, os.WNOHANG)
+                            except ChildProcessError:
+                                break
+                            if not pid:
+                                break
+                            account(usage)
+                    now = time.monotonic()
+                    if proc.returncode is not None and not group_exists():
+                        cleanup_confirmed = now <= deadline
+                    if cleanup_confirmed:
+                        break
+                    if now >= force_at:
+                        try:
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    if now >= cleanup_until:
+                        errors.append("Process group drain was not confirmed before the wall deadline")
+                        break
+                    time.sleep(min(0.005, cleanup_until - now))
+            except OSError as exc:
+                errors.append(str(exc))
+
+    return InvocationResult(
+        tuple(argv), cwd, stdout_path, stderr_path, started_at, cutoff, deadline,
+        time.monotonic(), status, None if proc is None else proc.pid, returncode,
+        termination_requested, cleanup_confirmed, tuple(errors), cpu_seconds,
+        max(peak_memory or 0, sampler.peak or 0) if sampler and sampler.peak else peak_memory,
+        total_processes, job_memory_limit_bytes, job_affinity_mask,
+        None if sampler is None else sampler.peak, 0 if sampler is None else sampler.samples,
+        0 if sampler is None else sampler.errors,
+    )
+
+
+def _posix_invocation(*args):
+    import json
+    import sys
+
+    # Python preexec callbacks run only in the single-threaded helper. On
+    # Linux it also reaps orphans, even under a PID 1 that leaves zombies.
+    try:
+        result = subprocess.run(
+            [sys.executable, os.path.abspath(__file__)],
+            input=json.dumps(args), capture_output=True, text=True, check=True,
+        )
+        fields = json.loads(result.stdout)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        argv, cwd, stdout, stderr, started, cutoff, deadline, memory, affinity, _ = args
+        return InvocationResult(
+            tuple(argv), cwd, stdout, stderr, started, cutoff, deadline, time.monotonic(),
+            "error", None, None, False, False, (str(exc),), None, None, None, memory, affinity,
+        )
+    fields["argv"] = tuple(fields["argv"])
+    fields["errors"] = tuple(fields["errors"])
+    fields["finished_at"] = time.monotonic()
+    return InvocationResult(**fields)
+
+
 def run_invocation(
     argv: Sequence[str],
     *,
@@ -426,10 +624,17 @@ def run_invocation(
     than once. The hard memory cap and accounting still use job commit.
     Concurrent launchers in the same host process must avoid unrestricted
     handle inheritance while the runner prepares its standard streams.
+
+    POSIX uses a fresh process group. Linux reaps ordinary descendants via a
+    dedicated subreaper. RLIMIT_AS applies per process, peak memory is a
+    wait4 RSS high-water observation augmented by optional group sampling,
+    and process counts include only members reaped by the runner. Affinity
+    is best effort within the CPUs available to the caller. Invoked commands
+    are trusted to keep their descendants in the group.
     """
     started_at = time.monotonic()
-    if os.name != "nt":
-        raise NotImplementedError("The measured runner requires Windows Job Objects")
+    if os.name not in ("nt", "posix"):
+        raise NotImplementedError("The measured runner requires Windows or POSIX")
     if not math.isfinite(wall_seconds) or wall_seconds <= 0:
         raise ValueError("wall_seconds must be finite and positive")
     if cleanup_reserve_seconds is None:
@@ -441,21 +646,26 @@ def run_invocation(
     ):
         raise ValueError("job_memory_limit_bytes must be a positive SIZE_T")
     if job_affinity_mask is not None and (
-        type(job_affinity_mask) is not int or not 0 < job_affinity_mask <= C.c_size_t(-1).value
+        type(job_affinity_mask) is not int or job_affinity_mask <= 0
+        or (os.name == "nt" and job_affinity_mask > C.c_size_t(-1).value)
     ):
-        raise ValueError("job_affinity_mask must be a positive ULONG_PTR")
+        raise ValueError("job_affinity_mask must be a positive integer within the platform limit")
     deadline = started_at + wall_seconds
     cutoff = deadline - cleanup_reserve_seconds
     if isinstance(argv, (str, bytes)):
-        raise ValueError("argv must be a sequence of Windows arguments")
+        raise ValueError("argv must be a sequence of arguments")
     argv = tuple(argv)
     if not argv or any(not isinstance(arg, str) or "\0" in arg for arg in argv):
         raise ValueError("argv must contain strings without NUL characters")
-    if not argv[0] or argv[0].lower().endswith((".bat", ".cmd")):
+    if not argv[0] or (os.name == "nt" and argv[0].lower().endswith((".bat", ".cmd"))):
         raise ValueError("argv[0] must specify a native executable")
     cwd, stdout_path, stderr_path = (os.path.abspath(path) for path in (cwd, stdout_path, stderr_path))
     if any("\0" in path for path in (cwd, stdout_path, stderr_path)):
         raise ValueError("paths must not contain NUL characters")
+
+    if os.name == "posix":
+        return _posix_invocation(argv, cwd, stdout_path, stderr_path, started_at, cutoff, deadline,
+                                 job_memory_limit_bytes, job_affinity_mask, sample_working_set)
 
     process = _ProcessInformation()
     job = None
@@ -522,3 +732,20 @@ def run_invocation(
         None if sampler is None else sampler.peak, 0 if sampler is None else sampler.samples,
         0 if sampler is None else sampler.errors,
     )
+
+
+if __name__ == "__main__":
+    import json
+    import signal
+    import sys
+
+    def _cancel_posix(signum, frame):
+        global _posix_cancelled
+        _posix_cancelled = True
+
+    signal.signal(signal.SIGTERM, _cancel_posix)
+    if sys.platform.startswith("linux"):
+        # PR_SET_CHILD_SUBREAPER
+        if C.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) != 0:
+            raise OSError(C.get_errno(), "cannot become process-group subreaper")
+    print(json.dumps(asdict(_run_invocation_posix(*json.load(sys.stdin)))))

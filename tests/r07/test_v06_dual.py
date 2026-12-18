@@ -78,10 +78,14 @@ def _mock_run(tmp_path, monkeypatch, cap, candidates, *, verifier_failure_at=Non
         if step == "timeout":
             return _job(trial, status="timed_out")
         if engine == "Packing":
-            (trial / "packing-result.json").write_text(json.dumps({
+            receipt = {
                 "outcome": "verified", "accepted_by_adapter": step != "native_unclean",
                 "cleanup_confirmed": step != "native_unclean",
-            }), encoding="utf-8")
+            }
+            if args.packing_admission == "parent":
+                receipt.update(outcome="projected", accepted_by_adapter=False, packing_backend="v06",
+                               packing_admission="parent", proposal_ready=True, proposed_k=target)
+            (trial / "packing-result.json").write_text(json.dumps(receipt), encoding="utf-8")
         if step == "native_unclean":
             return _job(trial)
         with (trial / "proposal.bin").open("wb") as output:
@@ -121,6 +125,20 @@ def test_shared_contiguous_verified_count_and_exact_bytes(tmp_path, monkeypatch)
     assert verified == [_bytes(1), _bytes(1), _bytes(2)]
     assert [row["b_C"] for name, row in events if name == "commit"] == [1, 2]
     assert events[-1][1]["byte_sha256"] == sha256(output).hexdigest()
+
+
+def test_parent_checks_projected_invalid_bytes_and_retains_old_incumbent(tmp_path, monkeypatch):
+    invalid = _bytes(2).replace(b"2251", b"1750")
+    valid = _bytes(2)
+    assert invalid != valid and verify_bytes(parse(INPUT), invalid).verdict == "INVALID"
+    status, output, actions, verified, events = _mock_run(
+        tmp_path, monkeypatch, 2, [_bytes(1), invalid, valid],
+        flags=("--packing-backend", "v06", "--packing-admission", "parent"),
+    )
+    assert status == 0 and output == valid
+    assert [action[2] for action in actions] == [0, 1, 1]
+    assert verified == [_bytes(1), invalid, valid]
+    assert [row["outcome"] for event, row in events if event == "verification"] == ["committed", "invalid", "committed"]
 
 
 def test_unreaped_worker_stops_dispatch_and_preserves_verified_bytes(tmp_path, monkeypatch):

@@ -33,4 +33,15 @@ The default plan pairs fresh A1 `cardinal-direct`, the V0.6.2 cardinal-direct co
 
 Read paired exact WA, verified kits, and startup-inclusive times to first and last strictly admitted gains. Check whether each widening stage was reached, where backfill was used, and whether timeouts, incomplete quotas, rejected certificates or cleanup failures account for a difference. Run the synthetic input through the pinned native direct path as a focused correctness check under the same lock discipline. Count any claimed native witness only after strict independent verification of the exact returned bytes. Keep the synthetic fixture outside the 12-case aggregate.
 
-45 focused tests passed on the Windows reference interpreter. The actual native fixture invocation and B1 angle measurements are pending. This lane ran Python-only verification and recipe/manifest checks during the active admission/reserve run.
+45 focused tests passed on the Windows reference interpreter. The A2 integrated B1 used outer 30 s, seed 206201 and the same 12 development cases. The 120 s manifest hook above remains available as a separate design.
+
+| Arm | Verified runs | Kits | WA (m²) |
+|---|---:|---:|---:|
+| Locked A1 Cardinal-Direct | 12/12 | 206 | 36,015314 |
+| A2 wrapper, cardinal + bound | 12/12 | 199 | 37,846883 |
+| Adaptive angle | 12/12 | 202 | 37,262642 |
+| Linear quota | 12/12 | 128 | 59,632379 |
+| Near-bound | 12/12 | 204 | 36,898027 |
+| Jump/backfill | 12/12 | 171 | 45,627221 |
+
+Against the A2 wrapper control, near-bound won two, tied nine and lost one. It used the adjacent quota under its threshold on 12 dispatches. Adaptive angle won three, tied seven and lost two, with one geometry widening after a cardinal search miss. Linear and jump/backfill worsened total WA in this screen. Near-bound had the best within-wrapper contrast and was selected for B2. The locked A1 arm had lower total WA than all wrappers in this B1 tranche. The matched fixture witness and fresh 120 s comparison are separate evidence scopes.

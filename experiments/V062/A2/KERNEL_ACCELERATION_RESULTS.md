@@ -6,9 +6,9 @@ The D6 ILS incident score iterates over the layout at every proxy move. The exis
 
 ## Fixed work, action replay and correctness
 
-Seven rounds evaluated 256 queries over one archived 150-pose development layout. Both implementations returned the same 796 candidate pairs. Median fixed-work query time was **17,881 ms in Python and 2,485 ms through the native batch** (7,20×). These numbers include the batch query call and construction of the returned index list. The bulk layout buffer is already prepared at this boundary. The separate action replay charges source reconstruction, layout creation and serialization.
+Seven rounds evaluated 256 queries over one archived 150-pose development layout. Both implementations returned the same 796 candidate pairs. Median fixed-work query time was **17.881 ms in Python and 2.485 ms through the native batch** (7.20×). These numbers include the batch query call and construction of the returned index list. The bulk layout buffer is already prepared at this boundary. The separate action replay charges source reconstruction, layout creation and serialization.
 
-Two archived development layouts had 150 and 442 source poses. Three arms ran per layout with the same outer six-second allowance. None of the six attempts reached a verifiable next-kit proposal. Relative to Python batch, native recorded 4.045 vs 3.674 lookups on the smaller case and 4.274 vs 3.341 on the larger. Batch lookup wall fell from 0,326 to 0,092 s and from 0,676 to 0,096 s respectively, while the subsequent GEOS work still dominated. These counts are achieved work under a deadline. The evidence supports a kernel speedup and leaves improvement in `WA` and time to a valid result open.
+Two archived development layouts had 150 and 442 source poses. Three arms ran per layout with the same outer six-second allowance. None of the six attempts reached a verifiable next-kit proposal. Relative to Python batch, native recorded 4,045 vs 3,674 lookups on the smaller case and 4,274 vs 3,341 on the larger. Batch lookup wall fell from 0.326 to 0.092 s and from 0.676 to 0.096 s respectively, while the subsequent GEOS work still dominated. These counts are achieved work under a deadline. The evidence supports a kernel speedup and leaves improvement in `WA` and time to a valid result open.
 
 ## Reproduction
 

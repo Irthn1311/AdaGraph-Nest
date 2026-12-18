@@ -311,9 +311,9 @@ def conditioned(session, *, started, deadline):
     if target > session.direct.upper:
         return incumbent, True
     dispatched = monotonic()
-    cutoff = deadline - _SCAN_DRAIN_SECONDS
-    if cutoff - dispatched < MIN_ACTION_SECONDS:
-        _event("conditioned_cutoff", target_k=target, at=dispatched)
+    cutoff = dispatched + args.conditioned_allowance
+    if cutoff > deadline - _SCAN_DRAIN_SECONDS:
+        _event("conditioned_cutoff", target_k=target, allowance_seconds=args.conditioned_allowance, at=dispatched)
         return incumbent, True
     return _action(session, args.operator, incumbent, started=started, dispatched=dispatched, cutoff=cutoff,
                    deadline=deadline, target=target, seed=args.seed, action_id=1, misses=args.miss_trigger)
@@ -341,10 +341,12 @@ def main(argv=None):
     parser.add_argument("--warm-operator", choices=WARM_OPERATORS, default="persistent")
     parser.add_argument("--repair-operator", choices=REPAIR_OPERATORS, default="D4")
     parser.add_argument("--conditioned-sources", type=Path)
+    parser.add_argument("--conditioned-allowance", type=float, default=16.0)
     parser.add_argument("--operator", choices=OPERATORS)
     args = parser.parse_args(argv)
     if (not math.isfinite(args.seconds) or args.seconds <= 0 or args.miss_trigger < 1
-            or not math.isfinite(args.time_trigger) or args.time_trigger < 0):
+            or not math.isfinite(args.time_trigger) or args.time_trigger < 0
+            or not math.isfinite(args.conditioned_allowance) or args.conditioned_allowance < MIN_ACTION_SECONDS):
         parser.error("invalid budget or plateau trigger")
     if bool(args.conditioned_sources) != bool(args.operator) or (args.operator and args.policy != "static"):
         parser.error("--operator and --conditioned-sources are paired with the static policy")

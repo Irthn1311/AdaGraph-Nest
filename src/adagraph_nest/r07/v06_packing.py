@@ -180,12 +180,16 @@ class PackingSolver:
             state.native_started_at, state.cleanup_confirmed,
         )
 
+    def _native_recipe(self, target_k: int, variant: str) -> tuple[bytes, tuple[str, ...]]:
+        flags = ("--use-tree-search", "true") if variant == "orthogonal" else ()
+        return _instance(self.problem, target_k, variant), flags
+
     def _run_native(self, folder: Path, receipt: dict, state: _ActionState, target_k: int, variant: str,
                     native_deadline: float, deadline: float) -> None:
         if native_deadline - monotonic() < 0.55:
             raise TimeoutError("insufficient native budget after verification reserve")
         instance = folder / "instance.json"
-        instance_bytes = _instance(self.problem, target_k, variant)
+        instance_bytes, engine_flags = self._native_recipe(target_k, variant)
         instance.write_bytes(instance_bytes)
         receipt["native_input_sha256"] = sha256(instance_bytes).hexdigest()
         certificate = folder / "backend-result.json"
@@ -195,10 +199,8 @@ class PackingSolver:
         argv = [
             str(self.backend_path), "--input", str(instance), "--certificate", str(certificate),
             "--time-limit", f"{native_seconds:.6f}", "--seed", str(receipt["backend_seed"]),
-            "--optimization-mode", "anytime", "--verbosity-level", "0",
+            "--optimization-mode", "anytime", "--verbosity-level", "0", *engine_flags,
         ]
-        if variant == "orthogonal":
-            argv += ["--use-tree-search", "true"]
         stop = Event()
         snapshot: list[bytes] = []
         item_count = target_k * sum(piece.quantity for piece in self.problem.pieces)

@@ -1,0 +1,202 @@
+"""Freeze small A0–A1 experiments and aggregate independent verified scores."""
+
+import argparse
+from collections import Counter, defaultdict
+from fractions import Fraction
+from hashlib import sha256
+import itertools
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from adagraph_nest.r07.v06_parallel import _pin, _write
+from adagraph_nest.r07.v06_registry_profile import distribution
+
+
+FROZEN = "b1db02b1bd9aec4ab5a30c0f70f702e611fc4248"
+BACKEND = "43062ab1acda30b605fb406e0318a6a2eee1dbb0"
+BACKEND_SHA = "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+SEED = 106101
+
+
+def sha(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def rows(path):
+    return [json.loads(line) for line in path.read_bytes().splitlines()]
+
+
+def head(path):
+    return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
+
+
+def packing_wrapper(workspace, backend):
+    frozen = workspace / "worktrees/v06-campaign-runner"
+    if head(frozen) != FROZEN or subprocess.check_output(["git", "-C", str(frozen), "status", "--porcelain"]):
+        raise ValueError("frozen solver checkout changed")
+    # Running the module from its own src gives that checkout priority without a Git probe per invocation.
+    source = frozen / "src"
+    launcher = "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module('adagraph_nest.r07.v06_packing',run_name='__main__')"
+    return {"id": "v06-frozen-bound-cardinal", "mode": "anytime",
+            "argv": [sys.executable, "-c", launcher, str(source), *common(backend), "--anytime",
+                     "--engine", "packing-v06", "--growth", "bound", "--first-kernel", "orthogonal"],
+            "artifacts": {str(backend): BACKEND_SHA, str(source / "adagraph_nest/r07/v06_packing.py"):
+                          sha(source / "adagraph_nest/r07/v06_packing.py")}}
+
+
+def common(backend):
+    return ["{input}", "--seconds", "{seconds}", "--seed", "{seed}", "--work-dir", "{work_dir}",
+            "--backend-path", str(backend)]
+
+
+def factorial_arm(backend, angle, engine, fixed):
+    argv = [sys.executable, "-m", "adagraph_nest.r07.v061_factorial", *common(backend),
+            "--rotation", angle, "--native-engine", engine]
+    argv.extend(["--target-k", "{target_k}"] if fixed else ["--anytime", "--engine", "packing-v061-factorial"])
+    return {"id": f"{angle}-{engine}", "mode": "fixed" if fixed else "anytime", "argv": argv,
+            "artifacts": {str(backend): BACKEND_SHA}}
+
+
+def archive_incumbents(stage):
+    best = defaultdict(int)
+    for name in ("full120-baselines", "full120-v06-challengers"):
+        for row in rows(stage / name / "runs.jsonl"):
+            if row["status"] == "valid" and row.get("verified_n") == row["n"]:
+                best[row["input_sha256"]] = max(best[row["input_sha256"]], row["n"])
+    return best
+
+
+def sample(workspace, case_file):
+    register = workspace / "experiments/V05/data/official-enriched/official-all-ranked.json"
+    source = read(register)
+    assert len(source) == 1000
+    if case_file:
+        selection = read(case_file)
+        chosen = set(selection if isinstance(selection, list) else selection["case_ids"])
+        cases = [row for row in source if row["id"] in chosen]
+        if len(cases) != len(chosen):
+            raise ValueError("stage selection does not match the official development register")
+    else:
+        # Pick cases deterministically before running the factorial, one per census stratum.
+        by_stratum = defaultdict(list)
+        for row in source:
+            if row["metadata"]["judge_model_combined_upper_bound"] >= 2:
+                by_stratum[row["metadata"]["stratum"]].append(row)
+        cases = [min(group, key=lambda row: sha256(f"{SEED}:{row['id']}".encode()).digest())
+                 for _, group in sorted(by_stratum.items())]
+    return [dict(case, input=str((register.parent / case["input"]).resolve(strict=True))) for case in cases]
+
+
+def freeze(args):
+    workspace = args.workspace.resolve()
+    out = args.output.resolve()
+    backend, = (workspace / "backends/packingsolver" / BACKEND / "distribution").rglob("packingsolver_irregular.exe")
+    if sha(backend) != BACKEND_SHA:
+        raise ValueError("unexpected native binary")
+    cases = sample(workspace, args.cases)
+    fixed = args.phase == "factorial"
+    if fixed:
+        best = archive_incumbents(workspace / "experiments/V06")
+        for case in cases:
+            upper = case["metadata"]["judge_model_combined_upper_bound"]
+            if upper < 1:
+                raise ValueError("fixed-target cases require a positive certified upper bound")
+            target = best[case["sha256"]] + 1 if case["sha256"] in best else (upper + 1) // 2
+            case["target_k"] = min(upper, target)
+        arms = [factorial_arm(backend, angle, engine, True) for angle, engine in
+                itertools.product(("cardinal", "continuous"), args.engines)]
+    else:
+        if not args.cases:
+            raise ValueError("anytime phases require a frozen case ID list")
+        arms = [packing_wrapper(workspace, backend)]
+        arms.extend(factorial_arm(backend, angle, engine, False) for angle, engine in args.recipes)
+        if args.extra_arms:
+            arms.extend(read(args.extra_arms))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    commit = head(Path(__file__).resolve().parents[2])
+    manifest = {"version": 1, "dataset": "AdaGraph-Nest A0-A1 development", "code_commit": commit,
+                "wall_seconds": args.seconds, "solver_seconds": args.seconds - 1.25, "cleanup_reserve_seconds": .35,
+                "job_memory_limit_bytes": 768 << 20, "sample_working_set": True, "recheck_seconds": 24,
+                "recheck_memory_limit_bytes": 384 << 20, "seeds": [args.seed],
+                "dataset_metadata": {"phase": args.phase, "role": "development only", "frozen_solver": FROZEN},
+                "setup": {"host_conditions": "Matched physical P-core slots, one logical CPU per Job Object",
+                          "cache_policy": "shared warm Windows filesystem", "split_notes": "official development only"},
+                "order": {"strategy": "counterbalance", "seed": SEED}, "cases": cases, "arms": arms}
+    _pin(out, (json.dumps(manifest, ensure_ascii=True, separators=(",", ":")) + "\n").encode("ascii"))
+
+
+def summarize(root):
+    summary = read(root / "summary.json")
+    raw = rows(root / "runs.jsonl")
+    manifest = read(root / "manifest.json")
+    keys = {(case["id"], seed, arm["id"]) for case, seed, arm in
+            itertools.product(manifest["cases"], manifest["seeds"], manifest["arms"])}
+    if summary["status"] != "complete" or len(raw) != len(keys) or keys != {
+            (row["case_id"], row["seed"], row["arm_id"]) for row in raw}:
+        raise ValueError(f"{root.name} is not a complete matched phase")
+    result = {"scope": "development; longer budgets explore headroom", "seconds": manifest["wall_seconds"],
+              "cases": len(manifest["cases"]), "runs": len(raw), "arms": {}, "by_stratum": {},
+              "manifest_sha256": sha(root / "manifest.json"), "ledger_sha256": sha(root / "runs.jsonl"),
+              "checkpoint_sha256": sha(root / "checkpoint.sqlite3"), "status": summary["status_counts"]}
+    for arm in manifest["arms"]:
+        name = arm["id"]
+        selected = [row for row in raw if row["arm_id"] == name]
+        verdicts = Counter(row["status"] for row in selected)
+        outcomes = Counter()
+        for row in selected:
+            if row["mode"] == "fixed" and row.get("timeline_path"):
+                events = [record["reported"] for record in rows(Path(row["timeline_path"]))]
+                outcomes.update(event["outcome"] for event in events if event.get("event") == "fixed_target_result")
+        result["arms"][name] = {"status_counts": verdicts, "kits": sum(row["n"] for row in selected),
+            "positive": sum(row["n"] > 0 for row in selected),
+            "target_reached": sum(row["n"] > 0 and row["n"] == row["target_k"] for row in selected),
+            "wa_upper_mm2": str(sum(Fraction(row["wa_upper_mm2"]) for row in selected)),
+            "fixed_target_outcomes": outcomes,
+            "first_gain_s": distribution([row["time_to_first_gain_outer_seconds_reported"] for row in selected
+                if row["status"] == "valid" and row.get("time_to_first_gain_outer_seconds_reported") is not None]),
+            "best_gain_s": distribution([row["time_to_last_gain_outer_seconds_reported"] for row in selected
+                if row["status"] == "valid" and row.get("time_to_last_gain_outer_seconds_reported") is not None]),
+            "wall_s": distribution([row["wall_seconds"] for row in selected]),
+            "peak_sampled_rss_bytes": distribution([row["sampled_peak_tree_working_set_bytes"] for row in selected
+                if row.get("sampled_peak_tree_working_set_bytes") is not None])}
+        for row in selected:
+            stratum = row["case_metadata"]["stratum"]
+            bucket = result["by_stratum"].setdefault(stratum, {}).setdefault(name, {"runs": 0, "kits": 0, "positive": 0})
+            bucket["runs"] += 1
+            bucket["kits"] += row["n"]
+            bucket["positive"] += row["n"] > 0
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    prepare = commands.add_parser("freeze")
+    prepare.add_argument("--workspace", type=Path, required=True)
+    prepare.add_argument("--output", type=Path, required=True)
+    prepare.add_argument("--phase", choices=("factorial", "anytime"), required=True)
+    prepare.add_argument("--seconds", type=int, required=True)
+    prepare.add_argument("--seed", type=int, default=SEED)
+    prepare.add_argument("--cases", type=Path)
+    prepare.add_argument("--engines", nargs="+", choices=("auto", "tree", "direct", "tree-plus-maximal"),
+                         default=("auto", "tree", "direct"))
+    prepare.add_argument("--recipes", type=lambda s: s.split(":"), nargs="+", default=[])
+    prepare.add_argument("--extra-arms", type=Path)
+    score = commands.add_parser("score")
+    score.add_argument("--phase", type=Path, required=True)
+    score.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.command == "freeze":
+        freeze(args)
+    else:
+        _write(args.output, summarize(args.phase))
+
+
+if __name__ == "__main__":
+    main()

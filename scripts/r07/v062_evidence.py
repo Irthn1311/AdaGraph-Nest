@@ -92,8 +92,18 @@ def read_phase(root):
                     for field, default in (("argv", None), ("cwd", None), ("mode", "fixed")))
                 and artifacts == observed[key].get("artifacts", {}),
                 f"{root.name}: arm provenance differs")
-    efficiency = _p_class(provenance, root.name)
-    slots = provenance["runtime_profile"]["slots"]
+    runtime = provenance["runtime_profile"]
+    slots = runtime["slots"]
+    if runtime["core_class"] == "efficiency":
+        require(manifest["dataset"] == "A2 focused warm", "E-core measurements are limited to the focused warm phase")
+        require(isinstance(slots, list) and bool(slots) and all(
+            isinstance(slot, list) and len(slot) == 2 and type(slot[0]) is int
+            and slot[0] > 0 and slot[0].bit_count() == 1 and type(slot[1]) is int and slot[1] == 0
+            for slot in slots
+        ) and len({mask for mask, _ in slots}) == len(slots), "invalid E-core physical slots")
+        efficiency = 0
+    else:
+        efficiency = _p_class(provenance, root.name)
     plan = _planned(decode(raw["schedule.json"]), cases, seeds, arms, hashes["manifest.json"], slots, root.name)
     require(provenance["planned_runs"] == len(plan), f"{root.name}: stale planned count")
     rows = records(raw["runs.jsonl"])
@@ -238,9 +248,10 @@ def summarize(phase, scores, exposure):
         require(label in STRATA or label in {"new_to_a1", "a1_short_only", "a1_long", "stratified", "diagnostic"},
                 "unrecognized public group label")
         groups.setdefault(by, {})[label] = group_scores(subset, names)
+    runtime = phase.provenance["runtime_profile"]
     return {"cases": len(phase.cases), "seed_count": len(phase.manifest["seeds"]),
             "outer_seconds": phase.manifest["wall_seconds"], "solver_seconds": phase.manifest["solver_seconds"],
-            "p_slots": len(phase.provenance["runtime_profile"]["slots"]),
+            "core_class": runtime["core_class"], "physical_slots": len(runtime["slots"]), "profile": runtime["profile"],
             "overall": group_scores(scores, names), "groups": groups}, names
 
 

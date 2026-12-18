@@ -8,12 +8,13 @@ import math
 import os
 from pathlib import Path
 import sys
+from tempfile import mkdtemp
 from time import monotonic
 
 from adagraph_nest.r07.problem import parse, serialize
 from adagraph_nest.r07.runner import run_invocation
 from adagraph_nest.r07.v05_external import _isolated_python
-from adagraph_nest.r07.v06_parallel import _exclusive
+from adagraph_nest.r07.v06_parallel import _atomic, _exclusive
 
 from v062_kernel_build import checked_affinity
 from v062_repair_audit import PHASES, archived_run, read
@@ -26,7 +27,7 @@ _MEMORY_LIMIT = 768 * 1024**2
 
 
 def write(path, data):
-    path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    _atomic(path, (json.dumps(data, indent=2, allow_nan=False) + "\n").encode("utf-8"))
 
 
 def worker(argv):
@@ -94,7 +95,9 @@ def completed(run, deadline):
 
 
 def action(args, row, source, folder, arm, seed):
-    folder.mkdir(parents=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    if any(folder.iterdir()):
+        raise ValueError("repair action needs a fresh evidence directory")
     selection_at = monotonic()
     outer_deadline = selection_at + args.seconds
     search_deadline = selection_at + args.seconds * args.search_fraction
@@ -143,6 +146,38 @@ def action(args, row, source, folder, arm, seed):
     return result
 
 
+def recover_action(args, row, folder, arm):
+    receipts = list(folder.glob("action.json")) + list(folder.glob("retry-*/action.json"))
+    if not receipts:
+        return None
+    if len(receipts) != 1:
+        raise ValueError("duplicate saved attempts for a finished repair action")
+    path = receipts[0]
+    data = read(path)
+    expected = {
+        "arm": arm, "source_run": row["run"], "seed": row["seed"], "snapshot_sha256": row["output_sha256"],
+        "problem_digest": row["problem_digest"], "incumbent_n": row["verified_n"], "target_k": row["verified_n"] + 1,
+        "outer_seconds": args.seconds, "search_fraction": args.search_fraction, "job_affinity_mask": args.affinity,
+        "memory_limit_bytes": _MEMORY_LIMIT,
+    }
+    if any(data.get(key) != value for key, value in expected.items()):
+        raise ValueError("saved repair action differs from replay protocol")
+    worker = read(path.parent / "worker.json")
+    if not worker["cleanup_confirmed"] or worker["job_affinity_mask"] != args.affinity:
+        raise ValueError("saved repair worker cleanup or affinity is unconfirmed")
+    if data["correctness_probe_verdict"] == "VALID":
+        proposal = (path.parent / "proposal.json").read_bytes()
+        token = read(path.parent / "verify.stdout")
+        job = read(path.parent / "verify.json")
+        if (data["proposal_sha256"] != sha256(proposal).hexdigest()
+                or (token["verdict"], token["n"], token["byte_sha256"], token["problem_digest"])
+                != ("VALID", expected["target_k"], data["proposal_sha256"], row["problem_digest"])
+                or not job["deadline_met"] or not job["cleanup_confirmed"]
+                or job["job_affinity_mask"] != args.affinity):
+            raise ValueError("saved verified proposal lacks exact proof")
+    return data
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--archive", type=Path, required=True)
@@ -155,6 +190,7 @@ def main():
     cli.add_argument("--seconds", type=float, required=True)
     cli.add_argument("--search-fraction", type=float, default=0.7)
     cli.add_argument("--output", type=lambda p: Path(p).resolve(), required=True)
+    cli.add_argument("--resume", action="store_true", help="preserve finished action receipts after an interrupted replay")
     args = cli.parse_args()
     if not math.isfinite(args.seconds) or args.seconds < 1 or not 0 < args.search_fraction < 1:
         cli.error("use finite budgets of at least one second and a search fraction in (0,1)")
@@ -170,7 +206,7 @@ def main():
     for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
         os.environ[name] = "1"
     with _exclusive(args.host_lock.resolve(strict=True)):
-        args.output.mkdir(parents=True)
+        args.output.mkdir(parents=True, exist_ok=args.resume)
         results = []
         for block, (row, source) in enumerate(sources):
             # Counterbalance operator order on successive blocks.
@@ -178,8 +214,15 @@ def main():
             ordered = (*arms[rotation:], *arms[:rotation])
             for arm in (ordered if block % 2 == 0 else reversed(ordered)):
                 folder = args.output / f"{row['run']:06d}" / arm.replace(":", "-")
+                recovered = recover_action(args, row, folder, arm) if args.resume and folder.exists() else None
+                if recovered is not None:
+                    results.append(recovered)
+                    continue
+                if folder.exists():
+                    folder = Path(mkdtemp(prefix="retry-", dir=folder))
                 results.append(action(args, row, source, folder, arm, row["seed"]))
                 write(args.output / "results.json", results)
+        write(args.output / "results.json", results)
 
 
 if __name__ == "__main__":

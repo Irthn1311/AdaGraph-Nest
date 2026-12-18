@@ -13,7 +13,7 @@ from adagraph_nest.r07.framing import read_bounded_file
 from adagraph_nest.r07.isolated_verify import _read_token
 from adagraph_nest.r07.problem import MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, parse
 from adagraph_nest.r07.v062_warm import (
-    VARIANTS, WarmPackingSolver, _exited, _json_bytes, _source_rows, _template,
+    CONDITIONED_VARIANTS, WarmPackingSolver, _exited, _json_bytes, _source_rows, _template,
 )
 from adagraph_nest.r07.v06_parallel import _exclusive
 
@@ -154,7 +154,7 @@ def run(args):
             folder = args.output / name
             variants_by_seed = {}
             for seed in design["seed_order"]:
-                variants = list(VARIANTS)
+                variants = list(CONDITIONED_VARIANTS)
                 shuffle.shuffle(variants)
                 variants_by_seed[seed] = variants
             persistent_modes = [False, True]

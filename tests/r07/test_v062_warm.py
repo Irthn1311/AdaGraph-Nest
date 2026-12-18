@@ -5,6 +5,7 @@ from time import monotonic
 import pytest
 
 import adagraph_nest.r07.v062_warm as warm
+from adagraph_nest.r07.v062_warm_insert import fill_seed
 from adagraph_nest.r07.problem import ContractError, Pose, parse, serialize
 from adagraph_nest.r07.verifier import verify_bytes
 
@@ -53,6 +54,20 @@ def test_anytime_warm_starts_cold_and_keeps_exact_verified_source(tmp_path):
     ]
 
 
+@pytest.mark.parametrize("variant", ("random-insert", "geometry-insert"))
+def test_warm_insertion_preserves_seed_and_matches_quota_and_allowed_angles(variant):
+    problem = parse(RAW)
+    rows, _ = warm._source_rows(problem, source(problem), 1)
+    seeded = fill_seed(problem, rows, target_k=2, variant=variant, seed=31, deadline=monotonic() + 2,
+                       gap=1, wall=0)
+    assert seeded[:len(rows)] == rows and len(seeded) == 2 * len(rows)
+    assert [entry["id"] for entry in seeded[len(rows):]] == [0, 0, 1]
+    assert all(entry["angle"] == 0 and not entry["mirror"] for entry in seeded)
+    if variant == "geometry-insert":
+        raw = serialize(problem, warm.complete_candidate(problem, 2, warm._certificate(seeded)))
+        assert verify_bytes(problem, raw).n == 2
+
+
 def test_template_and_quota_condition_are_independent_of_variant():
     problem = parse(RAW)
     rows, _ = warm._source_rows(problem, source(problem), 1)
@@ -60,7 +75,8 @@ def test_template_and_quota_condition_are_independent_of_variant():
     assert template["item_types"][0]["allowed_rotations"] == [{"start": 0, "end": 0, "mirror": False}]
     assert [item["copies"] for item in template["item_types"]] == [2, 1]
     assert not template["bin_types"][0].get("fixed_items")
-    sizes = {variant: len(warm._initial_seed(rows, variant, 1, problem.W, problem.L)) for variant in warm.VARIANTS}
+    sizes = {variant: len(warm._initial_seed(rows, variant, 1, problem.W, problem.L))
+             for variant in warm.CONDITIONED_VARIANTS}
     assert sizes == {"cold": 0, "full": 3, "selective": 2, "perturbed": 3, "destroy": 2}
     perturb = warm._initial_seed(rows, "perturbed", 11, problem.W, problem.L)
     assert perturb == warm._initial_seed(rows, "perturbed", 11, problem.W, problem.L)

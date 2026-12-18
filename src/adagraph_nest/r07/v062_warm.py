@@ -23,9 +23,12 @@ from .problem import MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, ContractError, empty_out
 from .runner import run_invocation
 from .v05_external import _event, _isolated_python
 from .v06_packing import _Schedule
+from .v062_warm_insert import fill_seed
 
 ENGINE = "packing-warm-v062"
-VARIANTS = ("cold", "full", "selective", "perturbed", "destroy")
+CONDITIONED_VARIANTS = ("cold", "full", "selective", "perturbed", "destroy")
+INSERTION_VARIANTS = ("random-insert", "geometry-insert")
+VARIANTS = CONDITIONED_VARIANTS + INSERTION_VARIANTS
 DEFAULT_MEMORY_LIMIT = 512 << 20
 MAX_TARGET_PIECES = 4000
 PAIR_BYTES_PER_ENTRY_ALLOWANCE = 48
@@ -133,6 +136,8 @@ def _initial_seed(rows, variant, seed, width, length):
             row for group in by_type.values()
             for row in sorted(group, key=lambda p: p["center_x"])[:(len(group) + 1) // 2]
         ]
+    if variant != "destroy":
+        raise ContractError("unknown warm seed reduction strategy")
     # Drop the poses closest to a common randomly selected vertical cut.
     cut = random.Random(seed).uniform(0, length)
     destroyed_count = min(len(rows) - 1, max(1, (len(rows) + 3) // 4))
@@ -248,13 +253,13 @@ class WarmPackingSolver:
         return path
 
     def run_action(self, *, target_k, seed, deadline, variant="cold", source=None,
-                   slices=1, persistent=False, native_seconds=None):
+                   slices=1, persistent=False, native_seconds=None, remember_output=False):
         """Dispatch one bounded attempt or a same-target sliced batch in a Job."""
         started = monotonic()
         if (type(target_k) is not int or not 0 < target_k <= self.upper or type(seed) is not int
                 or not math.isfinite(deadline) or variant not in VARIANTS
                 or type(slices) is not int or not 1 <= slices <= 64
-                or type(persistent) is not bool
+                or type(persistent) is not bool or type(remember_output) is not bool
                 or (native_seconds is not None and not 0 < native_seconds <= 3600)):
             raise ContractError("invalid warm PackingSolver action")
         folder = Path(mkdtemp(prefix="action-", dir=self.work_dir))
@@ -287,7 +292,7 @@ class WarmPackingSolver:
         path = folder / "receipt.json"
         receipt_bytes = _json_bytes(receipt)
         path.write_bytes(receipt_bytes)
-        if output is not None and receipt["cleanup_confirmed"]:
+        if remember_output and output is not None and receipt["cleanup_confirmed"]:
             self._prepared_source = (receipt["output_sha256"], n, str(path), sha256(receipt_bytes).hexdigest())
         return WarmActionResult(output, n, verified_at, outcome, path,
                                 receipt.get("native_invocation", {}).get("started_at"),
@@ -342,7 +347,13 @@ class _Action:
         template = _template(solver.problem, rows, solver.gap_mm, solver.wall_mm)
         (folder / "template.json").write_bytes(template)
         receipt["template_sha256"] = sha256(template).hexdigest()
-        submitted = _initial_seed(rows, variant, self.seed, solver.problem.W, solver.problem.L)
+        if variant in INSERTION_VARIANTS:
+            insertion_end = min(monotonic() + 0.2, native_end - 0.45)
+            submitted = fill_seed(solver.problem, rows, target_k=self.target, variant=variant, seed=self.seed,
+                                  deadline=insertion_end, gap=solver.gap_mm, wall=solver.wall_mm)
+            receipt["preinserted_poses"] = len(submitted) - len(rows)
+        else:
+            submitted = _initial_seed(rows, variant, self.seed, solver.problem.W, solver.problem.L)
         receipt["requested_seed_poses"] = len(submitted)
         if submitted:
             native_seed = _certificate(submitted)
@@ -403,7 +414,7 @@ def scan(solver, *, seed, deadline, started, variant, slices, persistent):
         _event("dispatch", engine=ENGINE, action_id=action_id, target_k=target, variant=chosen, at=dispatched,
                allocation_seconds=allowance, source_present=current is not None, seed=seed + action_id - 1)
         action = solver.run_action(target_k=target, seed=seed + action_id - 1, deadline=cutoff, variant=chosen,
-                                   source=current, slices=slices, persistent=persistent)
+                                   source=current, slices=slices, persistent=persistent, remember_output=True)
         accepted = (
             action.output is not None and action.cleanup_confirmed and action.n == target
             and action.verified_at is not None and dispatched <= action.verified_at < cutoff

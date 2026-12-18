@@ -22,6 +22,10 @@ git switch main
 
 Chọn lĩnh vực: C++ geometry/native, search/repair, bounds, adaptive policy, benchmark hoặc documentation. Đọc module và test liên quan, hỏi controller về ownership trước khi sửa code trùng lane.
 
+## Chạy benchmark và xem kết quả
+
+Dùng tên file input gốc; không cần tự tạo mã SHA-256. Xem [hướng dẫn benchmark đơn giản](docs/07_EXPERIMENT_GUIDE.md#tên-input-và-kết-quả-dễ-đọc), sau đó mở `results.csv` để so kết quả từng input. Nếu xem A0–A1 cũ, bảng tên input chính thức phải được xuất từ manifest gốc trên laptop; các mã cũ chỉ giữ để đối chiếu lịch sử.
+
 ## Level 3 — Nghiên cứu chuyên sâu
 
 - [R0.7 walkthrough](research/r07/10_WALKTHROUGH_VI.md) rồi [blueprint](research/r07/00_READ_FIRST.md).

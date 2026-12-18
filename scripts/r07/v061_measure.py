@@ -15,6 +15,7 @@ from adagraph_nest.r07.v06_registry_profile import distribution
 
 
 FROZEN = "b1db02b1bd9aec4ab5a30c0f70f702e611fc4248"
+V05 = "ba630ae97360f7f06408279556d50966df4f6d84"
 BACKEND = "43062ab1acda30b605fb406e0318a6a2eee1dbb0"
 BACKEND_SHA = "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
 SEED = 106101
@@ -240,6 +241,26 @@ def select(phase, output):
     _pin(output, (json.dumps(freeze, separators=(",", ":")) + "\n").encode("ascii"))
 
 
+def ladder_replay(workspace, phase, output):
+    reference = summarize(phase)
+    manifest = read(phase / "manifest.json")
+    frozen = workspace / "worktrees/v05-integration"
+    script = workspace / "experiments/V05/v05_packing_ladder.py"
+    project = Path(__file__).resolve().parents[2]
+    wrapper = project / "scripts/r07/v06_pinned_ladder.py"
+    backend, = (workspace / "backends/packingsolver" / BACKEND / "distribution").rglob("packingsolver_irregular.exe")
+    script_sha = "79bc0d62ad01653a92b1d95cce069514070918da80c8a8e48cff2cbe80ba2819"
+    if head(frozen) != V05 or sha(script) != script_sha or sha(backend) != BACKEND_SHA:
+        raise ValueError("v0.5 quota ladder provenance changed")
+    manifest.update(code_commit=head(project),
+        dataset_metadata={**manifest["dataset_metadata"], "role": "v0.5 reference replay in separate tranche",
+                          "paired_reference_ledger_sha256": reference["ledger_sha256"]},
+        arms=[{"id": "v05-quota-ladder", "mode": "external",
+               "argv": [sys.executable, str(wrapper), str(frozen), V05, str(script), *common(backend)],
+               "artifacts": {str(wrapper): sha(wrapper), str(script): script_sha, str(backend): BACKEND_SHA}}])
+    _pin(output, (json.dumps(manifest, ensure_ascii=True, separators=(",", ":")) + "\n").encode("ascii"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -261,13 +282,19 @@ def main():
     choose = commands.add_parser("select")
     choose.add_argument("--phase", type=Path, required=True)
     choose.add_argument("--output", type=Path, required=True)
+    replay = commands.add_parser("replay-ladder")
+    replay.add_argument("--workspace", type=Path, required=True)
+    replay.add_argument("--phase", type=Path, required=True)
+    replay.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "freeze":
         freeze(args)
     elif args.command == "score":
         _write(args.output, summarize(args.phase))
-    else:
+    elif args.command == "select":
         select(args.phase, args.output)
+    else:
+        ladder_replay(args.workspace.resolve(), args.phase.resolve(), args.output.resolve())
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$Workspace,
     [Parameter(Mandatory = $true)][string]$RunnerCheckout,
-    [int]$AblationPid
+    [int]$AblationPid,
+    [switch]$LadderOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,12 +24,29 @@ function Invoke-Checked([string[]]$Arguments) {
 
 if ($AblationPid) {
     $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$AblationPid"
-    if ($owner -and $owner.CommandLine -notlike '*v06_parallel*ablation30*') { throw 'PID is outside the ablation campaign' }
+    $expected = if ($LadderOnly) { '*run_v061_horizons.ps1*' } else { '*v06_parallel*ablation30*' }
+    if ($owner -and $owner.CommandLine -notlike $expected) { throw 'PID is outside the A0–A1 campaign' }
     while (Get-Process -Id $AblationPid -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 15 }
 }
 
 Push-Location -LiteralPath $runner
 try {
+    if ($LadderOnly) {
+        foreach ($budget in 120,300) {
+            $name = "horizon$budget-ladder"
+            $dest = Join-Path $stage $name
+            $manifest = Join-Path $stage "$name.json"
+            $summary = Join-Path $dest 'summary.json'
+            if (!(Test-Path -LiteralPath $summary) -or (Get-Content -LiteralPath $summary -Raw | ConvertFrom-Json).status -ne 'complete') {
+                Invoke-Checked @($measure,'replay-ladder','--workspace',$root,'--phase',"$stage/horizon$budget",'--output',$manifest)
+                Write-Output "$(Get-Date -Format o) Launching $name in its own tranche using the matching physical profile"
+                Invoke-Checked @('-u','-m','adagraph_nest.r07.v06_parallel',$manifest,$dest,'--profile','throughput',
+                    '--workers','6','--slots','6','--core-class','performance','--host-lock',"$root/experiments/v06-benchmark.lock")
+            }
+            Invoke-Checked @($measure,'score','--phase',$dest,'--output',"$stage/$name-aggregate.json")
+        }
+        return
+    }
     $phase = Join-Path $stage 'ablation30'
     $aggregate = Join-Path $stage 'ablation30-aggregate.json'
     Invoke-Checked @($measure,'score','--phase',$phase,'--output',$aggregate)

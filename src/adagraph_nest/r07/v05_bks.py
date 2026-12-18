@@ -146,7 +146,8 @@ def _check_harness(files: dict[str, bytes], row: dict, tier: str) -> dict:
     case = cases[0]
     if any(case.get(field) != row.get(field) for field in ("family", "split")):
         raise ContractError("case family or split differs from the manifest")
-    _matches(files["input.json"], case.get("sha256"), "manifest input SHA-256")
+    expected = case.get("sha256") if "sha256" in case else provenance.get("input_sha256_by_case", {}).get(case_id)
+    _matches(files["input.json"], expected, "manifest input SHA-256")
 
     elapsed = row.get("wall_seconds")
     if (

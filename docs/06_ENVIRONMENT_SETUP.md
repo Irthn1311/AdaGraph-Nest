@@ -33,7 +33,7 @@ Kiểm verdict VALID, k và digest; valid empty không chứng minh đạt targe
 PackingSolver upstream pin 43062ab1acda30b605fb406e0318a6a2eee1dbb0:
 https://github.com/fontanf/packingsolver/tree/43062ab1acda30b605fb406e0318a6a2eee1dbb0
 
-Binary Windows reference có SHA-256 1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014. Đối chiếu bằng Get-FileHash trước khi sử dụng bản release; không bỏ qua pin check hoặc ghi đè binary. C++ PoC A1 có build riêng trên MSVC 2022, CMake >=3.28, pin sạch và dependency graph của upstream. Đọc hướng dẫn build tại [warm-start report](../experiments/V061/A0-A1/WARM_START_FEASIBILITY.md).
+Chọn executable đã build trên máy hoặc bản release phù hợp. Chạy thử thông thường không cần nhập hay đối chiếu SHA-256 thủ công. Các script tái lập campaign lịch sử vẫn tự kiểm tra binary tham chiếu để không trộn phiên bản đã đo. C++ PoC A1 có build riêng trên MSVC 2022, CMake >=3.28, pin sạch và dependency graph của upstream. Đọc hướng dẫn build tại [warm-start report](../experiments/V061/A0-A1/WARM_START_FEASIBILITY.md).
 
 Sparrow và Spyrrow có yêu cầu Rust/Python riêng, xem [v0.5 reproduction](../research/system-v05/PUBLIC_REPRODUCE.md). Không tự thay pin latest; ghi version/build/hash và probe capability thật.
 

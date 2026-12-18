@@ -25,7 +25,8 @@ from v061_measure import read, sha
 
 PENALTY = Fraction(9_000_000)
 PUBLIC_STATUS = {"valid", "timeout", "cleanup_error", "runner_error", "process_error", "invalid",
-                 "recheck_error", "invalid_output", "oversize", "missing_output", "oversized_output", "input_changed"}
+                 "recheck_error", "invalid_output", "oversize", "missing_output", "oversized_output", "input_changed",
+                 "nonzero_exit", "infrastructure_error"}
 PUBLIC_ARMS = {*ANCHORS, "dual-adapter", "dual-parent", "reserve-shape", "angle-adaptive",
                "a1-cardinal-direct", "reserve-static", "reserve-a1", "reuse-only", "study-cardinal",
                "target-linear", "target-near-bound", "target-jump-backfill", "a2-selected", "a2-cache-only",
@@ -148,12 +149,15 @@ def phase_scores(phase, permitted):
         gain_time = None
         best_time = None
         terminal_no_gain = None
+        verified_gains = None
         if status == "valid":
             n, wa, evidence = _read_verified(path, row, problem, wall, VERIFIER_VERSION)
             stdout = Path(row["stdout_path"]).resolve(strict=True)
             require(stdout == path.parent / "stdout.bin" and _hash_file(stdout) == evidence["candidate.json"],
                     f"{phase.root.name}: final stdout differs from independently verified bytes")
             trace_status, gains = v061_headroom.trajectory(path, row, n)
+            if trace_status == "reconciled_reported":
+                verified_gains = gains
             if trace_status == "reconciled_reported" and gains:
                 gain_time = gains[0]["seconds"]
                 best_time = gains[-1]["seconds"]
@@ -177,6 +181,7 @@ def phase_scores(phase, permitted):
                      "stratum": locked["metadata"]["stratum"], "role": locked["metadata"]["role"],
                      "status": status, "n": n, "wa": wa, "wall_seconds": row.get("wall_seconds"),
                      "gain_seconds": gain_time, "best_gain_seconds": best_time, "terminal_no_gain": terminal_no_gain,
+                     "verified_gains": verified_gains,
                      "gap_certified": upper - n if upper is not None and status == "valid" else None,
                      "utilization_lower": float(1 - wa[1] / PENALTY),
                      "cpu_seconds": row.get("cpu_seconds"), "working_set_bytes": row.get("sampled_peak_tree_working_set_bytes")})
@@ -235,6 +240,19 @@ def group_scores(runs, names):
     return {"arms": counts, "paired": pairs}
 
 
+def gain_curve(scores, names, budget):
+    points = [t for t in (0, 5, 10, 20, 30, 60, 90, 120) if t < budget] + [budget]
+    result = {}
+    for arm, name in names.items():
+        traces = [row["verified_gains"] for row in scores if row["arm"] == arm and row["verified_gains"] is not None]
+        result[name] = {"reconciled_traces": len(traces), "points": [
+            {"seconds": t, "reported_kits": sum(
+                max((gain["n"] for gain in trace if gain["seconds"] <= t), default=0) for trace in traces
+            )} for t in points
+        ]}
+    return result
+
+
 def summarize(phase, scores, exposure):
     names = {key: key if key in PUBLIC_ARMS else f"arm-{index:02d}"
              for index, key in enumerate(phase.arms, start=1)}
@@ -252,7 +270,8 @@ def summarize(phase, scores, exposure):
     return {"cases": len(phase.cases), "seed_count": len(phase.manifest["seeds"]),
             "outer_seconds": phase.manifest["wall_seconds"], "solver_seconds": phase.manifest["solver_seconds"],
             "core_class": runtime["core_class"], "physical_slots": len(runtime["slots"]), "profile": runtime["profile"],
-            "overall": group_scores(scores, names), "groups": groups}, names
+            "overall": group_scores(scores, names), "groups": groups,
+            "reported_gain_curve": gain_curve(scores, names, phase.manifest["wall_seconds"])}, names
 
 
 def bks_overlay(cases, refs, incumbent=None):

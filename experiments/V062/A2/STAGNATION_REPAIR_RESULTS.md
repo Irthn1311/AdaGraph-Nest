@@ -25,6 +25,8 @@ The replay associates a source with its archived exact stdout and independent to
 
 The six arms (baseline/frontier for D4, D5 and D6) used two archived development layouts of 150 and 340 poses, including the repeated native failure case. Each received a fresh six-second outer cap and the same seed and source within its block. **0/12** attempts reached a verifiable next-kit proposal. The D4/D5 frontier generated 1.680 or 689 candidates, but its exact finite solver refused the reconstructed source as `reference_not_clean` in all four frontier attempts. The archived wire geometry remains independently verified under the R0.7 model. Strict search geometry and fitted wire verification are different predicates. Move/round-trip and clearance accounting must be reconciled before promoting this repair path. D6 remained able to search with its movable source but delivered no complete proposal in either paired block.
 
+The strict-seed follow-up allowed removal of at most two existing poses, charged to the original removal budget. A verified near-1 mm disk fixture reached the next quota with this repair. On three archived layouts conditioned at 12 s, all 12 matched attempts still produced no proposal. The six trim arms stopped at the trim limit. Recovered ledger rows from before the user pause were checked against their original action and Job receipts and counted once.
+
 ## Reproduction
 
 From the lane checkout, use the campaign reference Python with the checkout's `src` on `PYTHONPATH`. Use fresh output paths. The replay validates the selected E-core against the host inventory and takes the shared host lock.

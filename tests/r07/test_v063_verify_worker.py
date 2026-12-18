@@ -51,6 +51,34 @@ def test_reference_worker_matches_frozen_token_without_native_or_profile(paths, 
     assert not list(tmp_path.glob("verifier-*.json"))
 
 
+def test_hybrid_fit_receipt_without_timing(paths, tmp_path, capsys):
+    assert v063_verify_worker.main([*paths, "--variant", "hybrid-fit"]) == 0
+    assert _assert_token(tmp_path, capsys.readouterr().out).n == 1
+    receipt = json.loads((tmp_path / "verifier-native.json").read_bytes())
+    assert receipt == {
+        "requested_variant": "hybrid-fit", "effective_variant": "reference",
+        "library_sha256": None, "fallback_reason": "library path and SHA-256 pin are required for native execution",
+    }
+    assert not (tmp_path / "verifier-geometry.json").exists()
+    assert not (tmp_path / "verifier-phases.json").exists()
+
+
+def test_receipt_records_pinned_hybrid_without_timing(paths, tmp_path, capsys, monkeypatch):
+    library = tmp_path / "fixture.dll"
+    library.write_bytes(b"fixture")
+    pin = sha256(library.read_bytes()).hexdigest()
+    monkeypatch.setattr(ctypes, "CDLL", lambda _: SimpleNamespace(
+        agn_v062_verifier_abi=lambda: 1, agn_v062_pair_clear=lambda *_: 0,
+    ))
+    assert v063_verify_worker.main([*paths, *_options(library, pin, "hybrid-fit")]) == 0
+    captured = capsys.readouterr()
+    assert _assert_token(tmp_path, captured.out).n == 1 and captured.err == ""
+    assert json.loads((tmp_path / "verifier-native.json").read_bytes()) == {
+        "requested_variant": "hybrid-fit", "effective_variant": "hybrid-fit",
+        "library_sha256": pin, "fallback_reason": None,
+    }
+
+
 @pytest.mark.parametrize("fault", ["omitted", "relative", "missing", "digest", "bad_binary", "abi"])
 def test_library_admission_bypasses_bad_or_unpinned_library(fault, paths, tmp_path, capsys, monkeypatch):
     library = tmp_path / "library.dll"
@@ -119,21 +147,24 @@ def test_file_contract_failures_emit_no_token(fault, paths, capsys):
 
 
 @pytest.mark.skipif(os.name != "nt", reason="requires the Windows Job runner")
-def test_real_child_and_kill_after_writing_token(paths, tmp_path):
+@pytest.mark.parametrize("variant", ["hybrid", "hybrid-fit"])
+def test_real_child_and_kill_after_writing_token(paths, tmp_path, variant):
     library = os.environ.get("AGN_V062_TEST_LIBRARY")
     if library is None:
         pytest.skip("set AGN_V062_TEST_LIBRARY to the trusted A2 verifier build")
     library = Path(library).resolve(strict=True)
     pin = sha256(library.read_bytes()).hexdigest()
     argv = _isolated_python(Path(sys.executable), "v063_verify_worker", "main")
-    argv += [*paths, *_options(library, pin), "--phase-profile"]
+    argv += [*paths, *_options(library, pin, variant), "--phase-profile"]
     token, errors = tmp_path / "token.json", tmp_path / "verifier.stderr"
     job = dict(cwd=tmp_path, stdout_path=token, stderr_path=errors, job_memory_limit_bytes=768 << 20)
     ok = runner.run_invocation(argv, wall_seconds=4, **job)
     assert ok.status == "exited" and ok.returncode == 0 and ok.deadline_met and not ok.errors
     assert _read_token(token) == verifier.verify_bytes(parse(_INPUT), _CANDIDATE)
     profile = json.loads((tmp_path / "verifier-native.json").read_bytes())
-    assert profile["effective_variant"] == "hybrid" and profile["pairs"]["certified"] == 1
+    assert profile["effective_variant"] == variant and profile["pairs"]["certified"] == 1
+    if variant == "hybrid-fit":
+        assert profile["fit_walls"]["disk_wall_ns"] > 0
 
     # Job expiry must invalidate even a complete token that was flushed before
     # the process hung. The wrapping coordinator admits successful exits only.

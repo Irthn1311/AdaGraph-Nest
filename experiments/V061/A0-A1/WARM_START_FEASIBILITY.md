@@ -40,3 +40,31 @@ MSVC built and linked the isolated Release executable. Its SHA-256 was `44484f9c
 One native invocation ran on the authorized E-only Job mask `0x3000`, with its own slot lock during the six-P-core ablation. It exited 0 and the Job accounted for one process with cleanup confirmed. The separate initialization diagnostic kept the rectangle's lower-left corner at (1700, 250) mm and inserted an overlapping second copy at (3395, 495) mm. After local search the native certificate placed the first copy at approximately (724.777, 357.856) mm and the other still at (3395, 495) mm, both at 0°. The separate verifier CLI returned `VALID n=2`, WA 3,800,000 mm², for exact candidate SHA-256 `651d17ecb837e8e38632067f8b9a69e4415f98a86303f1445837f399503224f9`.
 
 The invocation receipt, initialization diagnostic, exact native certificate and independent verifier output are retained locally under `worktrees/v061-warm-local/fixture`. The invocation receipt SHA-256 is `6b87a807ff1abac1b57fac7c8734c2bb2b65fea0162299b0e7afad975add35b6`. The existing release executable's SHA-256 matched its pin again after the probe. Evidence covers one synthetic correctness invocation. Performance and coverage on real incumbents remain unmeasured.
+
+## Expanded correctness fixtures
+
+The existing Release probe was reused without compiling. Eight native invocations and eight separate output-verifier jobs ran serially on the coordinated E-only Job mask `0x3000`. Job readback confirmed clean exit within the five-second outer cap and one process per invocation. The release binary, PoC binary, and first fixture receipt retained their original SHA-256 values.
+
+| Fixture | Verified seed | Independent result | Initialization or boundary check |
+| --- | ---: | ---: | --- |
+| Nonconvex elbow at 90 degrees | 1 | 2 | Nonzero source origin and rotated seed preserved |
+| Decimal translation | 1 | 2 | Non-integer native translation preserved, zero R0.7 wire-coordinate change |
+| Circle | 1 | 2 | Analytic circle center preserved |
+| Exact 1 mm gap | 1 | 2 | Returned polygon x gap exactly 1 mm in the serialized wire |
+| Exact sheet height and 1 mm gap | 1 | 2 | Both rectangles touch both horizontal walls, with exactly 1 mm x gap |
+| Mixed per-type quota | 2 | 3 | Six seed poses retained in nine initialized slots. Each kit has two rectangles and one circle |
+
+Two distinct archived official development inputs were selected from completed factorial12 evidence. Selection preferred few piece types and fewer seed pieces, with quota headroom under the archived upper bound. The replay checked the stored input hash, candidate hash, verifier token hash and verifier invocation hash. The archived token and a fresh independent check had to agree on the same exact input and candidate bytes. There were 49 positive eligible ledger rows. Both selected sources and both native next-quota outputs verified. No held-out data was read.
+
+The converter estimates the ordered least-squares proper rotation, keeps the submitted first vertex as the world-space anchor, and derives the native translation from the original first vertex. It uses the exact list of reconstructed per-type orientations as the native discrete rotation menu. The fixture rejects mappings with more than `1e-8 mm` of round-trip change in any vertex or center coordinate, and independently checks the reconstructed source wire. The largest observed coordinate difference across the two archived round trips was `1e-12 mm`. The method uses numerical reconstruction with a measured bound. It applies no vertex snapping, wall clamping, clearance relaxation or substitution of a cold layout.
+
+The first archived initialization matched all source poses. The second initialization was two poses short of retaining the complete source transform multiset. The two requested angles appeared in the initialization diagnostic, but the source translations were absent. The receipt records this as partial retention. The available diagnostic cannot attribute each displacement to a specific internal step. The final certificate for that case passed the independent next-quota check. The pose check consumes matches by type, translation, angle and mirror to avoid interpreting reordered slots as dropped poses.
+
+[Aggregate](scripts/r07/v061_warm/v061_warm_expansion_aggregate.json) contains synthetic details and anonymized archived outcomes. Exact official inputs, layouts, archived bindings, private rejection details and receipts are local under `worktrees/v061-warm-local/expansion`. These invocations establish fixture correctness under the chosen orientation menus. Speed, gain relative to cold search and broader transfer coverage remain unmeasured.
+
+For a replay, supply a completed **official development** ledger, the existing compiled probe, and a new lane-local output directory on the coordinated E slot:
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path src).Path
+python scripts/r07/v061_warm/v061_warm_expansion.py --probe $probe --ledger $devLedger --output $newOutput --slot-lock $slotLock --affinity 0x3000
+```

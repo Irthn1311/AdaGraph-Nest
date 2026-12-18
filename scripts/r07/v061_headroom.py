@@ -36,7 +36,7 @@ CHECKPOINT = "at120_of_300_reported"
 LADDER_CHECKPOINT = "at120_of_300_ladder_reported"
 TRACE_POINTS = (5, 10, 20, 30, 60, 90, 120, 180, 240, 300)
 DATASET = "AdaGraph-Nest A0-A1 development"
-ALIAS = re.compile(r"agn-[0-9a-f]{16}")
+CASE_ID = re.compile(r"(?:set_[0-9]{6}|agn-[0-9a-f]{16})")
 
 
 @dataclass(frozen=True)
@@ -81,7 +81,7 @@ def read_cases(path):
              and set(long_ids) <= entries.keys(), "invalid long-horizon selection")
     cases, seen = {}, set()
     for alias, record in entries.items():
-        _require(ALIAS.fullmatch(alias) and record["split"] == "development", "expected development aliases")
+        _require(CASE_ID.fullmatch(alias) and record["split"] == "development", "expected development case IDs")
         source = (path.parent / record["input"]).resolve(strict=True)
         problem = parse(read_bounded_file(source, MAX_INPUT_BYTES))
         _require(problem.source_sha256 == record["sha256"] and problem.problem_digest not in seen,
@@ -555,7 +555,9 @@ def build(phase_paths, case_manifest, historical_path, *, landscape_path=None, s
             _require((budget, False) in phases, f"{phase.name}: supply closed anchor {PHASES[budget]}")
             validate_companion(phases[budget, False], phase)
     arms = sorted({arm for phase in phases.values() for arm in phase.arms}, key=lambda arm: (arm == LADDER, arm))
-    arm_alias = {arm: f"arm-{i:02d}" for i, arm in enumerate(arms, 1)}
+    # Retain the historical summary format for frozen alias-based cohorts only.
+    legacy = any(alias.startswith("agn-") for alias in cases)
+    arm_alias = {arm: f"arm-{i:02d}" if legacy else arm for i, arm in enumerate(arms, 1)}
     links_by_case, historical_sha = historical(historical_path, cases) if historical_path else (defaultdict(list), None)
     runs = []
     phase_inputs, references = {}, {}

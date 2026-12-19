@@ -230,3 +230,35 @@
   1. Đo đối chứng ghép cặp trên panel `C2` (`20` ca, `30s`, `threads=1`) và `C3` (`32` ca, `120s`, `threads=1`) bằng `scripts/r07/v063_campaign.py` + `adagraph_nest.r07.v06_parallel` (`--profile controlled`), so sánh riêng `team-native (legacy+random)`, `team-native (sparrow+random)`, `team-native (sparrow+smart)` với `--verifier hybrid-fit`, và `Cardinal-Direct A1` / `Parent hybrid-fit`.
   2. Đo `v063_hybrid.py` với `--policy stagnation-warm --warm-operator team-warm --team-backend-path <sota_solver.exe> --verifier hybrid-fit` (thử cả `--team-swap-mode random` và `smart` ở horizon `120s` để kiểm chứng giả thuyết thời gian dài giúp `Smart Swap` bù chi phí mỗi sweep).
   3. Kiểm tra lại `experiments/V063/A3-A4/` giữ nguyên bất biến lịch sử, chỉ cập nhật khi chạy chiến dịch chính thức có manifest & `results.csv` đầy đủ.
+
+---
+
+## Mốc 7 — Final Review Fix Wave
+
+- **Hai lỗi đã khắc phục:**
+  1. **Trừ hai lần quỹ dự phòng verifier trong `sota_native.run_proposal` (`src/adagraph_nest/r07/sota_native.py`):** thêm tham số `reserve_for_verifier: bool = True` cho `_invoke_native(...)` và truyền `reserve_for_verifier=False` từ `run_proposal(...)` (khi `False`: đặt `reserve = 0.0`, ngưỡng `total < 0.2`, vẫn giữ `emit_reserve`, `cleanup_reserve` và kiểm tra `native_seconds <= 0.02`; `search(...)` giữ mặc định `reserve_for_verifier=True`).
+  2. **UB ép kiểu `double -> int` trong `read_seed_layout` (`src/adagraph_nest/r07/cpp/sota_solver.cpp`):** kiểm tra `n_val > double(pose_limit / p.kit_size)` ngay trong guard trước `const int k = int(n_val);` để JSON dị dạng như `"n": 1e100` ném `std::runtime_error("invalid seed kit count")` và thoát mã khác `0` thay vì UB.
+- **Test bổ sung (`tests/r07/test_sota_native.py`):**
+  - `test_run_proposal_does_not_double_reserve_verifier_time`
+  - `test_native_seed_layout_rejects_huge_n_cleanly`
+- **Biên dịch lại C++20 & SHA-256:**
+  - Lệnh build (0 warnings với `-Wall -Wextra -Werror`):
+    ```powershell
+    & C:\WinLibs\mingw64\bin\g++.exe -O3 -std=c++20 -Wall -Wextra -Werror -pthread -static src/adagraph_nest/r07/cpp/sota_solver.cpp -o "$env:TEMP\agn-khoa-build\sota_solver.exe"
+    ```
+  - `src/adagraph_nest/r07/cpp/sota_solver.cpp` SHA-256: `2165C9FE37D2EDDD09F4D2EA2FF0A8B1B9B170BC1162F63C307241EDF29BA42B`
+  - `$env:TEMP\agn-khoa-build\sota_solver.exe` SHA-256: `32BBEA595F980B0C035EFF3764CAFADC6CC201BB36C55D15666985FE79E21C4B`
+- **Kiểm thử hồi quy sau sửa:**
+  - Có `AGN_TEAM_NATIVE_EXE="$env:TEMP\agn-khoa-build\sota_solver.exe"`:
+    ```powershell
+    $env:PYTEST_DEBUG_TEMPROOT = "$env:TEMP\agn-pytest-tmp"
+    $env:AGN_TEAM_NATIVE_EXE = "$env:TEMP\agn-khoa-build\sota_solver.exe"
+    .\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py tests/r07/test_v063_hybrid.py
+    ```
+    → **`38 passed in 6.82s`** (`24` trong `tests/r07/test_sota_native.py`, `14` trong `tests/r07/test_v063_hybrid.py`).
+  - Không đặt `AGN_TEAM_NATIVE_EXE`:
+    ```powershell
+    $env:PYTEST_DEBUG_TEMPROOT = "$env:TEMP\agn-pytest-tmp"
+    .\.venv\Scripts\python.exe -m pytest -q tests/r07/test_sota_native.py tests/r07/test_v063_hybrid.py
+    ```
+    → **`31 passed, 7 skipped in 1.65s`**.

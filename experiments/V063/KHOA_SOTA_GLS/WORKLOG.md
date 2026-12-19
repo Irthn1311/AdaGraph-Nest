@@ -388,3 +388,27 @@
   - **Thắng 2 đề lớn trước `v2` và bắt kịp `Parent hybrid-fit`:** `set_000019.json` (`19 → 20` bộ, WA `2.257495 → 1.902627`), `set_000205.json` (`18 → 19` bộ, WA `2.326492 → 1.955742`); nâng số đề hòa `Parent hybrid-fit` từ `4/20 → 6/20` và **bằng tổng số bộ `Cardinal-Direct A1` (`351` bộ)**.
   - **1 đề dao động nhẹ so với `v2`:** `set_000130.json` (`34 → 33` bộ, vẫn hòa `base`).
   - **Tốc độ kiểm định thực tế của `agn_v062_verifier.dll` trên 20 bài `C2`:** tổng **`158.58s`** so với **`679.70s`** của `verify_bytes` Python (**nhanh hơn `4.29×`**, đạt **20/20 parity tuyệt đối**; các bài lớn nhanh tới `16.1×`–`20.2×`).
+
+---
+
+## Mốc 12 — 2026-12-20 · Đẩy `feature/khoa-work` (`50c7c0f`) & thử nghiệm `sota_solver v5` (rút ngân sách pha dựng + tăng mức `y` `Builder`) — Hoàn nguyên về `v4`
+
+- **Đã đẩy nhánh lên remote:** `git push -u origin feature/khoa-work` → xác minh `git ls-remote`: `50c7c0ff95f9b6023bbba9d335c9624dae92ed65 refs/heads/feature/khoa-work`.
+- **Chẩn đoán thời điểm tìm ra `k` của `v4` (5 đề `C2`, `28.75s`, `seed = 306321`):**
+  - `set_000042.json`: `n=30` ở `1.20s`, đứng yên đến `10.92s`, `n=31` ở `16.07s`, `n=32` ở `23.48s`.
+  - `set_000130.json`: `n=30` ở `1.22s`, đứng yên đến `10.92s`, `n=32` ở `10.93s`, `n=33` ở `13.01s`, `n=34` ở `26.64s`.
+  - `set_000782.json`: `n=25` ở `0.21s`, đứng yên đến `10.92s`, `n=26` ở `11.97s`, `n=27` ở `22.96s`.
+  - `set_000241.json`: `n=8` ở `2.69s` (mốc cuối).
+  - `set_000157.json`: `n=10` ở `2.50s` (mốc cuối).
+- **Giả thuyết `v5`:** Cắt pha dựng `threads == 1` xuống `min(6.0s, 22%)` + early-stop sau `6` lượt `stagnant` (tối thiểu `min(3.0s, 15%)`), tăng `limit` mức `y` của `Builder::place()` từ `16/24 → 24/32`, và tăng `slice` từ `275ms → 400ms`.
+- **Kết quả đo đối chứng 20 đề chính thức `C2`** (`28.75s`, `seed = 306321`, `threads = 1`, `verify_hybrid` + đối chiếu `verify_bytes`):
+  - Script & dữ liệu (ngoài Git): `$env:TEMP\agn-khoa-build\run_c2_v5.py` · `$env:TEMP\agn-khoa-build\c2_v5_results.json`.
+
+| Cấu hình | Valid | Tổng bộ | Tổng WA (`m²`) | W / T / L vs `v4` |
+|---|---:|---:|---:|---:|
+| **`v4: sparrow+random+fast`** *(Giữ làm bản chuẩn)* | **20/20** | **351** | **`45.800716`** | — |
+| `v5: sparrow+random+fast+budget` *(Hoàn nguyên)* | 20/20 | 349 (`-2`) | `46.297667` (`+0.50`) | 0 / 18 / 2 |
+
+- **Hai đề bị tụt so với `v4`:** `set_000326.json` (`32 → 31`), `set_000592.json` (`24 → 23`). Cả hai đều là đề lớn (`24–32` bộ), việc cắt sớm pha dựng và tăng `limit` mức `y` đã giảm đa dạng các bản dựng `tile`/`interleave` khởi tạo cho `Repair`.
+- **Quyết định kỷ luật:** Hoàn nguyên `src/adagraph_nest/r07/cpp/sota_solver.cpp` về nguyên bản **`v4` (`50c7c0f`, SHA-256 `DC780E87286F641210478EA3851D48474E578B54AD0958DC35E1233E02EE5CE1`)** và biên dịch lại sạch 0 warning (`sota_solver.exe` SHA-256: `F7E3996CF2BBF5C3C76ED7A29F94AEF67DB9B6F49FFFFC037FC33CAC122FC513`).
+- **Kết luận cho bước tiếp theo:** Trên `C2` (`28.75s`, `1` luồng), `sota_solver` đã chạm trần rõ rệt quanh **`349–351` bộ** (bằng `Cardinal-Direct A1`). Muốn tiến xa lên mốc **`369` bộ**, hai đòn bẩy thật duy nhất còn lại là: (1) chạy ghép **`Parent hybrid-fit + team-warm`** theo `RUN_HYBRID_FIT_TEAM_WARM.md` trên máy có `PackingSolver`, hoặc (2) xây dựng lõi hình học **NFP / Minkowski-sum sliding** thực thụ thay cho lấy mẫu ngẫu nhiên.

@@ -1,0 +1,17 @@
+# Compiled binaries & build artifacts
+nest_solver
+nest_solver.exe
+*.o
+*.obj
+*.pdb
+
+# Generated local outputs, previews & web demo dumps
+previews/
+official_check/
+web_demo_files/
+experiments/
+*.svg
+
+# Python cache
+__pycache__/
+*.pyc

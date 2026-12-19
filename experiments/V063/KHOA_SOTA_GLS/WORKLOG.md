@@ -262,3 +262,23 @@
     .\.venv\Scripts\python.exe -m pytest -q tests/r07/test_sota_native.py tests/r07/test_v063_hybrid.py
     ```
     → **`31 passed, 7 skipped in 1.65s`**.
+
+---
+
+## Mốc 8 — 2026-12-19 · Đối chứng trực tiếp `sota_solver_base.exe` (v0.6.3 cũ) vs `sota_solver.exe` (mới `22bbb51`) ở `10.0s`
+
+- **Lệnh & điều kiện:** `$env:TEMP\agn-khoa-build\compare_base_vs_new.py` · kết quả `$env:TEMP\agn-khoa-build\compare_base_vs_new_10s.json` · 3 synthetic fixtures × 3 seeds `{7, 19, 43}`, `threads = 1`, `10.0s/lượt`, **36/36 (100%)** `verify_bytes == VALID`.
+
+| Cấu hình | Valid | Tổng bộ | Tổng WA (`m²`) | ΔWA vs `base` | W / T / L vs `base` |
+|---|---:|---:|---:|---:|---:|
+| `base (v063 old)` | 9/9 | 73 | `55.173243` | — | — |
+| `new: metr+random` | 9/9 | 74 | `54.803728` | `-0.369515` (`-0.67%`) | 2 / 5 / 2 |
+| `new: sparrow+random` | 9/9 | 63 | `58.591712` | `+3.418469` (`+6.20%`) | 1 / 4 / 4 |
+| **`new: sparrow+smart`** | **9/9** | **80** | **`52.394197`** | **`-2.779046` (`-5.04%`)** | **3 / 5 / 1** |
+
+- **Theo từng fixture (`10.0s`, tổng 3 seeds):**
+  - `synth_l_bracket_disk`: `base=38` | `metr+random=39` | `sparrow+random=31` | `sparrow+smart=38`
+  - `synth_u_notch_interlock`: `base=26` | `metr+random=27` | `sparrow+random=24` | **`sparrow+smart=33`** (`+7` bộ!)
+  - `synth_q1_high_copy`: `base=9` | `metr+random=8` | `sparrow+random=8` | `sparrow+smart=9`
+
+- **Phát hiện quan trọng:** Đúng như giả thuyết ở Mốc 6, khi tăng budget từ `4.0s → 10.0s`, **`sparrow+smart` đảo chiều vượt lên đứng đầu** (`80` vs `73` bộ, đặc biệt trên bài lõm lồng nhau `synth_u_notch_interlock` tăng `+7` bộ: `33` vs `26`). Tuy nhiên độ dao động theo seed vẫn lớn (ví dụ `sparrow+random` tụt từ `71` ở 4s xuống `63` ở 10s), và chưa đo trên dataset thật `ITHackathon` (`C2`/`C3` 30s/120s).

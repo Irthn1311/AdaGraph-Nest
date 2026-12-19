@@ -1,4 +1,5 @@
-from dataclasses import replace
+from dataclasses import asdict, replace
+from hashlib import sha256
 import json
 import math
 import os
@@ -410,3 +411,221 @@ def test_main_forwards_gls_swap_seed_output_and_max_k(problem_path, tmp_path, mo
     assert captured["swap_mode"] == "smart"
     assert captured["seed_raw"] == seed_raw
     assert captured["max_k"] == 4
+
+
+def _valid_1kit_native_payload() -> dict:
+    return {
+        "n": 1,
+        "poses": [
+            {"type_index": 0, "x": 300.0, "y": 10.0, "theta": math.pi / 2},
+            {"type_index": 0, "x": 600.0, "y": 10.0, "theta": math.pi / 2},
+            {"type_index": 1, "x": 1000.0, "y": 100.0, "theta": 0.0},
+        ],
+    }
+
+
+def test_search_rejects_hybrid_verifier_without_library(problem_path, tmp_path, monkeypatch):
+    def forbid_run(*args, **kwargs):
+        raise AssertionError("run_invocation must not be called when verifier config is invalid")
+
+    monkeypatch.setattr(sota_native, "run_invocation", forbid_run)
+
+    with pytest.raises(ValueError):
+        sota_native.search(
+            problem_path,
+            backend_path=sys.executable,
+            work_dir=tmp_path / "work-none",
+            seed=1,
+            deadline=monotonic() + 5,
+            verifier="hybrid-fit",
+            native_library=None,
+        )
+
+    with pytest.raises(ValueError):
+        sota_native.search(
+            problem_path,
+            backend_path=sys.executable,
+            work_dir=tmp_path / "work-missing",
+            seed=1,
+            deadline=monotonic() + 5,
+            verifier="hybrid-fit",
+            native_library=tmp_path / "missing.dll",
+        )
+
+    with pytest.raises(ValueError):
+        sota_native.search(
+            problem_path,
+            backend_path=sys.executable,
+            work_dir=tmp_path / "work-dir-not-file",
+            seed=1,
+            deadline=monotonic() + 5,
+            verifier="hybrid",
+            native_library=tmp_path,
+        )
+
+    with pytest.raises(ValueError):
+        sota_native.search(
+            problem_path,
+            backend_path=sys.executable,
+            work_dir=tmp_path / "work-unknown",
+            seed=1,
+            deadline=monotonic() + 5,
+            verifier="bogus",
+        )
+
+
+def test_search_uses_v063_verify_worker_for_hybrid_fit(problem_path, tmp_path, monkeypatch):
+    problem = parse(SOURCE)
+    dummy_dll = tmp_path / "dummy_verifier.dll"
+    dummy_dll.write_bytes(b"dummy-dll-bytes")
+    expected_sha = sha256(dummy_dll.read_bytes()).hexdigest()
+    recorded = []
+
+    def fake_run(argv, *, cwd, stdout_path, stderr_path, **kwargs):
+        recorded.append((list(argv), Path(cwd)))
+        at = monotonic()
+        if len(recorded) == 1:
+            stdout_path.write_text(json.dumps(_valid_1kit_native_payload()), encoding="utf-8")
+        else:
+            candidate_raw = (Path(cwd) / "candidate.json").read_bytes()
+            token = verify_bytes(problem, candidate_raw)
+            stdout_path.write_text(json.dumps(asdict(token), default=str, separators=(",", ":")), encoding="utf-8")
+        return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.05, at + 0.05,
+                                at, "exited", 221, 0, False, True, (), 0.0, 1024, 1, None, None)
+
+    monkeypatch.setattr(sota_native, "run_invocation", fake_run)
+    result = sota_native.search(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / "work-hybrid-fit",
+        seed=3,
+        deadline=monotonic() + 10,
+        verifier="hybrid-fit",
+        native_library=dummy_dll,
+    )
+
+    assert len(recorded) == 2
+    verify_argv, verify_cwd = recorded[1]
+    assert "v063_verify_worker" in " ".join(verify_argv)
+    pairs = list(zip(verify_argv, verify_argv[1:]))
+    assert ("--variant", "hybrid-fit") in pairs
+    assert ("--native-library", str(dummy_dll.resolve())) in pairs
+    assert ("--native-library-sha256", expected_sha) in pairs
+    assert (verify_cwd / "invocation.json").is_file()
+    assert result.n == 1
+    assert result.cleanup_confirmed is True
+    assert result.verified_at is not None
+
+
+def test_search_hybrid_verifier_unconfirmed_cleanup_fails_closed(problem_path, tmp_path, monkeypatch):
+    dummy_dll = tmp_path / "dummy_verifier.dll"
+    dummy_dll.write_bytes(b"dummy-dll-bytes")
+    call_count = 0
+
+    def fake_run(argv, *, cwd, stdout_path, stderr_path, **kwargs):
+        nonlocal call_count
+        call_count += 1
+        at = monotonic()
+        if call_count == 1:
+            stdout_path.write_text(json.dumps(_valid_1kit_native_payload()), encoding="utf-8")
+            return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.05,
+                                    at + 0.05, at, "exited", 221, 0, False, True, (), 0.0, 1024, 1, None, None)
+        return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.05, at + 0.05,
+                                at, "timed_out", 221, None, True, False, (), None, None, 1, None, None)
+
+    monkeypatch.setattr(sota_native, "run_invocation", fake_run)
+    result = sota_native.search(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / "work-unconfirmed",
+        seed=3,
+        deadline=monotonic() + 10,
+        verifier="hybrid-fit",
+        native_library=dummy_dll,
+    )
+    assert call_count == 2
+    assert result.raw == empty_output()
+    assert result.n == 0
+    assert not result.cleanup_confirmed
+
+
+@pytest.mark.parametrize("failure_mode", ["timeout", "nonzero", "malformed_token"])
+def test_search_hybrid_verifier_rejects_timeout_nonzero_and_malformed_token(failure_mode, problem_path, tmp_path,
+                                                                           monkeypatch):
+    dummy_dll = tmp_path / "dummy_verifier.dll"
+    dummy_dll.write_bytes(b"dummy-dll-bytes")
+    call_count = 0
+
+    def fake_run(argv, *, cwd, stdout_path, stderr_path, **kwargs):
+        nonlocal call_count
+        call_count += 1
+        at = monotonic()
+        if call_count == 1:
+            stdout_path.write_text(json.dumps(_valid_1kit_native_payload()), encoding="utf-8")
+            return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.05,
+                                    at + 0.05, at, "exited", 221, 0, False, True, (), 0.0, 1024, 1, None, None)
+        if failure_mode == "timeout":
+            return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.05,
+                                    at + 0.05, at, "timed_out", 221, None, True, True, (), None, None, 1, None, None)
+        if failure_mode == "nonzero":
+            return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.05,
+                                    at + 0.05, at, "exited", 221, 2, False, True, (), 0.0, 1024, 1, None, None)
+        stdout_path.write_text("{not-valid-json", encoding="utf-8")
+        return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.05, at + 0.05,
+                                at, "exited", 221, 0, False, True, (), 0.0, 1024, 1, None, None)
+
+    monkeypatch.setattr(sota_native, "run_invocation", fake_run)
+    result = sota_native.search(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / f"work-{failure_mode}",
+        seed=3,
+        deadline=monotonic() + 10,
+        verifier="hybrid",
+        native_library=dummy_dll,
+    )
+    assert call_count == 2
+    assert result.raw == empty_output()
+    assert result.n == 0
+    assert result.cleanup_confirmed is True
+
+
+def test_main_forwards_verifier_and_native_library(problem_path, tmp_path, monkeypatch):
+    dummy_dll = tmp_path / "dummy_verifier.dll"
+    dummy_dll.write_bytes(b"dummy-dll-bytes")
+    captured = {}
+
+    def fake_search(path, **kwargs):
+        captured["path"] = path
+        captured.update(kwargs)
+        return sota_native.SearchResult(empty_output(), 0, None, True)
+
+    monkeypatch.setattr(sota_native, "search", fake_search)
+    rc = sota_native.main([
+        str(problem_path),
+        "--backend-path", sys.executable,
+        "--work-dir", str(tmp_path / "work-cli"),
+        "--seconds", "2",
+        "--seed", "9",
+        "--threads", "1",
+        "--anytime",
+        "--engine", sota_native.ENGINE,
+        "--verifier", "hybrid-fit",
+        "--native-library", str(dummy_dll),
+    ])
+    assert rc == 0
+    assert captured["verifier"] == "hybrid-fit"
+    assert captured["native_library"] == dummy_dll
+
+    with pytest.raises(SystemExit):
+        sota_native.main([
+            str(problem_path),
+            "--backend-path", sys.executable,
+            "--work-dir", str(tmp_path / "work-cli-missing-lib"),
+            "--seconds", "2",
+            "--seed", "9",
+            "--threads", "1",
+            "--anytime",
+            "--engine", sota_native.ENGINE,
+            "--verifier", "hybrid-fit",
+        ])

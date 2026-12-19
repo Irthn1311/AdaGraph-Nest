@@ -11,19 +11,21 @@ from tempfile import mkdtemp
 from time import monotonic
 
 from .framing import read_bounded_file
-from .isolated_verify import IsolatedVerifier
+from .isolated_verify import IsolatedVerifier, _read_token
 from .problem import (
     COORDINATE_SCALE, MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, ContractError, Pose, Problem, empty_output, parse,
     parse_output, serialize,
 )
 from .runner import run_invocation
-from .v05_external import _event, _json
+from .v05_external import _event, _isolated_python, _json
+from .verifier import VerifyResult
 
 SOURCE = Path(__file__).with_name("cpp") / "sota_solver.cpp"
 ENGINE = "team-native"
 MEMORY_BYTES = 768 << 20
 GLS_MODES = ("legacy", "metr", "sparrow")
 SWAP_MODES = ("random", "smart")
+VERIFIERS = ("reference", "hybrid", "hybrid-fit")
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,6 +146,26 @@ class _NativeContext:
     cleanup_confirmed: bool
 
 
+def _resolve_verifier(verifier: str, native_library) -> tuple[Path | None, str | None]:
+    if verifier not in VERIFIERS:
+        raise ValueError(f"invalid verifier: {verifier!r}")
+    if verifier == "reference":
+        return None, None
+    if native_library is None:
+        raise ValueError(f"verifier {verifier!r} requires native_library")
+    try:
+        lib_path = Path(native_library).resolve(strict=True)
+    except OSError as exc:
+        raise ValueError(f"native_library not found: {native_library}") from exc
+    if not lib_path.is_file():
+        raise ValueError(f"native_library is not a file: {lib_path}")
+    digest = sha256()
+    with lib_path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return lib_path, digest.hexdigest()
+
+
 def _invoke_native(
     problem_path,
     *,
@@ -158,6 +180,7 @@ def _invoke_native(
     seed_raw,
     max_k,
     emit_events: bool,
+    verifier: str = "reference",
 ) -> _NativeContext:
     if (not math.isfinite(deadline) or type(threads) is not int or not 1 <= threads <= 64
             or type(memory_bytes) is not int or memory_bytes <= 0):
@@ -191,7 +214,7 @@ def _invoke_native(
         return _NativeContext(problem, work, reference_input, stdout, fallback, receipt_path, seed_n, 0.0,
                               "budget_exhausted", True)
     emit_reserve = min(0.1, 0.04 * total)
-    reserve_cap = 16.0 if total >= 40.0 else 8.0
+    reserve_cap = 4.0 if verifier != "reference" else (16.0 if total >= 40.0 else 8.0)
     reserve = min(reserve_cap, max(1.5, 0.40 * total), 0.60 * total)
     native_cutoff = deadline - reserve - emit_reserve
     lease = native_cutoff - monotonic()
@@ -278,6 +301,65 @@ def run_proposal(
     return ProposalResult(None, 0, "no_proposal", ctx.receipt_path, True)
 
 
+def _verify_hybrid(
+    ctx: _NativeContext,
+    source_name: str,
+    raw: bytes,
+    *,
+    attempt: int,
+    cutoff: float,
+    memory_bytes: int,
+    verifier: str,
+    lib_path: Path,
+    lib_sha: str,
+) -> tuple[VerifyResult | None, bool]:
+    trial = ctx.work / f"verify-{attempt:04d}"
+    trial.mkdir()
+    candidate = trial / "candidate.json"
+    token_path = trial / "token.json"
+    candidate.write_bytes(raw)
+    remaining = cutoff - monotonic()
+    if remaining <= 0:
+        _event("proposal_rejected", action_id=1, source=source_name,
+               diagnostic="verifier deadline passed before spawn", at=monotonic())
+        return None, True
+    argv = [
+        *_isolated_python(Path(sys.executable), "v063_verify_worker", "main"),
+        str(ctx.reference_input),
+        str(candidate),
+        "--variant", verifier,
+        "--native-library", str(lib_path),
+        "--native-library-sha256", lib_sha,
+    ]
+    try:
+        job = run_invocation(
+            argv,
+            cwd=trial,
+            stdout_path=token_path,
+            stderr_path=trial / "verifier.stderr",
+            wall_seconds=remaining,
+            job_memory_limit_bytes=memory_bytes,
+        )
+    except OSError as exc:
+        _event("proposal_rejected", action_id=1, source=source_name, diagnostic=str(exc), at=monotonic())
+        return None, False
+    _json(trial / "invocation.json", {**asdict(job), "deadline_met": job.deadline_met})
+    if not job.cleanup_confirmed:
+        _event("proposal_rejected", action_id=1, source=source_name,
+               diagnostic="hybrid verifier cleanup unconfirmed", at=monotonic())
+        return None, False
+    if not job.deadline_met or job.status != "exited" or job.returncode != 0 or job.errors:
+        _event("proposal_rejected", action_id=1, source=source_name,
+               diagnostic=f"hybrid verifier failed: status={job.status} rc={job.returncode}", at=monotonic())
+        return None, True
+    try:
+        token = _read_token(token_path)
+    except (OSError, ContractError) as exc:
+        _event("proposal_rejected", action_id=1, source=source_name, diagnostic=str(exc), at=monotonic())
+        return None, True
+    return token, True
+
+
 def search(
     problem_path,
     *,
@@ -291,19 +373,23 @@ def search(
     swap_mode="random",
     seed_raw=None,
     max_k=None,
-):
+    verifier="reference",
+    native_library=None,
+) -> SearchResult:
     """Use the checked Windows Job supervisor for search and independent final verification."""
+    lib_path, lib_sha = _resolve_verifier(verifier, native_library)
     empty = SearchResult(empty_output(), 0, None, True)
     ctx = _invoke_native(
         problem_path, backend_path=backend_path, work_dir=work_dir, seed=seed, deadline=deadline,
         threads=threads, memory_bytes=memory_bytes, gls_mode=gls_mode, swap_mode=swap_mode,
-        seed_raw=seed_raw, max_k=max_k, emit_events=True,
+        seed_raw=seed_raw, max_k=max_k, emit_events=True, verifier=verifier,
     )
     if ctx.outcome is not None:
         return SearchResult(empty.raw, 0, None, ctx.cleanup_confirmed)
 
     verify_until = deadline - ctx.emit_reserve
-    verify = IsolatedVerifier(ctx.reference_input, ctx.work, memory_bytes)
+    verify = IsolatedVerifier(ctx.reference_input, ctx.work, memory_bytes) if verifier == "reference" else None
+    attempt = 1
     for candidate in (ctx.stdout, ctx.fallback):
         if not candidate.is_file() or verify_until - monotonic() <= 0.1:
             continue
@@ -318,21 +404,33 @@ def search(
         remaining = cutoff - monotonic()
         if candidate == ctx.stdout and ctx.fallback.is_file() and remaining > 2.5:
             cutoff -= min(0.8, remaining * 0.20)
-        attempt = verify._next
-        try:
-            token = verify(ctx.problem, raw, MAX_OUTPUT_BYTES, cutoff)
-        except (OSError, ContractError) as exc:
-            receipt = ctx.work / f"verify-{attempt:04d}" / "invocation.json"
+        if verify is not None:
+            attempt = verify._next
             try:
-                clean = json.loads(read_bounded_file(receipt, 1 << 16))["cleanup_confirmed"] is True
-            except (OSError, ValueError, KeyError):
-                clean = False
-            _event("proposal_rejected", action_id=1, source=candidate.name, diagnostic=str(exc), at=monotonic())
+                token = verify(ctx.problem, raw, MAX_OUTPUT_BYTES, cutoff)
+            except (OSError, ContractError) as exc:
+                receipt = ctx.work / f"verify-{attempt:04d}" / "invocation.json"
+                try:
+                    clean = json.loads(read_bounded_file(receipt, 1 << 16))["cleanup_confirmed"] is True
+                except (OSError, ValueError, KeyError):
+                    clean = False
+                _event("proposal_rejected", action_id=1, source=candidate.name, diagnostic=str(exc), at=monotonic())
+                if not clean:
+                    return SearchResult(empty.raw, 0, None, False)
+                continue
+        else:
+            token, clean = _verify_hybrid(
+                ctx, candidate.name, raw, attempt=attempt, cutoff=cutoff, memory_bytes=memory_bytes,
+                verifier=verifier, lib_path=lib_path, lib_sha=lib_sha,
+            )
+            attempt += 1
             if not clean:
                 return SearchResult(empty.raw, 0, None, False)
-            continue
+            if token is None:
+                continue
         verified_at = monotonic()
-        if (token.verdict == "VALID" and token.n == n and token.n > ctx.seed_n
+        if (token.problem_digest == ctx.problem.problem_digest and token.verdict == "VALID"
+                and token.n == n and token.n > ctx.seed_n
                 and token.byte_sha256 == sha256(raw).hexdigest() and verified_at < cutoff):
             _event("action_outcome", action_id=1, engine=ENGINE, outcome="verified", gain=n, at=verified_at)
             return SearchResult(raw, n, verified_at, True)
@@ -356,15 +454,20 @@ def main(argv=None):
     cli.add_argument("--swap-mode", choices=SWAP_MODES, default="random")
     cli.add_argument("--seed-output", type=Path, default=None)
     cli.add_argument("--max-k", type=int, default=None)
+    cli.add_argument("--verifier", choices=VERIFIERS, default="reference")
+    cli.add_argument("--native-library", type=Path, default=None)
     args = cli.parse_args(argv)
     if not math.isfinite(args.seconds) or args.seconds <= 0 or args.anytime != bool(args.engine):
         cli.error("positive finite seconds and paired --anytime/--engine are required")
+    if args.verifier != "reference" and args.native_library is None:
+        cli.error("--verifier hybrid/hybrid-fit requires --native-library")
     try:
         seed_raw = read_bounded_file(args.seed_output, MAX_OUTPUT_BYTES) if args.seed_output is not None else None
         result = search(
             args.input, backend_path=args.backend_path, work_dir=args.work_dir, seed=args.seed,
             deadline=started + args.seconds, threads=args.threads, gls_mode=args.gls_mode,
             swap_mode=args.swap_mode, seed_raw=seed_raw, max_k=args.max_k,
+            verifier=args.verifier, native_library=args.native_library,
         )
     except (OSError, ValueError) as exc:
         cli.error(str(exc))

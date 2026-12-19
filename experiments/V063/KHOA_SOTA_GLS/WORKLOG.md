@@ -94,3 +94,23 @@
     - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py tests/r07/test_v063_hybrid.py` → `26 passed in 5.95s` (`15` trong `test_sota_native.py`, `11` trong `test_v063_hybrid.py`).
   - Lệnh (không đặt `AGN_TEAM_NATIVE_EXE`):
     - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py` → `9 passed, 6 skipped in 0.94s`.
+
+---
+
+## Mốc 4 — 2026-12-19 · Task 4: Python `sota_native.py` — Tích hợp Verifier `hybrid` / `hybrid-fit`
+
+- **Thay đổi triển khai:**
+  - `src/adagraph_nest/r07/sota_native.py`:
+    - Thêm `VERIFIERS = ("reference", "hybrid", "hybrid-fit")` và helper `_resolve_verifier(verifier, native_library)` kiểm tra trước khi chạy Job native: từ chối `verifier` lạ, thiếu `native_library`, hoặc đường dẫn không phải file bằng `ValueError`, và tính SHA-256 của thư viện.
+    - Cập nhật `_invoke_native(..., verifier="reference")`: khi `verifier != "reference"`, giới hạn `reserve_cap = 4.0` (thay vì `8.0`/`16.0`) để dành thêm thời gian tìm kiếm cho `sota_solver`.
+    - Thêm `_verify_hybrid(...)` ghi `candidate.json` vào `verify-XXXX`, gọi `v063_verify_worker` qua `_isolated_python` với `--variant`, `--native-library`, `--native-library-sha256` trong Windows Job (`run_invocation`), lưu `invocation.json`, fail-closed (`cleanup_confirmed=False`) nếu cleanup không xác nhận hoặc `run_invocation` gặp `OSError`, và từ chối timeout / non-zero exit / lỗi runner / token sai `problem_digest`, `verdict != "VALID"`, `n <= seed_n`, `byte_sha256`, hoặc quá `cutoff`. Giữ nguyên đường dẫn `IsolatedVerifier` cho `verifier="reference"`.
+    - Cập nhật `search(..., verifier="reference", native_library=None)` và CLI `main()` thêm `--verifier` và `--native-library` (bắt buộc `--native-library` khi `--verifier != reference`).
+  - `tests/r07/test_sota_native.py`: bổ sung 5 unit tests (7 test cases có parametrize): `test_search_rejects_hybrid_verifier_without_library`, `test_search_uses_v063_verify_worker_for_hybrid_fit`, `test_search_hybrid_verifier_unconfirmed_cleanup_fails_closed`, `test_search_hybrid_verifier_rejects_timeout_nonzero_and_malformed_token` (`timeout`, `nonzero`, `malformed_token`), `test_main_forwards_verifier_and_native_library`.
+- **TDD RED:**
+  - Lệnh: `$env:PYTEST_DEBUG_TEMPROOT = "$env:TEMP\agn-pytest-tmp"; .\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py -k "hybrid or verifier"`
+  - Kết quả: `7 failed, 2 passed, 13 deselected in 1.02s` (`TypeError: search() got an unexpected keyword argument 'verifier'` và `unrecognized arguments: --verifier hybrid-fit --native-library ...`).
+- **TDD GREEN & Regression:**
+  - Lệnh (có `AGN_TEAM_NATIVE_EXE="$env:TEMP\agn-khoa-build\sota_solver.exe"`):
+    - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py tests/r07/test_v063_verify_worker.py tests/r07/test_v063_hybrid.py` → `51 passed, 2 skipped in 7.77s` (`22 passed` trong `test_sota_native.py`, `18 passed, 2 skipped` trong `test_v063_verify_worker.py` do chưa đặt `AGN_V062_TEST_LIBRARY`, `11 passed` trong `test_v063_hybrid.py`).
+  - Lệnh (không đặt `AGN_TEAM_NATIVE_EXE`):
+    - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py` → `16 passed, 6 skipped in 1.47s`.

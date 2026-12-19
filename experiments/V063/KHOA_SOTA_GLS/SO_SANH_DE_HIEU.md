@@ -20,19 +20,22 @@ Tài liệu này tóm tắt kết quả sau khi nâng cấp `sota_solver.cpp` (G
 | Phiên bản | Hợp lệ | Tổng số bộ | Chênh so với bản cũ | Vải dư (`m²`) | Tiết kiệm vải | Thắng / Hòa / Thua vs cũ |
 |---|---:|---:|---:|---:|---:|---:|
 | **Bản cũ (`v0.6.3 base`)** | 20/20 | 347 | — | `47.17` | — | — |
-| **Bản v2: `sparrow + random` (`legacy` move)** *(Tốt nhất & mặc định hiện tại)* | **20/20** | **350** | **+3 bộ** | **`46.32`** | **-0.86 m² (-1.82%)** | **3 thắng / 17 hòa / 0 thua** |
+| **Bản v4: `sparrow + random + fast` (`cutoff` + `strip 350ms` + `micro-polish`)** *(Tốt nhất & mặc định hiện tại)* | **20/20** | **351** | **+4 bộ** | **`45.80`** | **-1.37 m² (-2.91%)** | **4 thắng / 16 hòa / 0 thua** |
+| Bản v2: `sparrow + random` (`legacy` move) | 20/20 | 350 | +3 bộ | `46.32` | -0.86 m² (-1.82%) | 3 thắng / 17 hòa / 0 thua |
 | Bản v2: `sparrow + smart` (`legacy` move) | 20/20 | 347 | +0 bộ | `47.02` | -0.15 m² (-0.32%) | 1 thắng / 18 hòa / 1 thua |
 | Bản v3 (thử nghiệm): `fits + sparrow + random` *(Thụt lùi — đã gỡ mặc định)* | 20/20 | 344 | -3 bộ | `48.72` | +1.55 m² (+3.29%) | 1 thắng / 15 hòa / 4 thua |
 | Bản v3 (thử nghiệm): `fits + metr + random` *(Thụt lùi — đã gỡ mặc định)* | 20/20 | 344 | -3 bộ | `48.12` | +0.95 m² (+2.01%) | 0 thắng / 17 hòa / 3 thua |
 
 ### Đứng ở đâu so với các bản dẫn đầu của cả team (trên cùng 20 đề `C2`)?
 
-| Thuật toán | Tổng số bộ | Vải dư (`m²`) | Khoảng cách so với `sparrow + random` |
+| Thuật toán | Tổng số bộ | Vải dư (`m²`) | Khoảng cách so với `sota_solver v4` |
 |---|---:|---:|---|
-| **`Parent hybrid-fit`** (`PackingSolver` + verifier C++ nhanh) | **369** | **`39.14`** | Đang hơn ta **19 bộ** (`7.18 m²`) |
-| `Cardinal-Direct A1` (`PackingSolver` + verifier Python) | 351 | `45.03` | Chỉ hơn ta **1 bộ** (`1.29 m²`) |
-| **`sota_solver` mới (`sparrow + random`)** *(100% C++20 team tự viết)* | **350** | **`46.32`** | — |
-| `sota_solver` cũ (`base`) | 347 | `47.17` | Kém ta **3 bộ** (`0.86 m²`) |
+| **`Parent hybrid-fit`** (`PackingSolver` + verifier C++ nhanh) | **369** | **`39.14`** | Hơn ta **18 bộ** (`6.66 m²`) · ta đã hòa **6/20 đề** |
+| `Cardinal-Direct A1` (`PackingSolver` + verifier Python) | 351 | `45.03` | **Bằng nhau 351 bộ** (hơn `0.77 m²` do cơ cấu đề) |
+| **`sota_solver v4` (`sparrow + random + fast`)** *(100% C++20 team tự viết)* | **351** | **`45.80`** | — |
+| `sota_solver` cũ (`base`) | 347 | `47.17` | Kém ta **4 bộ** (`1.37 m²`) |
+
+> **Tốc độ kiểm định C++ (`agn_v062_verifier.dll`):** Đã build thành công ngay trên máy này, đạt **20/20 (100%) khớp tuyệt đối** với verifier Python và rút tổng thời gian kiểm định 20 bài từ **`679.70s` → `158.58s`** (**nhanh hơn `4.29×`**). Xem lệnh chạy ghép `Parent hybrid-fit + team-warm` tại [RUN_HYBRID_FIT_TEAM_WARM.md](RUN_HYBRID_FIT_TEAM_WARM.md).
 
 ### 4 đề thay đổi rõ rệt trên 20 đề `C2` *(16 đề còn lại hòa tuyệt đối)*
 

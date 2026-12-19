@@ -352,3 +352,39 @@
 2. **Snapping theo AABB không khớp đa giác lõm/bất quy tắc:** Đặt mảnh bám cạnh hình chữ nhật bao (AABB) của hàng xóm thường để hở khoảng chết hoặc rơi vào chồng lấn, tốn 72 lần tính `cost()` mà ít mang lại vị trí khớp khít thật.
 3. **Cắt quá mạnh pha dựng ban đầu (`min(2.5s, 12%)` so với `min(6.0s, 30%)`):** Giảm số bộ khởi tạo `k` trước khi vào repair ở các đề nhiều mảnh (`set_000130`, `set_000592`).
 4. **Hành động kỷ luật ngay lập tức:** Đưa mặc định `--team-move-mode` trong `src/adagraph_nest/r07/v063_hybrid.py` về lại `"legacy"` (giữ `"fits"` chỉ như cờ thử nghiệm opt-in để tái lập kết quả âm). Kiểm thử lại `tests/r07/test_sota_native.py` + `tests/r07/test_v063_hybrid.py` → **`40 passed in 6.99s`**.
+
+---
+
+## Mốc 11 — 2026-12-19 · Kết hợp Hướng A (`agn_v062_verifier.dll`) + Hướng B (`sota_solver v4`: `cutoff` + `strip 350ms` + `micro-polish < 4.0`)
+
+- **Hướng A — Build & kiểm định `agn_v062_verifier.dll` tại chỗ:**
+  - Biên dịch `native/v062_verifier/verifier.cpp` với `C:\WinLibs\mingw64\bin\g++.exe -O3 -std=c++20 -shared -Wall -Wextra -Werror -static` → 0 warnings.
+  - `$env:TEMP\agn-khoa-build\agn_v062_verifier.dll` SHA-256: `982943724673089E281BCB3094AC50D54841142304F845061429702F34A284CD`.
+  - Test `pytest -q tests/r07/ -k "verifier or hybrid"` → **`92 passed, 33 skipped in 17.87s`**.
+  - Smoke test end-to-end `sota_native --verifier hybrid-fit --native-library agn_v062_verifier.dll` trên `set_000019.json` (`5s`) → `n=18`, `outcome=verified`, `cleanup_confirmed=true`, `exit=0`.
+  - Đóng gói hướng dẫn chạy ghép `Parent hybrid-fit + team-warm` tại `experiments/V063/KHOA_SOTA_GLS/RUN_HYBRID_FIT_TEAM_WARM.md`.
+
+- **Hướng B — Nâng cấp `sota_solver.cpp` v4 (tối ưu sạch không phình chi phí `cost()`):**
+  1. **Branch-and-bound `cutoff`** trong `Repair::cost(id, pose, ignore, cutoff)` và vòng quét xung đột `optimize()` (`cutoff = 1e-18`), dừng ngay `grid.query` khi tổng phạt đã `>= cutoff` (giữ nguyên `cutoff = inf` cho `anneal_trial` để bảo toàn SA).
+  2. **Micro-polish có điều kiện (`0 < score < 4.0`):** Chỉ chạy tối đa 8 bước dịch trục nhỏ (`1.2 mm`, `0.3 mm`, có `cutoff = score`) khi mảnh gần như hết chồng lấn (`< 2 mm`).
+  3. **Tăng ngân sách `strip compression`** từ `130ms → 350ms` trong `optimize()` để các đề nhiều bộ (`20–36` bộ) kịp dựng xong dải trước khi nén; đồng thời dọn 2 ghi chú nhỏ của reviewer ở v3 (`target_count` và reset `best_near_layout` khi thu hẹp `effective_length`).
+  - `src/adagraph_nest/r07/cpp/sota_solver.cpp` SHA-256: `DC780E87286F641210478EA3851D48474E578B54AD0958DC35E1233E02EE5CE1`
+  - `$env:TEMP\agn-khoa-build\sota_solver.exe` SHA-256: `6A7EF763CB1EB6BA0250C7F9120F0153C80F232D50B5D37854831E3F4759DDDB`
+  - Test `test_sota_native.py` + `test_v063_hybrid.py` → **`40 passed in 7.44s`**.
+
+### Kết quả đo đối chứng `sota_solver v4` + `agn_v062_verifier.dll` trên **20 đề chính thức `C2`** (`28.75s`, `seed = 306321`, `threads = 1`)
+
+- **Script & dữ liệu (ngoài Git):** `$env:TEMP\agn-khoa-build\run_c2_v4.py` · `$env:TEMP\agn-khoa-build\c2_v4_results.json`.
+
+| Cấu hình | Valid | Parity DLL | Tổng bộ | Tổng WA (`m²`) | W / T / L vs `base` | W / T / L vs `v2` | W / T / L vs `hist HF` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `base` (`v0.6.3` cũ) | 20/20 | — | 347 | `47.172753` | — | — | 0 / 4 / 16 |
+| `v2: sparrow+random` | 20/20 | — | 350 | `46.316462` | 3 / 17 / 0 | — | 0 / 4 / 16 |
+| **`v4: sparrow+random+fast`** *(Kỷ lục mới)* | **20/20** | **20/20 (100%)** | **351 (+4)** | **`45.800716` (-1.37)** | **4 / 16 / 0** | **2 / 17 / 1** | **0 / 6 / 14** |
+| *Ref lịch sử `hist: cardinal-direct A1`* | *20/20* | — | *351* | *`45.028836`* | — | — | — |
+| *Ref lịch sử `hist: parent-hybrid-fit`* | *20/20* | — | *369* | *`39.140747`* | — | — | — |
+
+- **Điểm nổi bật:**
+  - **Thắng 2 đề lớn trước `v2` và bắt kịp `Parent hybrid-fit`:** `set_000019.json` (`19 → 20` bộ, WA `2.257495 → 1.902627`), `set_000205.json` (`18 → 19` bộ, WA `2.326492 → 1.955742`); nâng số đề hòa `Parent hybrid-fit` từ `4/20 → 6/20` và **bằng tổng số bộ `Cardinal-Direct A1` (`351` bộ)**.
+  - **1 đề dao động nhẹ so với `v2`:** `set_000130.json` (`34 → 33` bộ, vẫn hòa `base`).
+  - **Tốc độ kiểm định thực tế của `agn_v062_verifier.dll` trên 20 bài `C2`:** tổng **`158.58s`** so với **`679.70s`** của `verify_bytes` Python (**nhanh hơn `4.29×`**, đạt **20/20 parity tuyệt đối**; các bài lớn nhanh tới `16.1×`–`20.2×`).

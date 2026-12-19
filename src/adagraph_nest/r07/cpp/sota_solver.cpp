@@ -1109,15 +1109,18 @@ public:
         });
     }
 
-    double cost(int id, const Placement& pose, int ignore = -1) {
+    double cost(int id, const Placement& pose, int ignore = -1,
+                double cutoff = std::numeric_limits<double>::infinity()) {
         const Box b = pose.box();
         double result = wall_penalty(b,length,p.width);
+        if (result >= cutoff) return result;
         grid.query(b,gap,[&](int j) {
             if (j == id || j == ignore) return true;
             double penalty = pair_penalty_boxes(pose,b,layout[j],boxes[j]);
             if (penalty > 0) {
                 const auto found = weights.find(pair_key(id,j));
                 result += penalty * (found == weights.end() ? 1.0 : found->second);
+                if (result >= cutoff) return false;
             }
             return true;
         });
@@ -1246,7 +1249,7 @@ public:
             }
             Placement test = at(type,shape,x,y);
             clamp_to_sheet(test,length,p.width);
-            double energy = cost(id,test);
+            double energy = cost(id,test,-1,score);
             if (energy < score) {
                 best = std::move(test);
                 score = energy;
@@ -1270,7 +1273,7 @@ public:
         std::sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) {
             return a.first > b.first;
         });
-        const int target_count = std::min<int>(int(ranked.size()), std::min(6, std::max(3, int(ranked.size()))));
+        const int target_count = std::min<int>(6, int(ranked.size()));
         std::vector<int> selected;
         selected.reserve(target_count + 2);
         auto already_selected = [&](int id) {
@@ -1342,7 +1345,7 @@ public:
             Placement test = layout[id];
             test.anchor = test.anchor+push*factor;
             clamp_to_sheet(test,length,p.width);
-            double energy = cost(id,test);
+            double energy = cost(id,test,-1,score);
             if (energy < score) {
                 best = std::move(test);
                 score = energy;
@@ -1534,7 +1537,7 @@ public:
                     test.anchor = test.anchor+Point{uniform(rng,-step,step),uniform(rng,-step,step)};
                 }
                 clamp_to_sheet(test,length,p.width);
-                double energy = cost(id,test);
+                double energy = (trial == anneal_trial) ? cost(id,test) : cost(id,test,-1,score);
                 if (energy < score) {
                     best = std::move(test);
                     score = energy;
@@ -1543,6 +1546,24 @@ public:
                            uniform(rng,0,1) < std::exp((current-energy)/temperature)) {
                     annealed = std::move(test);
                     accept_uphill = true;
+                }
+            }
+            if (score > 0 && score < 4.0 && Clock::now() < end) {
+                for (double step : {1.2, 0.3}) {
+                    if (score == 0 || Clock::now() >= end) break;
+                    const std::array<Point, 4> dirs{{{step, 0.0}, {-step, 0.0}, {0.0, step}, {0.0, -step}}};
+                    for (Point d : dirs) {
+                        if (Clock::now() >= end) break;
+                        Placement test = best;
+                        test.anchor = test.anchor + d;
+                        clamp_to_sheet(test, length, p.width);
+                        double energy = cost(id, test, -1, score);
+                        if (energy < score) {
+                            best = std::move(test);
+                            score = energy;
+                            if (score == 0) break;
+                        }
+                    }
                 }
             }
         }
@@ -1686,7 +1707,7 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
         // restarts. Other restarts insert the missing kit into the incumbent.
         if (mode % 3 == 1 && k < 100) {
             double strip_length = p.length*(1.05+0.05*(mode%4));
-            auto strip_end = std::min(end,Clock::now()+std::chrono::milliseconds(130));
+            auto strip_end = std::min(end,Clock::now()+std::chrono::milliseconds(350));
             Builder strip(p,strip_length,strip_end,mode);
             if (add_kits(strip,p,types,k,mode,&incumbent.kits)) {
                 width_factor = std::max(1.0, (strip.span+wall)/p.length);
@@ -1719,7 +1740,7 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
             std::vector<int> conflicts;
             double unweighted_energy = 0.0;
             for (int i = 0; i < int(repair.layout.size()) && Clock::now() < end && incumbent.kits < k; ++i) {
-                if (repair.cost(i,repair.layout[i]) > 0) {
+                if (repair.cost(i,repair.layout[i],-1,1e-18) > 0) {
                     conflicts.push_back(i);
                     if (options.move == MoveMode::Fits)
                         unweighted_energy += repair.unweighted_cost(i);
@@ -1735,6 +1756,8 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
                 }
                 effective_length = std::max(p.length, effective_length*0.992);
                 repair.compress(effective_length);
+                best_near_energy = std::numeric_limits<double>::infinity();
+                best_near_layout.clear();
                 continue;
             }
             if (options.move == MoveMode::Fits && unweighted_energy < best_near_energy) {
@@ -1776,6 +1799,8 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
                     repair.compress(effective_length/0.998);
                 }
                 repair.compress(effective_length);
+                best_near_energy = std::numeric_limits<double>::infinity();
+                best_near_layout.clear();
             }
         }
     }

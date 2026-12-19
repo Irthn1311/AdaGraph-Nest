@@ -1,5 +1,18 @@
 # ADA-DO-03 · A3–A4 · Sổ sự cố ban đầu
 
+## Quan sát mới đã đối chiếu
+
+| Hiện tượng | Bằng chứng và xử lý |
+|---|---|
+| Source recheck lấn lease ở C1 | 137/390 lượt giữ incumbent do không còn đủ 16 giây cho action. Phép thử bổ sung dùng exact-byte token từ archive đã kiểm độc lập và bảo toàn cùng lease. Chế độ này chỉ có trong conditioned replay. |
+| Import strict đã qua nhưng graph không đủ | Replay ba bố cục cũ có 12/12 lượt qua import và 0/12 proposal `k+1` qua oracle. Phân tách 8 graph deadline và 4 pool có quota thiếu hoặc duyệt hết. C1 nguồn sớm có 0/8 D4 gain ngay ở những ca direct đạt 8/8. |
+| Warm quá sớm | C2 warm continuation kém A1 7 kit và WA cao hơn 2,122622 m². Các biến thể warm có trigger ngắn hòa A1 về điểm. C3 giữ phép so ngưỡng stagnation và native admission để xác định giá trị action dài hơn. |
+| Verifier cutoff vẫn có witness đúng | C2 admission có 26 cutoff record đã lưu, quy về 9 cặp byte khác nhau. Hậu kiểm xác nhận cả 9 đúng quota. Các lượt giữ credit theo deadline đã đóng. |
+| Chỉ admit cuối lượt ở `team-native` | C2 có một commit cuối trên mỗi ca dù native tìm kiếm cả lượt. Thời gian bám incumbent trong trace vì vậy không đo được plateau bên trong kernel. C4 dùng một block có cùng ngân sách và oracle để kiểm lại điểm. |
+| Admission Job hết lease khi đã có token | C3 run 92, `set_000495.json`, seed 306333, parent hybrid-fit. Action 4 sinh proposal 12 bộ sau khi Job native kết thúc sạch. Admission ghi `timed_out` và Job chưa xác nhận drain khi hết hạn. Coordinator giữ stdout 10 bộ cuối đã admit và trả mã 2. Harness xác nhận dọn cây tiến trình ngoài rồi chấm lượt `nonzero_exit`, WA 9 m². |
+
+Replay chẩn đoán của run 92 dùng Python reference trên cùng byte và khớp toàn bộ token hybrid, gồm `VALID`, 12 bộ, exact WA và hai digest. Token sẵn có trong archive xác nhận hình học. Commit còn đòi hỏi Job dọn xong trong lease. Lượt gốc giữ nguyên trạng thái và điểm phạt. [Receipt đã lược bỏ dữ liệu riêng](EXPERIMENT_LEDGER/c3-run92-diagnostic.json) · [Quy tắc admission](NATIVE_VERIFIER_INTEGRATION.md)
+
 Các hàng dưới đây ghi quan sát A1/A2, phạm vi và tín hiệu cần có để đóng từng sự cố trong C0–C5. Một proposal chỉ tăng incumbent khi đủ quota, exact bytes có token VALID đúng problem và commit trước deadline. Lượt terminal thất bại chịu WA 9 m². Empty VALID được ghi riêng với 0 bộ. [Contract thử nghiệm](../../../docs/07_EXPERIMENT_GUIDE.md) · [Sổ A2](../../V062/A2/FAILURE_MODE_REGISTER.md)
 
 | Hiện tượng | Bằng chứng để tái lập | Hành động A3/A4 và tiêu chí ghi nhận |

@@ -1,0 +1,1030 @@
+{
+  "phases": {
+    "c0-native": {
+      "affinity_masks": [
+        1,
+        4,
+        16,
+        64
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "cardinal-direct",
+          "options": {
+            "engine": "packing-v061-factorial",
+            "native-engine": "direct",
+            "rotation": "cardinal"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "adapter-reference",
+          "options": {
+            "admission": "adapter",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "reference"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "adapter-hybrid",
+          "options": {
+            "admission": "adapter",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-reference",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "reference"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-hybrid",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid"
+          },
+          "profile_admission": true
+        }
+      ],
+      "cases": [
+        "set_000359.json",
+        "set_000592.json",
+        "set_000755.json",
+        "set_000855.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 306312,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 12,
+      "profile": "throughput",
+      "recheck_seconds": 24,
+      "seeds": [
+        306301
+      ],
+      "solver_seconds": 10.75,
+      "source_commit": "e526e02a08ad05c052c46888e674da51e1b2cf36"
+    },
+    "c0-reference": {
+      "affinity_masks": [
+        1,
+        4,
+        16,
+        64
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "cardinal-direct",
+          "options": {
+            "engine": "packing-v061-factorial",
+            "native-engine": "direct",
+            "rotation": "cardinal"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "adapter-reference",
+          "options": {
+            "admission": "adapter",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "reference"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-reference",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "reference"
+          },
+          "profile_admission": false
+        }
+      ],
+      "cases": [
+        "set_000326.json",
+        "set_000592.json",
+        "set_000755.json",
+        "set_000855.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 306312,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 12,
+      "profile": "throughput",
+      "recheck_seconds": 24,
+      "seeds": [
+        306301
+      ],
+      "solver_seconds": 10.75,
+      "source_commit": "0fd901816b840352bc2c9cd066539a8fb9666247"
+    },
+    "c1-archived-e": {
+      "affinity_masks": [
+        4096,
+        8192
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "direct",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "direct"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "widen",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "widen"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "cold",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "cold"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "full",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "full"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "selective",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "selective"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "destroy",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "destroy"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "perturbed",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "perturbed"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "restart",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "restart"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "persistent",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "persistent"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "blockers",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "blockers"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "D4",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "D4"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "D5",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "D5"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": true,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "D6",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "D6"
+          },
+          "profile_admission": false
+        }
+      ],
+      "cases": [
+        "set_000036.json",
+        "set_000205.json",
+        "set_000326.json",
+        "set_000409.json",
+        "set_000755.json",
+        "set_000359.json",
+        "set_000382.json",
+        "set_000726.json"
+      ],
+      "cpu_class": "efficiency",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 306324,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 24,
+      "profile": "throughput",
+      "recheck_seconds": 24,
+      "seeds": [
+        306311,
+        306313
+      ],
+      "solver_seconds": 22.75,
+      "source_commit": "ba2670e3a0fcabfa659aff3fbcc4597d56a3a9ef"
+    },
+    "c1-conditioned": {
+      "affinity_masks": [
+        1,
+        4,
+        16,
+        64,
+        256,
+        1024
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "direct",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "direct"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "widen",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "widen"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "cold",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "cold"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "full",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "full"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "selective",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "selective"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "destroy",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "destroy"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "perturbed",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "perturbed"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "restart",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "restart"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "persistent",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "persistent"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "blockers",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "blockers"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "D4",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "D4"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "D5",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "D5"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "D6",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "D6"
+          },
+          "profile_admission": false
+        }
+      ],
+      "cases": [
+        "set_000036.json",
+        "set_000205.json",
+        "set_000326.json",
+        "set_000359.json",
+        "set_000382.json",
+        "set_000409.json",
+        "set_000498.json",
+        "set_000545.json",
+        "set_000583.json",
+        "set_000592.json",
+        "set_000726.json",
+        "set_000755.json",
+        "set_000782.json",
+        "set_000855.json",
+        "set_000915.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 306324,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 24,
+      "profile": "throughput",
+      "recheck_seconds": 24,
+      "seeds": [
+        306311,
+        306313
+      ],
+      "solver_seconds": 22.75,
+      "source_commit": "a1f2f1fa2d8ef84e055d9da413e61f59f13caade"
+    },
+    "c1-early-e": {
+      "affinity_masks": [
+        4096
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "direct",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "direct"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "cold",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "cold"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "persistent",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "persistent"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "D4",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "D4"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "D6",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "D6"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "blockers",
+          "options": {
+            "engine": "packing-v063",
+            "operator": "blockers"
+          },
+          "profile_admission": false
+        }
+      ],
+      "cases": [
+        "set_000326.json",
+        "set_000592.json",
+        "set_000755.json",
+        "set_000855.json"
+      ],
+      "cpu_class": "efficiency",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 306324,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 24,
+      "profile": "controlled",
+      "recheck_seconds": 24,
+      "seeds": [
+        306311,
+        306313
+      ],
+      "solver_seconds": 22.75,
+      "source_commit": "fd7e35559bb4d491ddaaa979665d37007ea2a515"
+    },
+    "c2-admission": {
+      "affinity_masks": [
+        1,
+        4,
+        16,
+        64,
+        256,
+        1024
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "cardinal-direct",
+          "options": {
+            "engine": "packing-v061-factorial",
+            "native-engine": "direct",
+            "rotation": "cardinal"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "adapter-reference",
+          "options": {
+            "admission": "adapter",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "reference"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "adapter-hybrid",
+          "options": {
+            "admission": "adapter",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-reference",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "reference"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-hybrid",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid"
+          },
+          "profile_admission": true
+        }
+      ],
+      "cases": [
+        "set_000019.json",
+        "set_000042.json",
+        "set_000076.json",
+        "set_000092.json",
+        "set_000130.json",
+        "set_000157.json",
+        "set_000205.json",
+        "set_000232.json",
+        "set_000234.json",
+        "set_000241.json",
+        "set_000266.json",
+        "set_000326.json",
+        "set_000415.json",
+        "set_000545.json",
+        "set_000583.json",
+        "set_000592.json",
+        "set_000593.json",
+        "set_000672.json",
+        "set_000682.json",
+        "set_000782.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 306330,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 30,
+      "profile": "throughput",
+      "recheck_seconds": 24,
+      "seeds": [
+        306321
+      ],
+      "solver_seconds": 28.75,
+      "source_commit": "e526e02a08ad05c052c46888e674da51e1b2cf36"
+    },
+    "c2-components": {
+      "affinity_masks": [
+        1,
+        4,
+        16,
+        64,
+        256,
+        1024
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "cardinal-direct",
+          "options": {
+            "engine": "packing-v061-factorial",
+            "native-engine": "direct",
+            "rotation": "cardinal"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-reference",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "reference"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-hybrid",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-hybrid-fit",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid-fit"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "warm-continuation",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "warm",
+            "verifier": "reference"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "warm-early",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "miss-trigger": "1",
+            "policy": "stagnation-warm",
+            "time-trigger": "8",
+            "verifier": "reference"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "warm-stagnation",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "stagnation-warm",
+            "verifier": "reference"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "warm-blockers",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "stagnation-warm",
+            "verifier": "reference",
+            "warm-operator": "blockers"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "warm-hybrid",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "stagnation-warm",
+            "verifier": "hybrid-fit"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "repair-stagnation",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "repair",
+            "verifier": "reference"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "hybrid-composition",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "hybrid",
+            "verifier": "hybrid-fit"
+          },
+          "profile_admission": true
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "sota_solver.exe": "514908ed71c751618961be5b9837c0deef16643ef835bf48ce945ecbdb1ff16e"
+          },
+          "id": "team-native",
+          "options": {
+            "engine": "team-native",
+            "threads": "1"
+          },
+          "profile_admission": false
+        }
+      ],
+      "cases": [
+        "set_000019.json",
+        "set_000042.json",
+        "set_000076.json",
+        "set_000092.json",
+        "set_000130.json",
+        "set_000157.json",
+        "set_000205.json",
+        "set_000232.json",
+        "set_000234.json",
+        "set_000241.json",
+        "set_000266.json",
+        "set_000326.json",
+        "set_000415.json",
+        "set_000545.json",
+        "set_000583.json",
+        "set_000592.json",
+        "set_000593.json",
+        "set_000672.json",
+        "set_000682.json",
+        "set_000782.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 306330,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 30,
+      "profile": "throughput",
+      "recheck_seconds": 24,
+      "seeds": [
+        306321
+      ],
+      "solver_seconds": 28.75,
+      "source_commit": "fd7e35559bb4d491ddaaa979665d37007ea2a515"
+    }
+  },
+  "version": 1
+}

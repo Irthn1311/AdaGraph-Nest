@@ -6,9 +6,9 @@
 
 1. Parent giữ byte nguyên gốc, số bộ, thời gian xác minh và token của incumbent. Một proposal có đúng quota đích, token ràng buộc problem digest và digest của chính byte đó, tiến trình dọn xong, và vẫn còn lease mới được thay incumbent.
 2. Cardinal-Direct có hai đường admission. `adapter` giữ verifier subprocess của adapter. `parent` yêu cầu adapter trả proposal, sau đó parent triệu hồi một verifier subprocess riêng. Cả hai cùng dùng native release đã khóa và cùng công thức dự phòng native ban đầu. Kết quả cục bộ của adapter và readback ở parent có thể khác ở sát cutoff, nên mỗi vị trí admission có arm reference riêng.
-3. Warm lấy layout đã admit và dùng C++ mutable seed. Worker chỉ chiếu ra proposal sau khi Job của native backend đã dọn xong. Parent kiểm định proposal theo cùng cơ chế với Cardinal-Direct. Cache warm giữ mô tả nguồn trong cùng phiên theo identity của layout; separator persistent thuộc các slice cùng một target ở một native action.
+3. Warm lấy layout đã admit và dùng C++ mutable seed. Worker chỉ chiếu ra proposal sau khi Job của native backend đã dọn xong. Parent kiểm định proposal theo cùng cơ chế với Cardinal-Direct. Cache warm giữ mô tả nguồn theo identity của layout. Separator persistent thuộc các slice cùng một target ở một native action.
 4. D4/D5/D6 nhận bản sao nguồn dưới một Job có deadline riêng. Bố cục đã sửa hoặc trim chỉ là trạng thái tìm kiếm. Đích `k+1` chỉ có điểm khi tạo đủ quota, kiểm định và được parent admit. Các trạng thái cặp đồ thị thuộc pool hữu hạn.
-5. Scheduler tính mọi chi phí khi chạy anytime trong cùng ngân sách. Benchmark staging, hợp đồng đầu ra, trace, oracle external recheck và penalty do harness R0 giữ. Bộ điều phối mặc định dùng Python reference; hybrid được chọn tường minh trong manifest nghiên cứu.
+5. Scheduler tính mọi chi phí khi chạy anytime trong cùng ngân sách. Benchmark staging, hợp đồng đầu ra, trace, oracle external recheck và penalty do harness R0 giữ. Bộ điều phối mặc định dùng Python reference. Manifest nghiên cứu chọn hybrid khi cần.
 
 ```mermaid
 flowchart LR

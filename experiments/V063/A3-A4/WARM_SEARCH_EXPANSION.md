@@ -16,6 +16,8 @@ Thử nghiệm conditioned dùng chung một witness đã được kiểm địn
 
 Trong C1 tính thời gian kiểm lại nguồn, cả cold, restart và persistent đều đạt hai lần tăng `k+1` trên `set_000855.json`. Persistent dùng từ hai slice ở 18 action và restart ở 17 action. Full có 14 timeout native trong 20 action đã chạy, còn persistent có 18 no-proposal và hai gain. Kết quả thể hiện lợi ích về tiến trình thực hiện slice. Mức WA cuối trong panel này hòa giữa các biến thể warm. [Cửa sổ và số action thực tế](COMPONENT_ABLATION.md)
 
+Panel bổ sung dùng token archive chạy đủ 16 action mỗi arm. Persistent, restart, full và các biến thể selective, perturbed, destroy, blockers đều đạt 2/16, cùng hai seed của `set_000755.json` mà direct và cold cũng đạt. Persistent có một native timeout và 13 lượt thiếu proposal. Full, selective, perturbed, destroy và blockers có 14 native timeout mỗi arm. Điểm cuối giống nhau trên tám nguồn thử dù các arm trả về theo những đường khác nhau. [Ablation cùng nguồn](COMPONENT_ABLATION.md)
+
 ## Hành vi đã kiểm chứng
 
 Trên fixture góc hỗn hợp, blocker loại một pose, preinsert một pose và giữ hai pose nguồn lúc khởi tạo. Proposal đủ hai kit qua R0.7. Chế độ `source-plus-cardinal` giữ góc nguồn và bổ sung bốn hướng cardinal. Trong fixture ba slice với hai hình chữ nhật rộng, restart tạo ba separator, persistent tạo một separator và không khởi tạo lại ở slice hai và ba. Cả hai hết tìm kiếm trong giới hạn và không sinh nghiệm mới. Những fixture này xác minh adapter và lifetime.

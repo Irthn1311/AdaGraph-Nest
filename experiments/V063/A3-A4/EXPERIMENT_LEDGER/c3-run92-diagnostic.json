@@ -1,0 +1,35 @@
+{
+  "action": {
+    "id": 4,
+    "native_cleanup_confirmed": true,
+    "native_status": "exited",
+    "outcome": "admission_cleanup_failure",
+    "target": 12,
+    "verifier_cleanup_confirmed": false,
+    "verifier_status": "timed_out",
+    "verifier_wall_seconds": 2.6741121999803
+  },
+  "arm": "parent-hybrid-fit",
+  "attempt": 1,
+  "input": "set_000495.json",
+  "last_admitted_incumbent_kits": 10,
+  "harness_score": {
+    "cleanup_confirmed": true,
+    "deadline_met": true,
+    "n": 0,
+    "returncode": 2,
+    "status": "nonzero_exit",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 11.82040739999502
+  },
+  "retrospective_reference": {
+    "kits": 12,
+    "same_full_token": true,
+    "score_credit": false,
+    "verdict": "VALID",
+    "wall_seconds_on_e_core": 11.825187700014794
+  },
+  "run": 92,
+  "scope": "single_terminal_failure_in_c3",
+  "seed": 306333
+}

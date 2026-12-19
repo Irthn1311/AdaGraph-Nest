@@ -12,7 +12,7 @@ Bản Windows qua 5 test tập trung gồm fixture polygon lõm với disk, prop
 
 POSIX runner và thay đổi broadphase của reference ở nhánh nguồn cần qualification riêng. `RLIMIT_AS` giới hạn từng tiến trình, trong khi profile Windows đang báo cap toàn Job. Bộ lọc edge box làm rộng hộp ra ngoài để giảm phép tính exact, nhưng reference dùng cho campaign đã đóng băng. Phép thử phù hợp tiếp theo là kiểm tra Linux process tree và kiểm đầy đủ `VerifyResult` của lọc edge box khi opt-in.
 
-C2 component ở 30 giây cho `team-native` 349 bộ và 46,273495 m² WA. A1 cùng panel đạt 351 bộ và 45,028836 m². Arm thành viên thắng `set_000205.json` và `set_000326.json`, hòa 11 và thua 7. Cả 20 output qua oracle. Cơ chế hiện admit ở cuối native action, do đó thời gian commit cuối không đại diện cho thời gian đình trệ bên trong kernel. Chọn ca có mức thắng WA lớn nhất để thử lại ở 120 giây trên một P-core. [Kết quả ghép cặp 30 giây](COMPONENT_ABLATION.md)
+C2 component ở 30 giây cho `team-native` 349 bộ và 46,273495 m² WA. A1 cùng panel đạt 351 bộ và 45,028836 m². Arm thành viên thắng `set_000205.json` với 18 so với 17 kit và `set_000326.json` với 31 so với 26 kit. Nó hòa 11 và thua 7 ca. Cả 20 output qua oracle. Vì cơ chế admit ở cuối native action, thời gian commit cuối chỉ phản ánh lúc nghiệm được xác minh. `set_000326.json` có mức giảm WA lớn nhất trong hai ca thắng và là ca được chọn cho replay 120 giây trên một P-core. [Kết quả ghép cặp 30 giây](COMPONENT_ABLATION.md)
 
 ## Build trên Windows
 

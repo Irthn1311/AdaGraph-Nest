@@ -29,7 +29,25 @@ Mọi arm dùng cùng nguồn đã kiểm tra, đích `k+1` và action 16 giây.
 | D6 | 19 | 2 |
 | Widen | 20 | 2 |
 
-Hai lần tăng của mỗi arm có gain đều ở `set_000855.json`, từ 5 lên 6 kit với seed `306311` và `306313`. Một panel diagnostic riêng dùng token nguồn đã được kiểm định trong archive để giữ đủ lease action trên những block thiếu dispatch. Proposal mới vẫn qua verifier trong deadline. [Warm](WARM_SEARCH_EXPANSION.md) · [Giới hạn repair](LNS_AND_BLOCKER_REPAIR.md)
+Hai lần tăng của mỗi arm có gain đều ở `set_000855.json`, từ 5 lên 6 kit với seed `306311` và `306313`. [Warm](WARM_SEARCH_EXPANSION.md) · [Giới hạn repair](LNS_AND_BLOCKER_REPAIR.md)
+
+### Panel nguồn sát plateau dùng token archive · hai E-core
+
+Tám input và hai seed cho mỗi arm. Harness ràng buộc token archive với đúng byte và bài toán của nguồn, rồi dành đủ lease 16 giây cho từng action. Proposal mới tiếp tục qua admission trong deadline. Cả 208 lượt đều dispatch và có output qua oracle ngoài.
+
+| Arm | Action đã chạy | Đạt `k+1` | Kết quả còn lại |
+|---|---:|---:|---|
+| Continue direct | 16 | 2 | 13 certificate bị từ chối, 1 timeout admission |
+| Native cold | 16 | 2 | 13 lượt thiếu proposal, 1 timeout admission |
+| Warm full, selective, perturbed, destroy, blockers | 16 mỗi arm | 2 mỗi arm | 14 timeout native mỗi arm |
+| Warm persistent | 16 | 2 | 13 lượt thiếu proposal, 1 timeout native |
+| Warm restart | 16 | 2 | 14 lượt thiếu proposal |
+| D4 | 16 | 0 | 13 search miss, 3 timeout |
+| D5 | 16 | 0 | 12 search miss, 4 timeout |
+| D6 | 16 | 0 | 16 timeout |
+| Widen | 16 | 0 | 14 certificate bị từ chối, 2 timeout admission |
+
+Hai lần tăng của direct, cold và mỗi biến thể warm đều ở `set_000755.json`, từ 27 lên 28 bộ. Panel này đo hành động có điều kiện trên source đã có. Các dòng nguồn archive được giữ riêng với phép thử P-core có tính chi phí recheck nguồn. [Điểm theo từng lượt](EXPERIMENT_LEDGER/results.csv)
 
 ### Panel nguồn sớm · một E-core
 

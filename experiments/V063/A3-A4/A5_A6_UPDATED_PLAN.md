@@ -6,6 +6,7 @@
 2. Tách mất thời gian dựng graph, thiếu ứng viên và verifier cutoff khỏi native miss. Các event này có hậu quả khác nhau. Score chỉ dùng verified gain và chi phí đã quan sát trong deadline.
 3. Giữ mẫu đối chứng action thay thế, cùng source, seed, lease và loại core. Dùng cold, full, persistent và một đối chứng repair có bằng chứng để kiểm cơ chế phối hợp. Chỉ bật E3/E4 khi có độ phủ hành động và đánh giá độc lập trước E0/E1.
 4. Với graph, cải thiện khả năng sinh ứng viên của loại thiếu trước khi nới pool. Thử cache quan hệ strict qua những action lặp đủ nhiều để trả chi phí dựng index. Giới hạn phạm vi chứng nhận theo snapshot, miền góc và phép thử.
+5. Tách thời hạn tạo token khỏi thời hạn dọn Job. Thử phần dự phòng cleanup theo tail latency, đồng thời cho phép supervisor tiếp tục dọn trong thời gian an toàn còn lại của lượt. Proposal chỉ được tính khi cả token lẫn cleanup đạt gate. Replay ca 92 kiểm đồng thời quota, điểm phạt và khả năng trả incumbent cũ nếu cleanup đã được xác nhận. [Sổ sự cố](FAILURE_MODE_REGISTER.md)
 
 ## A6 · Qualification
 

@@ -241,8 +241,8 @@ def group_scores(runs, names):
     return {"arms": counts, "paired": pairs}
 
 
-def gain_curve(scores, names, budget):
-    points = [t for t in (0, 5, 10, 20, 30, 60, 90, 120) if t < budget] + [budget]
+def gain_curve(scores, names, budget, *, checkpoints=(0, 5, 10, 20, 30, 60, 90, 120)):
+    points = [t for t in checkpoints if t < budget] + [budget]
     result = {}
     for arm, name in names.items():
         traces = [row["verified_gains"] for row in scores if row["arm"] == arm and row["verified_gains"] is not None]

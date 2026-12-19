@@ -25,8 +25,11 @@ function Invoke-Experiment([string[]]$Arguments) {
 }
 
 Write-Output 'Waiting for the integrated 120-second panel to close.'
-while (!(Test-Path -LiteralPath (Join-Path $stage 'c3-integrated/results.csv'))) {
+while ($true) {
     $progress = Get-Content -LiteralPath (Join-Path $stage 'c3-integrated/progress.json') -Raw | ConvertFrom-Json
+    if ($progress.status -eq 'complete' -and
+        (Test-Path -LiteralPath (Join-Path $stage 'c3-integrated/summary.json')) -and
+        (Test-Path -LiteralPath (Join-Path $stage 'c3-integrated/results.csv'))) { break }
     if ($progress.status -match 'aborted|paused') { throw "C3 stopped with status $($progress.status)" }
     Start-Sleep -Seconds 15
 }

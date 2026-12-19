@@ -11,7 +11,7 @@ import re
 from adagraph_nest.r07.benchmark import TEAM_RESULT_FIELDS, readable_result
 from adagraph_nest.r07.framing import read_bounded_file
 from adagraph_nest.r07.v06_registry import _run_directory
-from adagraph_nest.r07.v06_registry_profile import distribution
+from adagraph_nest.r07.v06_registry_profile import distribution, records
 from v061_measure import read, rows, sha
 from v062_campaign import load_locked, require
 from v062_evidence import bks_overlay, gain_curve, group_scores, phase_scores, read_phase
@@ -144,6 +144,20 @@ def _with_gaps(score, prior, phase):
         score["gap_to_observed_bks"] = old["n"] - score["n"]
 
 
+def _execution_summary(phase):
+    attempts = records(phase.raw["attempts.jsonl"])
+    concurrency = defaultdict(Counter)
+    for row in phase.rows:
+        concurrency[row["arm_id"]][str(row["concurrent_invocations_at_admission"])] += 1
+    return {
+        "attempt_statuses": Counter(row["status"] for row in attempts),
+        "terminal_solver_deadline_misses": sum(row["deadline_met"] is False for row in phase.rows),
+        "terminal_outer_cleanup_unconfirmed": sum(row["cleanup_confirmed"] is False for row in phase.rows),
+        "terminal_recheck_cleanup_unconfirmed": sum(row["external_recheck_cleanup_confirmed"] is False for row in phase.rows),
+        "terminal_invocations_at_admission_by_arm": dict(concurrency),
+    }
+
+
 def _public_phase(phase, cases, prior, label):
     scores, witnesses = phase_scores(phase, cases)
     manifest = phase.manifest
@@ -153,11 +167,17 @@ def _public_phase(phase, cases, prior, label):
     names = {name: name for name in phase.arms}
     results = []
     by_stratum = defaultdict(list)
+    by_exposure = defaultdict(list)
+    by_seed = defaultdict(list)
     grouped = []
     for row, score in zip(phase.rows, scores, strict=True):
         require(score["case"] == row["case_id"] and re.fullmatch(r"set_[0-9]{6}", row["case_id"]), "unofficial case name")
         _with_gaps(score, prior, phase)
         by_stratum[score["stratum"]].append(score)
+        by_seed[row["seed"]].append(score)
+        case = phase.cases[row["case_id"]]["metadata"]
+        exposure = ("A1" if case["a1_long_exposed"] else "no-A1", "B2" if case["a2_b2_exposed"] else "no-B2")
+        by_exposure[" / ".join(exposure)].append(score)
         events = _events(phase, row)
         grouped.append((row, score, events))
         trajectory = row.get("gain_trajectory_reported", [])
@@ -178,16 +198,50 @@ def _public_phase(phase, cases, prior, label):
         "memory_cap_bytes": manifest["job_memory_limit_bytes"], "core_class": phase_type["core_class"],
         "physical_slots": len(phase_type["slots"]), "profile": phase_type["profile"],
         "phase_hashes": phase.hashes, "match": group_scores(scores, names),
+        "execution": _execution_summary(phase),
         "paired_bks_gap_scope": "signed difference against the frozen A2 BKS overlay",
         "strata": {key: group_scores(value, names) for key, value in by_stratum.items()},
-        "actions": _action_summary(phase, grouped), "incumbent_checkpoints": gain_curve(scores, names, manifest["wall_seconds"]),
+        "indexed_exposure": {key: group_scores(value, names) for key, value in by_exposure.items()},
+        "by_seed": {str(key): group_scores(value, names) for key, value in by_seed.items()},
+        "actions": _action_summary(phase, grouped), "incumbent_checkpoints": gain_curve(
+            scores, names, manifest["wall_seconds"], checkpoints=(0, 5, 10, 20, 30, 60, 90, 120, 150, 180, 240, 270),
+        ),
     }
+    if category == "C5":
+        public["gains_after_120_seconds"] = {
+            arm: sum(any(gain["seconds"] > 120 for gain in row["verified_gains"] or ())
+                     for row in scores if row["arm"] == arm) for arm in names
+        }
     if category in ("C0", "C1"):
         witnesses = []
     else:
         for ref in witnesses:
             ref["alias"] += ".json"
     return public, results, witnesses
+
+
+def _public_recipe(phase):
+    safe_options = ("--engine", "--operator", "--rotation", "--native-engine", "--verifier", "--admission",
+                    "--policy", "--warm-operator", "--repair-operator", "--miss-trigger", "--time-trigger", "--threads")
+    arms = []
+    for arm in phase.provenance["arms"]:
+        argv = arm["argv"]
+        settings = {name.removeprefix("--"): argv[argv.index(name) + 1] for name in safe_options if name in argv}
+        require(all(re.fullmatch(r"[a-zA-Z0-9.-]+", value) for value in settings.values()), "unsafe public recipe setting")
+        build_pins = {Path(path).name: checksum for path, checksum in arm["artifacts"].items()
+                      if Path(path).suffix.lower() in (".exe", ".dll")}
+        require(all(re.fullmatch(r"[a-zA-Z0-9_.-]+", name) for name in build_pins), "unsafe public artifact name")
+        arms.append({"id": arm["id"], "options": settings, "profile_admission": "--profile-admission" in argv,
+                     "archived_source_tokens": "--conditioned-tokens" in argv, "binary_sha256": build_pins})
+    manifest = phase.manifest
+    runtime = phase.provenance["runtime_profile"]
+    cases = [Path(case["input"]).name for case in phase.cases.values()]
+    require(all(re.fullmatch(r"set_[0-9]{6}\.json", name) for name in cases), "unsafe public input name")
+    return {"source_commit": manifest["code_commit"], "outer_seconds": manifest["wall_seconds"],
+            "solver_seconds": manifest["solver_seconds"], "recheck_seconds": manifest["recheck_seconds"],
+            "memory_bytes": manifest["job_memory_limit_bytes"], "cases": cases,
+            "seeds": manifest["seeds"], "order": manifest["order"], "profile": runtime["profile"],
+            "cpu_class": runtime["core_class"], "affinity_masks": [mask for mask, _ in runtime["slots"]], "arms": arms}
 
 
 def _write(path, payload):
@@ -200,16 +254,17 @@ def close(workspace, output, phases):
     require(not output.exists() and output.is_relative_to(private), "choose a new output under the campaign private directory")
     permitted = {row["sha256"]: {**row, "id": Path(row["input"]).stem} for row in load_locked(workspace).values()}
     old = read(workspace / "experiments/V062/A2/private/evidence-final/bks-overlay-private.json")["after"]
-    summaries, results, refs, observed = {}, [], [], set()
+    summaries, recipes, results, refs, observed = {}, {}, [], [], set()
     for field in phases:
         label, separator, root = field.partition("=")
         require(separator and re.fullmatch(r"[a-zA-Z0-9-]+", label) and label not in summaries, "expected a distinct LABEL=PATH")
         path = Path(root).resolve(strict=True)
         require(path not in observed and path.is_relative_to(private), "duplicate or out-of-scope phase directory")
         observed.add(path)
-        public, table, witnesses = _public_phase(read_phase(path, efficiency_datasets=("AdaGraph-Nest ADA-DO-03 C1",)),
-                                                permitted, old, label)
+        phase = read_phase(path, efficiency_datasets=("AdaGraph-Nest ADA-DO-03 C1",))
+        public, table, witnesses = _public_phase(phase, permitted, old, label)
         summaries[label] = public
+        recipes[label] = _public_recipe(phase)
         results.extend(table)
         refs.extend(witnesses)
     updated = bks_overlay(old, refs, old)
@@ -233,6 +288,7 @@ def close(workspace, output, phases):
     output.mkdir(parents=True)
     _write(output / "bks-overlay-private.json", {"version": 1, "before": old, "after": updated})
     _write(output / "summary-public.json", {"version": 1, "phases": summaries, "observed_bks_tiers": bks_counts})
+    _write(output / "benchmark-recipes.json", {"version": 1, "phases": recipes})
     with (output / "results.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, lineterminator="\n", fieldnames=["phase", *TEAM_RESULT_FIELDS,
                                 *(key for key in results[0] if key not in {"phase", *TEAM_RESULT_FIELDS})])

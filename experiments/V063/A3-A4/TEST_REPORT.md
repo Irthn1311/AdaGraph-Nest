@@ -7,6 +7,9 @@
 | Windows focused lúc khóa C1 | 98 đạt, 3 skip theo điều kiện build cục bộ. |
 | Windows focused có DLL A2 và executable đội | 81 đạt, gồm team native, admission, fit/wall, ABI, fallback và Job timeout. |
 | GitHub Actions tại `fd7e355` | Windows 723 đạt, 62 skip. Ubuntu legacy smoke thành công. |
+| GitHub Actions tại `6377486` | Windows 723 đạt, 62 skip. Ubuntu legacy smoke thành công. |
+| Suite Windows sau khi C5 đóng, có DLL A2 và executable đội | 757 đạt, 28 skip. Thời gian 155,64 giây. |
+| Ma trận đã đối chiếu C0–C5 | 1.294/1.296 lượt hợp lệ. Hai terminal failure ở C3 giữ điểm phạt. Sáu attempt gián đoạn C3 giữ riêng trong SQLite. |
 
 ```powershell
 $env:PYTHONPATH = (Resolve-Path src).Path

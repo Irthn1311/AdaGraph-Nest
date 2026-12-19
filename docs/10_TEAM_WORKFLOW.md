@@ -37,4 +37,6 @@ Thay vì chỉ nói nhanh hơn, cung cấp:
 
 Khi nhập thuật toán từ nhánh thành viên, ghi commit gốc, phần code được đánh giá và entry point dùng chung verifier. Chạy thử trên worktree riêng, rồi đo arm dưới cùng ngân sách và lớp CPU với đối chứng. Cập nhật manifest trước khi bắt đầu lượt ghép cặp. [Ví dụ team-native](../experiments/V063/A3-A4/TEAM_BRANCH_REVIEW.md)
 
+Khi bàn giao một pha chưa đóng, ghi manifest, commit solver, thư mục SQLite, số lượt terminal và trạng thái cleanup cuối. Đọc lại Job và tiếp tục theo manifest đã khóa. [Cách resume của A3–A4](../experiments/V063/A3-A4/EXPERIMENT_LEDGER/README.md)
+
 PR có thể là code, test, report, survey hoặc design; xem [CONTRIBUTING](../CONTRIBUTING.md). Holdout do controller khóa, private data chỉ chia theo quyền. Không phải mọi thành viên cần raw artifact hay truy cập máy chủ.

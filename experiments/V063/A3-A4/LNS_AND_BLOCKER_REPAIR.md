@@ -9,6 +9,7 @@ Ba nhánh thử cùng một layout đã verify và cùng allowance. Cardinal-Dir
 - Trong panel archive E-core, D4 và D5 thực thi đủ 16 action mỗi arm. D4 có 13 search miss và 3 timeout, D5 có 12 search miss và 4 timeout. D6 có 16 timeout. Cả ba đạt 0/16 đích. Cardinal-Direct và warm blocker đều đạt 2/16 trên hai seed của `set_000755.json`. [Ablation](COMPONENT_ABLATION.md)
 - Pool blocker giữ core cố định. Một số pose quanh vùng trống được đặt vào nhóm có thể di chuyển. Probe nào chỉ đụng một hoặc hai hộp sẽ bỏ phiếu cho blocker. Chọn nhóm thiên về ít mảnh để giới hạn độ lớn graph. Place cuối phải qua predicate strict và verifier.
 - C++ warm blocker xây probe rồi trả bài toán chèn lại cho native separator. Receipt ghi số pose được bỏ, preinsert và giữ từ nguồn, thời gian dựng template, mỗi slice, proposal và admission. Hai cơ chế blocker có không gian tìm kiếm khác nhau, nên bảng đếm cũng tách chúng.
+- C3 hybrid warm-angle có 63 action warm blocker, gồm 55 timeout native và tám lượt thiếu proposal. Cùng arm tìm thêm một bộ qua mở góc trên `set_000232.json` ở seed `306331`. Con số này xác định lợi ích của action đã sinh gain trong trace và phạm vi còn yếu của blocker tại lịch cấp thời gian hiện tại. [C3](INTEGRATED_120S_RESULTS.md)
 
 ## Phạm vi kết luận
 

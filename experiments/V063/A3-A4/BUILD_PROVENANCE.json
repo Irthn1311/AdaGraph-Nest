@@ -12,7 +12,9 @@
     "verifier_token_version": "agn.r07.verifier.v2",
     "pair_abi": 1,
     "pair_dll_sha256": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+    "pair_source_sha256": "38807b98a8b21814508fff9fa5f5a799f6356ac5bc74545d681587048bd84640",
     "pair_build_recipe": "native/v062_verifier/",
+    "pair_reproducibility_receipt": "experiments/V062/A2/NATIVE_VERIFIER_PERFORMANCE.md",
     "independent_harness_verifier": "adagraph_nest.r07.isolated_verify"
   },
   "warm_backend": {

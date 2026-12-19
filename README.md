@@ -3,7 +3,7 @@
 **Set-Aware Adaptive Graph-Guided Search for Irregular 2D Nesting**  
 Dự án nghiên cứu và kỹ thuật cho IT Hackathon 2026.
 
-**Checkpoint v0.6.2 · A2** đóng tại `83769b0`. **v0.6.3 · A3–A4** phát triển admission native và phối hợp tìm kiếm theo incumbent trong nhánh nghiên cứu. [A2](experiments/V062/A2/REPORT_VI.md) · [A3–A4](experiments/V063/A3-A4/REPORT_VI.md)
+**v0.6.3 · A3–A4** tích hợp admission native và tìm kiếm từ incumbent đã xác minh. Trong C3 fresh 120 giây, hybrid warm-angle giảm WA 32,21% trước Cardinal-Direct A1 trên 32 input development và hai seed. [Báo cáo A3–A4](experiments/V063/A3-A4/REPORT_VI.md) · [Checkpoint A2](experiments/V062/A2/REPORT_VI.md)
 
 ## Bắt đầu
 
@@ -26,6 +26,17 @@ Tối đa hóa số bộ hoàn chỉnh trên tấm 6000 × 1500 mm. Mỗi bộ c
 | v0.6.1 Cardinal + Direct | 246 | 24.672231 |
 
 Giảm 30,24% WA so với v0.6 và 27,81% so với v0.5 trên cùng mẫu development một seed. A2 tiếp tục với 24 ca ở 120 giây, nơi Cardinal-Direct đạt 482 bộ và WA 45,819171 m². [Báo cáo A0–A1](experiments/V061/A0-A1/REPORT_VI.md) · [Kết quả ghép cặp A2](experiments/V062/A2/INTEGRATION_ABLATION.md)
+
+## A3–A4 · 32 input development, hai seed, 120 giây
+
+| Cấu hình | Bộ | WA (m²) |
+|---|---:|---:|
+| Cardinal-Direct A1 | 988 | 181.250862 |
+| Parent hybrid-fit | 1.181 | 129.347847 |
+| Warm hybrid | 1.190 | 123.897037 |
+| Hybrid warm-angle | **1.191** | **122.864795** |
+
+C3 giữ điểm phạt của hai lượt lỗi. Hybrid warm-angle hợp lệ ở cả 64 lượt. Parent hybrid-fit có WA thấp hơn trên tập con 62 block mà cả bốn arm đều hợp lệ. [Kết quả 120 giây](experiments/V063/A3-A4/INTEGRATED_120S_RESULTS.md) · [Điểm theo input](experiments/V063/A3-A4/EXPERIMENT_LEDGER/results.csv)
 
 ## Kiến trúc
 

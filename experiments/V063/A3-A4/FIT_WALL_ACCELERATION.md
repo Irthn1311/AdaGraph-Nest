@@ -15,3 +15,5 @@
 Cả 10 triplet khớp đầy đủ `VerifyResult` với token lịch sử. 80 biến thể từ chính các layout này cũng khớp cả hai đường hybrid với oracle, gồm 43 `VALID` và 37 `INVALID`. Test tổng hợp bổ sung irrational fit, input ở ngoài miền lưới, tường và clearance sát ngưỡng, ABI lỗi và fallback. [Tích hợp admission](NATIVE_VERIFIER_INTEGRATION.md) · [Bằng chứng chẩn đoán](EXPERIMENT_LEDGER/diagnostics.json)
 
 Trong C2 component trên P-core, so parent hybrid và parent hybrid-fit cho wall admission trung vị 0,820 và 0,516 giây. P95 tương ứng 1,414 và 0,805 giây. Trung vị thời điểm đạt nghiệm tốt nhất là 11,082 và 9,855 giây. Điểm cuối tăng 368 lên 369 bộ, giảm WA 0,642197 m². Đây là ablation fit/wall trong cùng coordinator và cùng horizon 30 giây. [Bảng C2](COMPONENT_ABLATION.md)
+
+C4 trên một P-core cho cùng quota cuối ở parent hybrid và parent hybrid-fit. Thời điểm đạt quota tốt nhất giảm từ 55,694 xuống 48,615 giây trên `set_000130.json` và từ 15,767 xuống 12,479 giây trên `set_000019.json`. Đây là kết quả trên hai ca replay đã khóa. [Controlled replay](CONTROLLED_REPLAY.md)

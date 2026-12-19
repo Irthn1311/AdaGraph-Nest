@@ -26,7 +26,7 @@ Chọn lĩnh vực: C++ geometry/native, search/repair, bounds, adaptive policy,
 
 Dùng tên file input gốc và mở `results.csv` để so kết quả từng input. Harness tự ghi checksum. A0–A1 đã có bảng xuất từ manifest gốc gồm 276 dòng. [Hướng dẫn thực nghiệm](docs/07_EXPERIMENT_GUIDE.md#tên-input-và-kết-quả-dễ-đọc) · [Bảng A0–A1](experiments/V061/A0-A1/team-readable/BENCHMARK_RESULTS.csv)
 
-Với A3–A4, chọn đúng pha, lớp CPU và ngân sách trước khi so các arm. Tài liệu chỉ rõ cách chạy lại từ commit đã khóa, vị trí bảng điểm và hướng build đối chứng thành viên. [Ledger A3–A4](experiments/V063/A3-A4/EXPERIMENT_LEDGER/README.md) · [C++ team-native](experiments/V063/A3-A4/TEAM_BRANCH_REVIEW.md)
+Với A3–A4, bắt đầu từ bảng C3 fresh 120 giây. Dùng C4 để đọc kết quả trên một P-core và C5 để xem headroom 300 giây. Chọn cùng pha, lớp CPU và ngân sách khi so các arm. [Bảng C3](experiments/V063/A3-A4/INTEGRATED_120S_RESULTS.md) · [Chạy lại](experiments/V063/A3-A4/EXPERIMENT_LEDGER/README.md) · [C++ team-native](experiments/V063/A3-A4/TEAM_BRANCH_REVIEW.md)
 
 ## Level 3 — Nghiên cứu chuyên sâu
 

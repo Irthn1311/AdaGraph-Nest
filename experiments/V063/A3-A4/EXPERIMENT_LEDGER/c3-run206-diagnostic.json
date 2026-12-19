@@ -1,0 +1,25 @@
+{
+  "arm": "cardinal-direct",
+  "attempt": 1,
+  "harness_score": {
+    "cleanup_confirmed": false,
+    "deadline_met": false,
+    "n": 0,
+    "status": "timeout",
+    "wa_upper_mm2": "9000000",
+    "wall_seconds": 120.0009207999974
+  },
+  "input": "set_000700.json",
+  "last_reported_commit_kits": 20,
+  "phase": "c3-integrated",
+  "recovery": {
+    "matching_processes_at_audit": 0,
+    "resumed_with_frozen_manifest": true,
+    "score_preserved": true,
+    "terminal_rows_retained": 194
+  },
+  "run": 206,
+  "seed": 306333,
+  "stdout_bytes": 0,
+  "stop_reason": "outer_job_drain_unconfirmed_at_deadline"
+}

@@ -31,6 +31,7 @@ Native-first nghĩa là chọn hotspot có bằng chứng, không viết lại m
 - Kiểm wire→mutable seed ở các bố cục thật. Tách chi phí nhập, quota pool, graph deadline và kết quả `k+1` qua verifier.
 - Đo cold, movable warm, persistent, blocker repair và điều phối theo số lần miss. Giữ Cardinal-Direct A1 đóng băng trong các phép so anytime.
 - Đưa `team-native` vào panel đối chứng Windows. Lưu các giới hạn portability riêng cho nhánh POSIX.
+- Đóng C3 với 256 lượt. Arm tích hợp giảm 32,21% WA trước A1. C4 tái hiện lợi thế của admission trên một P-core ở hai ca chọn từ C3. [Kết quả ghép cặp](../experiments/V063/A3-A4/INTEGRATED_120S_RESULTS.md)
 
 [Báo cáo A3–A4](../experiments/V063/A3-A4/REPORT_VI.md) · [Kế hoạch A5–A6](../experiments/V063/A3-A4/A5_A6_UPDATED_PLAN.md)
 

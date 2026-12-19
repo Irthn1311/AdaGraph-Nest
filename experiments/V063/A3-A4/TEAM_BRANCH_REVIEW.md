@@ -14,6 +14,10 @@ POSIX runner và thay đổi broadphase của reference ở nhánh nguồn cần
 
 C2 component ở 30 giây cho `team-native` 349 bộ và 46,273495 m² WA. A1 cùng panel đạt 351 bộ và 45,028836 m². Arm thành viên thắng `set_000205.json` với 18 so với 17 kit và `set_000326.json` với 31 so với 26 kit. Nó hòa 11 và thua 7 ca. Cả 20 output qua oracle. Vì cơ chế admit ở cuối native action, thời gian commit cuối chỉ phản ánh lúc nghiệm được xác minh. `set_000326.json` có mức giảm WA lớn nhất trong hai ca thắng và là ca được chọn cho replay 120 giây trên một P-core. [Kết quả ghép cặp 30 giây](COMPONENT_ABLATION.md)
 
+Trong replay đó, `team-native` dừng ở nghiệm rỗng hợp lệ và A1 đạt 16 bộ. Cả proposal cuối lẫn snapshot dự phòng bị cắt trong reference verifier. Hai Job đã dọn xong và token đều rỗng. Phép so C4 dùng seed `306331`, còn screen C2 dùng `306321`. Kết quả chỉ ra một trường hợp mất toàn bộ quota ở admission và giữ arm thành viên ở chế độ đối chứng. [Replay 120 giây](CONTROLLED_REPLAY.md)
+
+Hậu kiểm sau deadline trên một E-core nhận đủ 32 bộ ở proposal cuối và 31 bộ ở snapshot. Hybrid-fit và reference khớp đầy đủ token trên cùng byte. Wall chẩn đoán của hybrid-fit là 2,570 và 3,481 giây. Reference mất 25,186 và 24,169 giây. Điểm của lượt 120 giây giữ 0 bộ. [Receipt hậu kiểm](EXPERIMENT_LEDGER/team-cutoff-diagnostics.json)
+
 ## Build trên Windows
 
 ```powershell

@@ -25,8 +25,12 @@ python -m adagraph_nest.r07.v06_parallel "$private/c2-replay.json" "$private/c2-
 
 Thay đường dẫn mẫu bằng thư mục chứa `datasets`, `experiments` và `backends`. Giữ cùng manifest, commit và thư mục output khi tiếp tục một pha. Dùng `--profile controlled --workers 1 --slots 1` cho replay một P-core. Với `team-native`, thêm `--arm team-native --team-native-binary <đường-dẫn-exe>`. Cấu hình Windows của arm chỉ gọi một thread. [Build và kiểm tra arm thành viên](../TEAM_BRANCH_REVIEW.md)
 
+Khi R0 báo `aborted_cleanup_unconfirmed`, nó ngừng cấp lượt và chờ các Job đang chạy kết thúc. Sau khi kiểm tra bằng Windows rằng cây tiến trình cũ đã thoát, chạy lại đúng lệnh với `--acknowledge-cleanup-audit`. SQLite giữ điểm của lượt đã kết thúc và chỉ cấp các lượt chưa hoàn tất. Cơ chế này đã được dùng trong C3. [Audit resume](c3-run206-diagnostic.json)
+
 C1 chuẩn bị nguồn bằng `v063_select_cases.py refs` và `v063_conditioned_sources.py`. Ba witness mismatch được lấy theo đúng run 7, 9 và 12 ở A1. Agenda C3/C4/C5 lấy ca từ [registry](../CASE_REGISTRY.json) hoặc dùng `--case` theo danh sách đã khóa. Sau pha, chạy `v063_results.py --workspace $workspace --phase <tên>=<thư-mục-pha> --output <thư-mục-mới-local>` để đối chiếu ledger và tạo bản xuất. Chỉ push các tệp công bố tương ứng.
+
+Để dựng đường cong của các pha đã đóng, dùng Python có Matplotlib chạy `scripts/r07/v063_plot.py <summary-public.json> <gain-curves.png> --phase c3-integrated --phase c5-headroom`. Có thể dùng môi trường phân tích riêng để giữ nguyên interpreter của benchmark.
 
 Phép thử C1 dùng witness đã xác minh từ archive có thể thêm `--source-tokens <thư-mục-nguồn>/tokens`. Script chuẩn bị nguồn tự đối chiếu token và byte rồi tạo thư mục này. Manifest pin cả hai. Chế độ này dành cho so theo action định trước. Lượt anytime tự tạo incumbent và tính thời gian xác minh trong ngân sách.
 
-[Cấu hình đã khóa](benchmark-recipes.json) · [Replay verifier/geometry](diagnostics.json) · [Hậu kiểm cutoff C2](c2-cutoff-diagnostics.json) · [Chẩn đoán cleanup C3](c3-run92-diagnostic.json) · [Điểm theo từng lượt](results.csv)
+[Cấu hình đã khóa](benchmark-recipes.json) · [Replay verifier/geometry](diagnostics.json) · [Hậu kiểm cutoff C2](c2-cutoff-diagnostics.json) · [Admission C3](c3-run92-diagnostic.json) · [Timeout ngoài và resume C3](c3-run206-diagnostic.json) · [Hậu kiểm nhánh thành viên](team-cutoff-diagnostics.json) · [Điểm theo từng lượt](results.csv)

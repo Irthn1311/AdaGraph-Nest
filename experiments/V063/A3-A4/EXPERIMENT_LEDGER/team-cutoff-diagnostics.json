@@ -1,0 +1,58 @@
+{
+  "arm": "team-native",
+  "input": "set_000326.json",
+  "phase": "c4-team",
+  "retrospective_score_credit": false,
+  "seed": 306331,
+  "source_candidate_replays": [
+    {
+      "exact_token_equal": true,
+      "historical_verifier_status": "timed_out",
+      "historical_verifier_wall_seconds": 17.470492899999954,
+      "source": "final",
+      "variants": {
+        "hybrid-fit": {
+          "cleanup_confirmed": true,
+          "effective_variant": "hybrid-fit",
+          "kits": 32,
+          "pairs_certified": 1384,
+          "status": "exited",
+          "verdict": "VALID",
+          "wall_seconds_on_e_core": 2.5698931999795604
+        },
+        "reference": {
+          "cleanup_confirmed": true,
+          "kits": 32,
+          "status": "exited",
+          "verdict": "VALID",
+          "wall_seconds_on_e_core": 25.186381799983792
+        }
+      }
+    },
+    {
+      "exact_token_equal": true,
+      "historical_verifier_status": "timed_out",
+      "historical_verifier_wall_seconds": 0.603608700010227,
+      "source": "snapshot",
+      "variants": {
+        "hybrid-fit": {
+          "cleanup_confirmed": true,
+          "effective_variant": "hybrid-fit",
+          "kits": 31,
+          "pairs_certified": 1292,
+          "status": "exited",
+          "verdict": "VALID",
+          "wall_seconds_on_e_core": 3.4808743000030518
+        },
+        "reference": {
+          "cleanup_confirmed": true,
+          "kits": 31,
+          "status": "exited",
+          "verdict": "VALID",
+          "wall_seconds_on_e_core": 24.169350299984217
+        }
+      }
+    }
+  ],
+  "terminal_scored_kits": 0
+}

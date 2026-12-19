@@ -436,3 +436,30 @@
   1. **`ps-hybrid-fit` (bản `PackingSolver` + `agn_v062_verifier.dll` nhanh `4.29×`) đã tái lập thành công ngay trên máy này** (`363` bộ, hòa đúng `15/20` đề với `histHF` gồm `set_000130: 36/36`, `set_000042: 34/34`, `set_000019: 20/20`, `set_000076: 16/16`, `set_000157: 11/11`, `set_000241: 9/9`).
   2. **Ghép `team-warm (sota_solver v4)` vào `PackingSolver` KHÔNG phá băng được ở `30s` (`0/5` lần thắng):** do bố cục `k` bộ mà `PackingSolver` tạo ra đã xếp khít bằng lượng giác trực tiếp, nên `sota_solver v4` (lấy mẫu ngẫu nhiên) không tìm được khe nhét bộ `k+1`.
   3. **Chuyển ngay sang Giai đoạn 3:** Thay đổi thực sự ở **cách di chuyển hình học trong `sota_solver.cpp`** (chiếu/trượt tiếp xúc chính xác theo hướng vectơ tách chồng lấn & cạnh đa giác thật, thay vì chỉ lấy mẫu ngẫu nhiên hoặc 72 bước snapping AABB mù như `v3`).
+
+---
+
+## Mốc 14 — 2026-12-20 · Giai đoạn 3: `sota_solver v6` (`--move-mode slide`: trượt giải phóng chồng lấn + dò nhị phân thụt vào hốc lõm)
+
+- **Thay đổi trong repo (`src/adagraph_nest/r07/cpp/sota_solver.cpp`, `src/adagraph_nest/r07/sota_native.py`):**
+  - Giữ nguyên **`legacy` (`v4`, `351` bộ)** làm mặc định.
+  - Bổ sung tùy chọn **`--move-mode slide`**: tìm **1 hàng xóm chặn nặng nhất (`blocker`)**, chọn hướng dịch ngang/dọc ngắn nhất còn nằm trong tấm vải để tách hẳn khỏi `blocker`, và nếu cải thiện thì **dò nhị phân ngược lại 5 bước** để mảnh lõm bám sát biên hốc (tối đa ~`6` lần `cost()`, nhẹ hơn **~17×** so với `v3`).
+  - Biên dịch sạch 0 warning (`sota_solver.cpp` SHA-256: `CB149BB251D555CEFD54440BDC3FC90924CBEE5AAD544EF9950B121B717B76BD`, `sota_solver.exe` SHA-256: `7696768A7A7B9F9C9AD6105A9525395AE72F31AEB1478760A99F35BEBEFD8FD0`).
+  - Test `test_sota_native.py` + `test_v063_hybrid.py` → **`40 passed in 7.27s`**.
+
+### Kết quả đo đối chứng 20 đề chính thức `C2` (`28.75s`, `seed = 306321`, `threads = 1`, `20/20 VALID`)
+
+| Cấu hình | Valid | Tổng bộ | Tổng WA (`m²`) | W / T / L vs `base` | W / T / L vs `v4` |
+|---|---:|---:|---:|---:|---:|
+| `base` (`v0.6.3` cũ) | 20/20 | 347 | `47.172753` | — | — |
+| `v3: fits` *(AABB 72 thử)* | 20/20 | 344 | `48.723922` | 1 / 15 / 4 | — |
+| **`v4: sparrow+random+legacy`** *(Mặc định)* | **20/20** | **351** | **`45.800716`** | **4 / 16 / 0** | — |
+| **`v6: sparrow+random+slide`** *(Opt-in)* | **20/20** | **350** | **`46.144136`** | **4 / 15 / 1** | **2 / 15 / 3** |
+| *`local: ps-hybrid-fit (dec08974)`* | *20/20* | *363* | *`41.024196`* | — | — |
+| *`hist: parent-hybrid-fit (43062ab1)`* | *20/20* | *369* | *`39.140747`* | — | — |
+
+- **Điểm sáng thực nghiệm:**
+  - `v6 (slide)` **vượt xa `v3 (fits)` (`+6` bộ, `-2.58 m²`)**, chứng minh giả thuyết cắt giảm chi phí `cost()` từ `102 → 6` và dò ngược vào hốc lõm là đúng hướng.
+  - Thắng `v4` trên 2 đề: **`set_000130.json` (`33 → 34`)** và **`set_000545.json` (`14 → 15`, lần đầu hòa `Parent hybrid-fit`!)**.
+  - **Tổng hợp best-of-two (`v4` + `v6`) trên `C2` đạt `353` bộ** — cao hơn cả `Cardinal-Direct A1` (`351` bộ).
+- **Quyết định:** Giữ `legacy` (`v4`) làm mặc định (`351` bộ, `45.80 m²`, bất bại `4/16/0` vs `base`) và giữ `slide` (`v6`) làm tùy chọn sạch để đa dạng hóa khi chạy nhiều luồng/seed (`worker % 2 == 0` chạy `legacy`, `worker % 2 == 1` chạy `slide`).

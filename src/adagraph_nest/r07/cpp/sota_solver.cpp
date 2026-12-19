@@ -33,7 +33,7 @@ using Rng = std::mt19937_64;
 
 enum class GlsMode { Legacy, Metr, Sparrow };
 enum class SwapMode { Random, Smart };
-enum class MoveMode { Legacy, Fits };
+enum class MoveMode { Legacy, Fits, Slide };
 struct SearchOptions {
     GlsMode gls = GlsMode::Legacy;
     SwapMode swap = SwapMode::Random;
@@ -1511,6 +1511,76 @@ public:
                 }
             }
         } else {
+            if (options.move == MoveMode::Slide && score > 0 && Clock::now() < end) {
+                const Box cur = boxes[id];
+                int blocker = -1;
+                double worst_pen = 0.0;
+                grid.query(cur, gap, [&](int j) {
+                    if (j == id) return true;
+                    const double pen = pair_penalty_boxes(layout[id], cur, layout[j], boxes[j]);
+                    if (pen > worst_pen) {
+                        worst_pen = pen;
+                        blocker = j;
+                    }
+                    return true;
+                });
+                if (blocker >= 0) {
+                    const Box nb = boxes[blocker];
+                    const double w = cur.width(), h = cur.height();
+                    const std::array<Point, 4> slides{{
+                        {nb.right + gap - cur.left, 0.0},
+                        {nb.left - w - gap - cur.left, 0.0},
+                        {0.0, nb.top + gap - cur.bottom},
+                        {0.0, nb.bottom - h - gap - cur.bottom},
+                    }};
+                    // Pick the shortest valid in-sheet clearance slide
+                    int best_dir = -1;
+                    double best_dist = std::numeric_limits<double>::infinity();
+                    for (int d = 0; d < 4; ++d) {
+                        const double dx = slides[d].x, dy = slides[d].y;
+                        const double nx = cur.left + dx, ny = cur.bottom + dy;
+                        if (nx >= wall - 1e-6 && nx + w <= length - wall + 1e-6 &&
+                            ny >= wall - 1e-6 && ny + h <= p.width - wall + 1e-6) {
+                            const double dist = std::abs(dx) + std::abs(dy);
+                            if (dist < best_dist) {
+                                best_dist = dist;
+                                best_dir = d;
+                            }
+                        }
+                    }
+                    if (best_dir >= 0) {
+                        const Point full_shift = slides[best_dir];
+                        Placement outer = layout[id];
+                        outer.anchor = outer.anchor + full_shift;
+                        clamp_to_sheet(outer, length, p.width);
+                        double outer_e = cost(id, outer, -1, score);
+                        if (outer_e < score) {
+                            best = outer;
+                            score = outer_e;
+                            // Concave-aware inward bisection: slide back toward notch boundary
+                            double lo = 0.0, hi = 1.0;
+                            for (int step = 0; step < 5 && score > 0 && Clock::now() < end; ++step) {
+                                const double mid = 0.5 * (lo + hi);
+                                Placement probe = layout[id];
+                                probe.anchor = probe.anchor + full_shift * mid;
+                                clamp_to_sheet(probe, length, p.width);
+                                const double e = cost(id, probe, -1, score);
+                                if (e <= score) {
+                                    best = std::move(probe);
+                                    score = e;
+                                    hi = mid;
+                                } else {
+                                    lo = mid;
+                                }
+                            }
+                            if (score == 0) {
+                                update(id, std::move(best));
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
             const std::array<double,8> steps{0.1,0.5,1.5,4,12,30,70,160};
             const int anneal_trial = int(rng()%24);
             for (int trial = 0; trial < 24 && Clock::now() < end; ++trial) {
@@ -1811,7 +1881,7 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
 int main(int argc, char** argv) {
     try {
         if (argc < 2 || argc%2 != 0)
-            throw std::runtime_error("usage: sota_solver input.json --seconds N --seed N [--threads N] [--max-k N] [--gls-mode legacy|metr|sparrow] [--swap-mode random|smart] [--move-mode legacy|fits] [--seed-layout PATH]");
+            throw std::runtime_error("usage: sota_solver input.json --seconds N --seed N [--threads N] [--max-k N] [--gls-mode legacy|metr|sparrow] [--swap-mode random|smart] [--move-mode legacy|fits|slide] [--seed-layout PATH]");
         double seconds = 3;
         std::uint64_t seed = 0;
         int threads = std::clamp(int(std::thread::hardware_concurrency()),1,8), max_k = pose_limit;
@@ -1840,6 +1910,7 @@ int main(int argc, char** argv) {
                 std::string val = argv[i+1];
                 if (val == "legacy") options.move = MoveMode::Legacy;
                 else if (val == "fits") options.move = MoveMode::Fits;
+                else if (val == "slide") options.move = MoveMode::Slide;
                 else throw std::runtime_error("invalid --move-mode: " + val);
             } else throw std::runtime_error("unknown option " + flag);
         }

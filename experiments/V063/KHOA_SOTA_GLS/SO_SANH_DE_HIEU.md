@@ -20,7 +20,8 @@ Tài liệu này tóm tắt kết quả sau khi nâng cấp `sota_solver.cpp` (G
 | Phiên bản | Hợp lệ | Tổng số bộ | Chênh so với bản cũ | Vải dư (`m²`) | Tiết kiệm vải | Thắng / Hòa / Thua vs cũ |
 |---|---:|---:|---:|---:|---:|---:|
 | **Bản cũ (`v0.6.3 base`)** | 20/20 | 347 | — | `47.17` | — | — |
-| **Bản v4: `sparrow + random + fast` (`cutoff` + `strip 350ms` + `micro-polish`)** *(Tốt nhất & mặc định hiện tại)* | **20/20** | **351** | **+4 bộ** | **`45.80`** | **-1.37 m² (-2.91%)** | **4 thắng / 16 hòa / 0 thua** |
+| **Bản v4: `sparrow + random + fast` (`legacy` move)** *(Tốt nhất & mặc định hiện tại)* | **20/20** | **351** | **+4 bộ** | **`45.80`** | **-1.37 m² (-2.91%)** | **4 thắng / 16 hòa / 0 thua** |
+| Bản v6 (opt-in): `sparrow + random + slide` *(Trượt hốc lõm)* | 20/20 | 350 | +3 bộ | `46.14` | -1.03 m² (-2.18%) | 4 thắng / 15 hòa / 1 thua |
 | Bản v2: `sparrow + random` (`legacy` move) | 20/20 | 350 | +3 bộ | `46.32` | -0.86 m² (-1.82%) | 3 thắng / 17 hòa / 0 thua |
 | Bản v2: `sparrow + smart` (`legacy` move) | 20/20 | 347 | +0 bộ | `47.02` | -0.15 m² (-0.32%) | 1 thắng / 18 hòa / 1 thua |
 | Bản v3 (thử nghiệm): `fits + sparrow + random` *(Thụt lùi — đã gỡ mặc định)* | 20/20 | 344 | -3 bộ | `48.72` | +1.55 m² (+3.29%) | 1 thắng / 15 hòa / 4 thua |

@@ -25,7 +25,7 @@ ENGINE = "team-native"
 MEMORY_BYTES = 768 << 20
 GLS_MODES = ("legacy", "metr", "sparrow")
 SWAP_MODES = ("random", "smart")
-MOVE_MODES = ("legacy", "fits")
+MOVE_MODES = ("legacy", "fits", "slide")
 VERIFIERS = ("reference", "hybrid", "hybrid-fit")
 
 

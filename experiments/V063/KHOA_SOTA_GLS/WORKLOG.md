@@ -74,3 +74,23 @@
   - Lệnh test (không đặt `AGN_TEAM_NATIVE_EXE`):
     - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py tests/r07/test_v063_hybrid.py` → `15 passed, 5 skipped in 0.77s`.
   - Smoke test `Repair` trực tiếp qua `--seed-layout` (`--max-k 50 --seconds 2 --seed 13 --threads 1` trên `SOURCE`): `legacy` (`n=36`, `VALID`), `metr` (`n=36`, `VALID`), `sparrow` (`n=36`, `VALID`), `sparrow + smart` (`n=35`, `VALID`).
+
+---
+
+## Mốc 3 — 2026-12-19 · Task 3: Python `sota_native.py` — `extract_seed_layout`, `run_proposal` & cờ CLI
+
+- **Thay đổi triển khai:**
+  - `src/adagraph_nest/r07/sota_native.py`:
+    - Thêm `GLS_MODES = ("legacy", "metr", "sparrow")`, `SWAP_MODES = ("random", "smart")`, và dataclass `ProposalResult(raw, n, outcome, receipt_path, cleanup_confirmed)`.
+    - Triển khai `extract_seed_layout(problem, raw)` phân tích R0.7 JSON qua `parse_output`, từ chối `n == 0` bằng `ContractError`, khôi phục pose tịnh tiến/quay đúng chiều (no-reflection) theo anchor `piece.vertices[0]` (khớp `pt - origin` trong `sota_solver.cpp`) bằng Procrustes 2D (`hypot(u, v) > 0`, max residual `<= 1e-6 mm`), trả `(n, json_bytes)`.
+    - Triển khai `run_proposal(...)` (dùng chung helper `_invoke_native` với `search`) để stage `native.json` + `seed.json` tùy chọn, gọi `sota_solver.exe` với `--gls-mode`, `--swap-mode`, `--seed-layout`, `--max-k`, ép `n > seed_n` khi warm-start, serialize R0.7 bytes nhưng không chạy verifier độc lập (tránh xác minh 2 lần khi gọi từ `v063_hybrid.py`).
+    - Cập nhật `search(...)` và `main()` thêm `--gls-mode`, `--swap-mode`, `--seed-output`, `--max-k` (giữ tương thích ngược khi bỏ qua tham số mới; ép `token.n > seed_n`).
+  - `tests/r07/test_sota_native.py`: bổ sung 6 unit & integration tests (`test_extract_seed_layout_roundtrip_nonconvex_and_circle`, `test_extract_seed_layout_rejects_reflected_or_empty`, `test_search_and_run_proposal_pass_gls_swap_and_seed_flags`, `test_search_warm_end_to_end_native`, `test_run_proposal_skips_verifier_and_enforces_strict_seed_improvement`, `test_main_forwards_gls_swap_seed_output_and_max_k`).
+- **TDD RED:**
+  - Lệnh: `$env:PYTEST_DEBUG_TEMPROOT = "$env:TEMP\agn-pytest-tmp"; .\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py -k "extract_seed or pass_gls or warm_end_to_end"`
+  - Kết quả: `3 failed, 1 skipped, 9 deselected in 0.39s` (`AttributeError: module 'adagraph_nest.r07.sota_native' has no attribute 'extract_seed_layout'` / `'run_proposal'`).
+- **TDD GREEN & Regression:**
+  - Lệnh (có `AGN_TEAM_NATIVE_EXE="$env:TEMP\agn-khoa-build\sota_solver.exe"`):
+    - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py tests/r07/test_v063_hybrid.py` → `26 passed in 5.95s` (`15` trong `test_sota_native.py`, `11` trong `test_v063_hybrid.py`).
+  - Lệnh (không đặt `AGN_TEAM_NATIVE_EXE`):
+    - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py` → `9 passed, 6 skipped in 0.94s`.

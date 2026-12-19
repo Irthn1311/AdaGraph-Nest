@@ -10,7 +10,7 @@ from time import monotonic
 import pytest
 
 from adagraph_nest.r07 import sota_native
-from adagraph_nest.r07.problem import Pose, empty_output, parse, serialize
+from adagraph_nest.r07.problem import ContractError, Pose, empty_output, parse, parse_output, serialize
 from adagraph_nest.r07.runner import InvocationResult
 from adagraph_nest.r07.verifier import verify_bytes
 
@@ -191,3 +191,222 @@ def test_native_seed_layout_accepts_tight_1mm_seed(problem_path, tmp_path):
     assert payload["n"] == 2
     token = verify_bytes(problem, serialize(problem, _poses_from_native(payload)))
     assert token.verdict == "VALID" and token.n == 2
+
+
+def _valid_1kit_poses() -> tuple[Pose, ...]:
+    return (
+        Pose("s:0", 0, 300.0, 10.0, math.pi / 2, "seed"),
+        Pose("s:1", 0, 600.0, 10.0, math.pi / 2, "seed"),
+        Pose("s:2", 1, 1000.0, 100.0, 0.0, "seed"),
+    )
+
+
+def _valid_2kit_native_payload() -> dict:
+    return {
+        "n": 2,
+        "poses": [
+            {"type_index": 0, "x": 300.0, "y": 10.0, "theta": math.pi / 2},
+            {"type_index": 0, "x": 600.0, "y": 10.0, "theta": math.pi / 2},
+            {"type_index": 0, "x": 900.0, "y": 10.0, "theta": math.pi / 2},
+            {"type_index": 0, "x": 1200.0, "y": 10.0, "theta": math.pi / 2},
+            {"type_index": 1, "x": 1500.0, "y": 100.0, "theta": 0.0},
+            {"type_index": 1, "x": 1700.0, "y": 100.0, "theta": 0.0},
+        ],
+    }
+
+
+def test_extract_seed_layout_roundtrip_nonconvex_and_circle():
+    problem = parse(SOURCE)
+    poses = (
+        Pose("p:0", 0, 350.0, 100.0, 1.1, "test"),
+        Pose("p:1", 0, 950.0, 100.0, 1.1, "test"),
+        Pose("p:2", 1, 1500.0, 250.0, 0.0, "test"),
+    )
+    raw = serialize(problem, poses)
+
+    n, seed_bytes = sota_native.extract_seed_layout(problem, raw)
+    assert n == 1
+    payload = json.loads(seed_bytes)
+    assert payload["n"] == 1
+    assert len(payload["poses"]) == 3
+
+    disk_pose = next(item for item in payload["poses"] if item["type_index"] == 1)
+    assert disk_pose["x"] == pytest.approx(1500.0, abs=1e-12)
+    assert disk_pose["y"] == pytest.approx(250.0, abs=1e-12)
+    assert disk_pose["theta"] == 0.0
+
+    recovered = tuple(
+        Pose(f"rec:{i}", item["type_index"], float(item["x"]), float(item["y"]), float(item["theta"]), "seed")
+        for i, item in enumerate(payload["poses"])
+    )
+    reserialized = serialize(problem, recovered)
+    expected_placements = parse_output(problem, raw)
+    actual_placements = parse_output(problem, reserialized)
+    for exp, act in zip(expected_placements, actual_placements):
+        assert exp.type_index == act.type_index
+        if exp.center is not None:
+            assert math.hypot(float(exp.center[0] - act.center[0]), float(exp.center[1] - act.center[1])) <= 1e-6
+        else:
+            max_err = max(
+                math.hypot(float(ev[0] - av[0]), float(ev[1] - av[1]))
+                for ev, av in zip(exp.vertices, act.vertices)
+            )
+            assert max_err <= 1e-6
+
+
+def test_extract_seed_layout_rejects_reflected_or_empty():
+    problem = parse(SOURCE)
+    with pytest.raises(ContractError):
+        sota_native.extract_seed_layout(problem, empty_output())
+
+    raw = serialize(problem, _valid_1kit_poses())
+    doc = json.loads(raw)
+    for placement in doc["placements"]:
+        if "vertices" in placement:
+            placement["vertices"] = [[x, 1000.0 - y] for x, y in placement["vertices"]]
+            break
+    mirrored_raw = json.dumps(doc).encode("utf-8")
+    with pytest.raises(ContractError):
+        sota_native.extract_seed_layout(problem, mirrored_raw)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="independent Windows verifier Job")
+def test_search_and_run_proposal_pass_gls_swap_and_seed_flags(problem_path, tmp_path, monkeypatch):
+    problem = parse(SOURCE)
+    seed_raw = serialize(problem, _valid_1kit_poses())
+    recorded = []
+
+    def fake_run(argv, *, cwd, stdout_path, stderr_path, **kwargs):
+        seed_file = Path(cwd) / "seed.json"
+        assert seed_file.is_file()
+        seed_doc = json.loads(seed_file.read_text(encoding="utf-8"))
+        assert seed_doc["n"] == 1
+        recorded.append(list(argv))
+        stdout_path.write_text(json.dumps(_valid_2kit_native_payload()), encoding="utf-8")
+        at = monotonic()
+        return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.1, at + 0.1, at,
+                                "exited", 221, 0, False, True, (), 0.0, 1024, 1, None, None)
+
+    monkeypatch.setattr(sota_native, "run_invocation", fake_run)
+
+    proposal = sota_native.run_proposal(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / "work-proposal",
+        seed=7,
+        deadline=monotonic() + 5,
+        gls_mode="sparrow",
+        swap_mode="smart",
+        seed_raw=seed_raw,
+        max_k=3,
+    )
+    assert proposal.cleanup_confirmed
+    assert proposal.n == 2
+    assert proposal.raw is not None
+    assert proposal.receipt_path.is_file()
+
+    result = sota_native.search(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / "work-search",
+        seed=7,
+        deadline=monotonic() + 5,
+        gls_mode="sparrow",
+        swap_mode="smart",
+        seed_raw=seed_raw,
+        max_k=3,
+    )
+    assert result.cleanup_confirmed
+    assert result.n == 2
+
+    assert len(recorded) == 2
+    for argv in recorded:
+        pairs = list(zip(argv, argv[1:]))
+        assert ("--gls-mode", "sparrow") in pairs
+        assert ("--swap-mode", "smart") in pairs
+        assert ("--seed-layout", "seed.json") in pairs
+        assert ("--max-k", "3") in pairs
+
+
+def test_search_warm_end_to_end_native(problem_path, tmp_path):
+    binary = _native_binary()
+    problem = parse(SOURCE)
+    valid_1kit_raw = serialize(problem, _valid_1kit_poses())
+    assert verify_bytes(problem, valid_1kit_raw).verdict == "VALID"
+
+    result = sota_native.search(
+        problem_path,
+        backend_path=binary,
+        work_dir=tmp_path / "work",
+        seed=13,
+        deadline=monotonic() + 6,
+        gls_mode="sparrow",
+        swap_mode="smart",
+        seed_raw=valid_1kit_raw,
+        max_k=3,
+    )
+    assert result.cleanup_confirmed
+    assert result.n >= 2
+    assert verify_bytes(problem, result.raw).verdict == "VALID"
+
+
+def test_run_proposal_skips_verifier_and_enforces_strict_seed_improvement(problem_path, tmp_path, monkeypatch):
+    problem = parse(SOURCE)
+    seed_raw = serialize(problem, _valid_1kit_poses())
+
+    def forbid_verifier(*args, **kwargs):
+        raise AssertionError("run_proposal must not invoke IsolatedVerifier")
+
+    def echo_run(argv, *, cwd, stdout_path, stderr_path, **kwargs):
+        stdout_path.write_text(json.dumps(json.loads((Path(cwd) / "seed.json").read_text(encoding="utf-8"))), encoding="utf-8")
+        at = monotonic()
+        return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.1, at + 0.1, at,
+                                "exited", 221, 0, False, True, (), 0.0, 1024, 1, None, None)
+
+    monkeypatch.setattr(sota_native, "IsolatedVerifier", forbid_verifier)
+    monkeypatch.setattr(sota_native, "run_invocation", echo_run)
+    proposal = sota_native.run_proposal(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / "work-echo",
+        seed=5,
+        deadline=monotonic() + 5,
+        seed_raw=seed_raw,
+    )
+    assert proposal.raw is None and proposal.n == 0 and proposal.outcome == "no_proposal"
+    assert proposal.cleanup_confirmed and proposal.receipt_path.is_file()
+
+
+def test_main_forwards_gls_swap_seed_output_and_max_k(problem_path, tmp_path, monkeypatch):
+    problem = parse(SOURCE)
+    seed_raw = serialize(problem, _valid_1kit_poses())
+    seed_output = tmp_path / "seed_out.json"
+    seed_output.write_bytes(seed_raw)
+    captured = {}
+
+    def fake_search(path, **kwargs):
+        captured["path"] = path
+        captured.update(kwargs)
+        return sota_native.SearchResult(empty_output(), 0, None, True)
+
+    monkeypatch.setattr(sota_native, "search", fake_search)
+    rc = sota_native.main([
+        str(problem_path),
+        "--backend-path", sys.executable,
+        "--work-dir", str(tmp_path / "work-cli"),
+        "--seconds", "2",
+        "--seed", "9",
+        "--threads", "1",
+        "--anytime",
+        "--engine", sota_native.ENGINE,
+        "--gls-mode", "metr",
+        "--swap-mode", "smart",
+        "--seed-output", str(seed_output),
+        "--max-k", "4",
+    ])
+    assert rc == 0
+    assert captured["path"] == problem_path
+    assert captured["gls_mode"] == "metr"
+    assert captured["swap_mode"] == "smart"
+    assert captured["seed_raw"] == seed_raw
+    assert captured["max_k"] == 4

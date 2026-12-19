@@ -282,3 +282,40 @@
   - `synth_q1_high_copy`: `base=9` | `metr+random=8` | `sparrow+random=8` | `sparrow+smart=9`
 
 - **Phát hiện quan trọng:** Đúng như giả thuyết ở Mốc 6, khi tăng budget từ `4.0s → 10.0s`, **`sparrow+smart` đảo chiều vượt lên đứng đầu** (`80` vs `73` bộ, đặc biệt trên bài lõm lồng nhau `synth_u_notch_interlock` tăng `+7` bộ: `33` vs `26`). Tuy nhiên độ dao động theo seed vẫn lớn (ví dụ `sparrow+random` tụt từ `71` ở 4s xuống `63` ở 10s), và chưa đo trên dataset thật `ITHackathon` (`C2`/`C3` 30s/120s).
+
+---
+
+## Mốc 9 — 2026-12-19 · Đo đối chứng trên **20 đề chính thức `C2`** (`datasets/ITHackathon-main/train`)
+
+- **Điều kiện cố định:** `seed = 306321`, `28.75s` solver time/lượt (khớp manifest `C2`), `threads = 1`, `4` worker song song trên host `12` luồng, **60/60 (100%)** đầu ra được serialize và kiểm định độc lập bằng `verify_bytes == VALID`.
+- **Script & dữ liệu (ngoài Git):** `$env:TEMP\agn-khoa-build\run_c2_real.py` · `$env:TEMP\agn-khoa-build\c2_real_results.csv` · `$env:TEMP\agn-khoa-build\c2_real_results.json`.
+
+### Bảng tổng hợp 20 đề `C2` chính thức (`28.75s`, `seed = 306321`)
+
+| Cấu hình | Valid | Tổng bộ | Tổng WA (`m²`) | W / T / L vs `base` | W / T / L vs `hist A1` | W / T / L vs `hist HF` |
+|---|---:|---:|---:|---:|---:|---:|
+| **`base` (`sota_solver_base.exe`, v0.6.3 cũ)** | 20/20 | 347 | `47.172753` | — | 2 / 9 / 9 | 0 / 4 / 16 |
+| **`new: sparrow+random`** | **20/20** | **350** | **`46.316462`** | **3 / 17 / 0** | 2 / 10 / 8 | 0 / 4 / 16 |
+| `new: sparrow+smart` | 20/20 | 347 | `47.023286` | 1 / 18 / 1 | 2 / 10 / 8 | 0 / 4 / 16 |
+| *Ref lịch sử `hist: team-native old`* | *20/20* | *349* | *`46.273494`* | — | — | — |
+| *Ref lịch sử `hist: cardinal-direct A1`* | *20/20* | *351* | *`45.028836`* | — | — | — |
+| *Ref lịch sử `hist: parent-hybrid-fit`* | *20/20* | *369* | *`39.140747`* | — | — | — |
+
+*(Lưu ý: `hist` là số liệu tham chiếu từ máy đo gốc của team trong `experiments/V063/A3-A4/EXPERIMENT_LEDGER/results.csv`, khác phần cứng/tải nên chỉ dùng đối chiếu mô tả; phép so nhân quả trực tiếp cùng máy là `base` vs `new: sparrow+random` vs `new: sparrow+smart`.)*
+
+### Chi tiết các đề có chênh lệch giữa `base` và `new`
+
+| Input | `base` (cũ) | `new: sparrow+random` | `new: sparrow+smart` | Ghi chú |
+|---|---:|---:|---:|---|
+| `set_000076.json` | 14 (`2.865206`) | **15 (`2.427007`)** | **15 (`2.427007`)** | `+1` bộ (`-0.438199 m²`) |
+| `set_000130.json` | 33 (`2.074182`) | **34 (`1.864309`)** | 33 (`2.074182`) | `+1` bộ (`-0.209873 m²`) |
+| `set_000326.json` | 31 (`2.545230`) | **32 (`2.337011`)** | 31 (`2.545230`) | `+1` bộ (`-0.208219 m²`) |
+| `set_000592.json` | 24 (`2.070423`) | 24 (`2.070423`) | 23 (`2.359155`) | `smart` giảm `-1` bộ |
+
+*(16 đề còn lại hòa tuyệt đối cả 3 arm.)*
+
+### Đánh giá khách quan trên đề thi thật
+
+1. **`new: sparrow+random` cải thiện rõ ràng và ổn định trên đề thi thật:** Bất bại trước bản cũ (`3` thắng / `17` hòa / `0` thua, `+3` bộ, giảm `-0.856291 m²` / `-1.82%` WA), và thu hẹp khoảng cách với `hist: cardinal-direct A1` xuống chỉ còn **1 bộ** (`350` vs `351`).
+2. **`Smart Swap` chưa đem lại lợi ích ròng ở `28.75s` trên đề thật:** `sparrow+smart` đạt `347` bộ (`1/18/1`, thua `sparrow+random` `3` bộ). Nên đổi khuyến nghị mặc định cho `team-native`/`team-warm` sang `sparrow+random` khi ngân sách ngắn `<= 30s`.
+3. **Khoảng cách lớn vẫn nằm ở việc so với `PackingSolver + hybrid-fit`:** Trên cùng 20 đề `C2`, `hist: parent-hybrid-fit` đạt `369` bộ (`39.140747 m²`, thắng cả 3 arm `sota_solver` `16` đề, hòa `4`, thua `0`). Đòn bẩy lớn nhất tiếp theo cho `sota_solver.cpp` là cải tiến **hàm tách chồng lấn & lượng giác trực tiếp / dịch chuyển trục kiểu `LS-DT`** và **chạy đo 120s (`C3`)** cùng `hybrid-fit` verifier.

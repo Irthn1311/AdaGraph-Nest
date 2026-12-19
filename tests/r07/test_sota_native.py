@@ -27,6 +27,16 @@ def problem_path(tmp_path):
     return path
 
 
+@pytest.fixture(params=("reference", "hybrid-fit"))
+def native_library(request):
+    if request.param == "reference":
+        return None
+    path = os.environ.get("AGN_V062_TEST_LIBRARY")
+    if not path:
+        pytest.skip("provide the local native verifier library for hybrid-fit admission")
+    return Path(path).resolve(strict=True)
+
+
 def test_stage_problem_preserves_fractional_displacements():
     original = SOURCE.replace(b"[573,15]", b"[573.023461,15]")
     staged = json.loads(sota_native._stage_problem(parse(original)))
@@ -35,7 +45,7 @@ def test_stage_problem_preserves_fractional_displacements():
     assert staged["pieces"][1]["radius"] == 50
 
 
-def test_team_native_binary_and_windows_job_wrapper(problem_path, tmp_path):
+def test_team_native_binary_and_windows_job_wrapper(problem_path, tmp_path, native_library):
     executable = os.environ.get("AGN_TEAM_NATIVE_EXE")
     if os.name != "nt" or not executable:
         pytest.skip("provide a local team solver build for the Windows native integration test")
@@ -45,13 +55,16 @@ def test_team_native_binary_and_windows_job_wrapper(problem_path, tmp_path):
                              capture_output=True, check=True, timeout=4)
     assert json.loads(command.stdout)["n"] == 3
     result = sota_native.search(problem_path, backend_path=binary, work_dir=tmp_path / "work",
-                                seed=13, deadline=monotonic() + 6)
+                                seed=13, deadline=monotonic() + 6, native_library=native_library)
     token = verify_bytes(problem, result.raw)
     assert result.cleanup_confirmed and token.verdict == "VALID" and token.n == result.n >= 3
+    if native_library is not None:
+        receipts = list((tmp_path / "work").glob("team-native-*/verify-*/verifier-native.json"))
+        assert receipts and all(json.loads(path.read_bytes())["effective_variant"] == "hybrid-fit" for path in receipts)
 
 
 @pytest.mark.skipif(os.name != "nt", reason="independent Windows verifier Job")
-def test_wrapper_does_not_admit_native_overlap(problem_path, tmp_path, monkeypatch):
+def test_wrapper_does_not_admit_native_overlap(problem_path, tmp_path, monkeypatch, native_library):
     def counterfeit(*args, cwd, stdout_path, stderr_path, **kwargs):
         pose = {"x": 100, "y": 100, "theta": 0}
         stdout_path.write_text(json.dumps({
@@ -63,7 +76,7 @@ def test_wrapper_does_not_admit_native_overlap(problem_path, tmp_path, monkeypat
 
     monkeypatch.setattr(sota_native, "run_invocation", counterfeit)
     result = sota_native.search(problem_path, backend_path=sys.executable, work_dir=tmp_path / "work",
-                                seed=0, deadline=monotonic() + 5)
+                                seed=0, deadline=monotonic() + 5, native_library=native_library)
     assert result.raw == empty_output() and result.cleanup_confirmed
 
 

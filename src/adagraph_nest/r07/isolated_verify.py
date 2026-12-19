@@ -52,6 +52,9 @@ class IsolatedVerifier:
         self.affinity_mask = affinity_mask
         self._next = 1
 
+    def _worker_command(self) -> tuple[str, ...]:
+        return ("adagraph_nest.r07.isolated_verify",)
+
     def __call__(self, problem: Problem, raw: bytes, limit: int, deadline: float) -> VerifyResult:
         trial = self.sandbox / f"verify-{self._next:04d}"
         self._next += 1
@@ -64,7 +67,7 @@ class IsolatedVerifier:
         remaining = deadline - monotonic()
         if remaining <= 0:
             raise TimeoutError("verifier deadline passed before spawn")
-        argv = [sys.executable, "-m", "adagraph_nest.r07.isolated_verify", str(self.problem_path),
+        argv = [sys.executable, "-m", *self._worker_command(), str(self.problem_path),
                 str(candidate), "--limit", str(limit)]
         if self.profile_phases:
             argv.append("--phase-profile")

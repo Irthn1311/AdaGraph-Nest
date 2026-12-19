@@ -1,0 +1,1213 @@
+{
+  "version": 1,
+  "split": "development",
+  "source": "experiments/V062/A2/CASE_REGISTRY.json",
+  "exposure_definition": "A1 = indexed fresh horizon120. B2 = indexed A2 b2-team. Other historical and diagnostic exposures may exist. C1-C3 are development.",
+  "cohorts": {
+    "C1": {
+      "state": "frozen",
+      "design": "Diagnostic and conditioned: named outcomes, then extreme B2 observations.",
+      "cases": [
+        "set_000036.json",
+        "set_000205.json",
+        "set_000326.json",
+        "set_000359.json",
+        "set_000382.json",
+        "set_000409.json",
+        "set_000498.json",
+        "set_000545.json",
+        "set_000583.json",
+        "set_000592.json",
+        "set_000726.json",
+        "set_000755.json",
+        "set_000782.json",
+        "set_000855.json",
+        "set_000915.json"
+      ],
+      "reasons": {
+        "set_000036.json": "Largest remaining B2 certificate gap.",
+        "set_000205.json": "B2 frozen v0.6 terminal timeout; clean A1 source available.",
+        "set_000326.json": "Persistent +4 vs A1 on the B3 seed; B2 cache regression.",
+        "set_000359.json": "Strict repair exhausted trim cap on a 340-piece archived layout.",
+        "set_000382.json": "B2 near-bound lost one kit against the same-seed Cardinal-Direct control.",
+        "set_000409.json": "Largest remaining B2 reference layout.",
+        "set_000498.json": "Longest remaining B2 terminal plateaus.",
+        "set_000545.json": "Longest remaining B2 terminal plateaus.",
+        "set_000583.json": "Highest remaining multiplicity-weighted vertex count in B2.",
+        "set_000592.json": "Persistent ties A1 and cold in B3; strict repair and cutoff replay.",
+        "set_000726.json": "Archived B1 coordinator cutoff candidate subsequently verified at k=6.",
+        "set_000755.json": "B3 full-movable cleanup failure; persistent +1 vs A1.",
+        "set_000782.json": "Persistent -1 vs A1 and cold in B3.",
+        "set_000855.json": "Strict repair and partial-seed regressions at k=5; two conditioned sources.",
+        "set_000915.json": "Smallest remaining B2 certificate gap."
+      },
+      "strata": {
+        "area-q1-complexity-high": 3,
+        "area-q1-complexity-low": 2,
+        "area-q2-complexity-high": 2,
+        "area-q2-complexity-low": 1,
+        "area-q3-complexity-high": 1,
+        "area-q3-complexity-low": 2,
+        "area-q4-complexity-high": 1,
+        "area-q5-complexity-high": 2,
+        "area-q5-complexity-low": 1
+      },
+      "indexed_exposure": {
+        "A1 / B2": 7,
+        "no-A1 / B2": 8
+      }
+    },
+    "C2": {
+      "state": "frozen",
+      "design": "Component ablation: two per stratum, one B2 anchor and one outside B2 where available.",
+      "cases": [
+        "set_000019.json",
+        "set_000042.json",
+        "set_000076.json",
+        "set_000092.json",
+        "set_000130.json",
+        "set_000157.json",
+        "set_000205.json",
+        "set_000232.json",
+        "set_000234.json",
+        "set_000241.json",
+        "set_000266.json",
+        "set_000326.json",
+        "set_000415.json",
+        "set_000545.json",
+        "set_000583.json",
+        "set_000592.json",
+        "set_000593.json",
+        "set_000672.json",
+        "set_000682.json",
+        "set_000782.json"
+      ],
+      "reasons": {},
+      "strata": {
+        "area-q1-complexity-high": 2,
+        "area-q1-complexity-low": 2,
+        "area-q2-complexity-high": 2,
+        "area-q2-complexity-low": 2,
+        "area-q3-complexity-high": 2,
+        "area-q3-complexity-low": 2,
+        "area-q4-complexity-high": 2,
+        "area-q4-complexity-low": 2,
+        "area-q5-complexity-high": 2,
+        "area-q5-complexity-low": 2
+      },
+      "indexed_exposure": {
+        "A1 / B2": 1,
+        "no-A1 / B2": 10,
+        "no-A1 / no-B2": 9
+      }
+    },
+    "C3": {
+      "state": "frozen",
+      "design": "Integrated fresh 120 s: at least three per stratum, prioritizing lower indexed exposure.",
+      "cases": [
+        "set_000019.json",
+        "set_000036.json",
+        "set_000042.json",
+        "set_000076.json",
+        "set_000092.json",
+        "set_000095.json",
+        "set_000098.json",
+        "set_000101.json",
+        "set_000130.json",
+        "set_000147.json",
+        "set_000157.json",
+        "set_000205.json",
+        "set_000229.json",
+        "set_000232.json",
+        "set_000234.json",
+        "set_000241.json",
+        "set_000266.json",
+        "set_000354.json",
+        "set_000359.json",
+        "set_000415.json",
+        "set_000437.json",
+        "set_000495.json",
+        "set_000506.json",
+        "set_000545.json",
+        "set_000549.json",
+        "set_000563.json",
+        "set_000599.json",
+        "set_000672.json",
+        "set_000682.json",
+        "set_000700.json",
+        "set_000726.json",
+        "set_000896.json"
+      ],
+      "reasons": {},
+      "strata": {
+        "area-q1-complexity-high": 4,
+        "area-q1-complexity-low": 4,
+        "area-q2-complexity-high": 3,
+        "area-q2-complexity-low": 3,
+        "area-q3-complexity-high": 3,
+        "area-q3-complexity-low": 3,
+        "area-q4-complexity-high": 3,
+        "area-q4-complexity-low": 3,
+        "area-q5-complexity-high": 3,
+        "area-q5-complexity-low": 3
+      },
+      "indexed_exposure": {
+        "A1 / B2": 4,
+        "A1 / no-B2": 3,
+        "no-A1 / B2": 9,
+        "no-A1 / no-B2": 16
+      }
+    },
+    "C4": {
+      "state": "proposed",
+      "design": "Controlled replay: single physical P-core.",
+      "cases": [
+        "set_000095.json",
+        "set_000205.json",
+        "set_000326.json",
+        "set_000382.json",
+        "set_000583.json",
+        "set_000755.json",
+        "set_000782.json"
+      ],
+      "reasons": {
+        "set_000095.json": "Original B4 replay; lower-complexity shape.",
+        "set_000205.json": "Outer cutoff regression.",
+        "set_000326.json": "Warm positive and cache loss.",
+        "set_000382.json": "Near-bound loss.",
+        "set_000583.json": "Original B4 replay; high vertex count.",
+        "set_000755.json": "Full-movable cleanup regression.",
+        "set_000782.json": "Warm negative."
+      },
+      "strata": {
+        "area-q1-complexity-high": 2,
+        "area-q1-complexity-low": 2,
+        "area-q2-complexity-high": 1,
+        "area-q2-complexity-low": 1,
+        "area-q5-complexity-high": 1
+      },
+      "indexed_exposure": {
+        "A1 / B2": 2,
+        "no-A1 / B2": 5
+      }
+    },
+    "C5": {
+      "state": "proposed",
+      "design": "Fresh 300 s headroom investigation.",
+      "cases": [
+        "set_000326.json",
+        "set_000382.json",
+        "set_000409.json",
+        "set_000545.json",
+        "set_000755.json",
+        "set_000855.json"
+      ],
+      "reasons": {
+        "set_000326.json": "Nine kits below its B2 certified upper.",
+        "set_000382.json": "Eight kits below the B2 upper; same counts in A1 fresh 120/300 s.",
+        "set_000409.json": "Largest B2 reference layout by placement count.",
+        "set_000545.json": "Long B2 terminal plateau with four kits of certificate headroom.",
+        "set_000755.json": "A1 fresh 300 s gained five vs its same-seed fresh 120 s.",
+        "set_000855.json": "A1 fresh 300 s gained after 120 s; B2 later found a fresh k=10."
+      },
+      "strata": {
+        "area-q1-complexity-high": 3,
+        "area-q1-complexity-low": 1,
+        "area-q3-complexity-low": 1,
+        "area-q5-complexity-low": 1
+      },
+      "indexed_exposure": {
+        "A1 / B2": 3,
+        "no-A1 / B2": 3
+      }
+    }
+  },
+  "overlap": {
+    "C1/C2": [
+      "set_000205.json",
+      "set_000326.json",
+      "set_000545.json",
+      "set_000583.json",
+      "set_000592.json",
+      "set_000782.json"
+    ],
+    "C1/C3": [
+      "set_000036.json",
+      "set_000205.json",
+      "set_000359.json",
+      "set_000545.json",
+      "set_000726.json"
+    ],
+    "C1/C4": [
+      "set_000205.json",
+      "set_000326.json",
+      "set_000382.json",
+      "set_000583.json",
+      "set_000755.json",
+      "set_000782.json"
+    ],
+    "C1/C5": [
+      "set_000326.json",
+      "set_000382.json",
+      "set_000409.json",
+      "set_000545.json",
+      "set_000755.json",
+      "set_000855.json"
+    ],
+    "C2/C3": [
+      "set_000019.json",
+      "set_000042.json",
+      "set_000076.json",
+      "set_000092.json",
+      "set_000130.json",
+      "set_000157.json",
+      "set_000205.json",
+      "set_000232.json",
+      "set_000234.json",
+      "set_000241.json",
+      "set_000266.json",
+      "set_000415.json",
+      "set_000545.json",
+      "set_000672.json",
+      "set_000682.json"
+    ],
+    "C2/C4": [
+      "set_000205.json",
+      "set_000326.json",
+      "set_000583.json",
+      "set_000782.json"
+    ],
+    "C2/C5": [
+      "set_000326.json",
+      "set_000545.json"
+    ],
+    "C3/C4": [
+      "set_000095.json",
+      "set_000205.json"
+    ],
+    "C3/C5": [
+      "set_000545.json"
+    ],
+    "C4/C5": [
+      "set_000326.json",
+      "set_000382.json",
+      "set_000755.json"
+    ]
+  },
+  "cases": [
+    {
+      "id": "set_000019",
+      "input": "set_000019.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q2-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 24,
+      "kit_pieces": 20,
+      "vertices_with_multiplicity": 649,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000036",
+      "input": "set_000036.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q2-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve",
+        "b2-team"
+      ],
+      "certified_upper": 28,
+      "kit_pieces": 37,
+      "vertices_with_multiplicity": 1150,
+      "b2_reference": {
+        "kits": 22,
+        "placements": 814,
+        "certified_gap": 6,
+        "terminal_no_gain_seconds": 26.686830300008296
+      }
+    },
+    {
+      "id": "set_000042",
+      "input": "set_000042.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 42,
+      "kit_pieces": 17,
+      "vertices_with_multiplicity": 611,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000076",
+      "input": "set_000076.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q3-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 20,
+      "kit_pieces": 34,
+      "vertices_with_multiplicity": 1129,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000092",
+      "input": "set_000092.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q4-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 18,
+      "kit_pieces": 20,
+      "vertices_with_multiplicity": 1159,
+      "b2_reference": {
+        "kits": 15,
+        "placements": 300,
+        "certified_gap": 3,
+        "terminal_no_gain_seconds": 64.30697990000772
+      }
+    },
+    {
+      "id": "set_000095",
+      "input": "set_000095.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q2-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team",
+        "focused-controlled"
+      ],
+      "certified_upper": 25,
+      "kit_pieces": 16,
+      "vertices_with_multiplicity": 721,
+      "b2_reference": {
+        "kits": 20,
+        "placements": 320,
+        "certified_gap": 5,
+        "terminal_no_gain_seconds": 91.20879979999154
+      }
+    },
+    {
+      "id": "set_000098",
+      "input": "set_000098.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-low",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 35,
+      "kit_pieces": 17,
+      "vertices_with_multiplicity": 718,
+      "b2_reference": {
+        "kits": 29,
+        "placements": 493,
+        "certified_gap": 6,
+        "terminal_no_gain_seconds": 77.45967960001144
+      }
+    },
+    {
+      "id": "set_000101",
+      "input": "set_000101.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve"
+      ],
+      "certified_upper": 35,
+      "kit_pieces": 20,
+      "vertices_with_multiplicity": 762,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000128",
+      "input": "set_000128.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve"
+      ],
+      "certified_upper": 33,
+      "kit_pieces": 28,
+      "vertices_with_multiplicity": 1020,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000130",
+      "input": "set_000130.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-high",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 41,
+      "kit_pieces": 27,
+      "vertices_with_multiplicity": 587,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000147",
+      "input": "set_000147.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 31,
+      "kit_pieces": 30,
+      "vertices_with_multiplicity": 994,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000157",
+      "input": "set_000157.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q5-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 13,
+      "kit_pieces": 25,
+      "vertices_with_multiplicity": 1578,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000205",
+      "input": "set_000205.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q2-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 23,
+      "kit_pieces": 30,
+      "vertices_with_multiplicity": 1152,
+      "b2_reference": {
+        "kits": 20,
+        "placements": 600,
+        "certified_gap": 3,
+        "terminal_no_gain_seconds": 38.973761100001866
+      }
+    },
+    {
+      "id": "set_000229",
+      "input": "set_000229.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 32,
+      "kit_pieces": 21,
+      "vertices_with_multiplicity": 894,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000232",
+      "input": "set_000232.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q4-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 14,
+      "kit_pieces": 27,
+      "vertices_with_multiplicity": 1156,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000234",
+      "input": "set_000234.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q3-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 19,
+      "kit_pieces": 26,
+      "vertices_with_multiplicity": 1271,
+      "b2_reference": {
+        "kits": 16,
+        "placements": 416,
+        "certified_gap": 3,
+        "terminal_no_gain_seconds": 64.29134590001195
+      }
+    },
+    {
+      "id": "set_000241",
+      "input": "set_000241.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q5-complexity-low",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 11,
+      "kit_pieces": 29,
+      "vertices_with_multiplicity": 1447,
+      "b2_reference": {
+        "kits": 9,
+        "placements": 261,
+        "certified_gap": 2,
+        "terminal_no_gain_seconds": 80.74404969999159
+      }
+    },
+    {
+      "id": "set_000266",
+      "input": "set_000266.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q3-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 20,
+      "kit_pieces": 23,
+      "vertices_with_multiplicity": 589,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000326",
+      "input": "set_000326.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-high",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team",
+        "focused-warm"
+      ],
+      "certified_upper": 42,
+      "kit_pieces": 22,
+      "vertices_with_multiplicity": 727,
+      "b2_reference": {
+        "kits": 33,
+        "placements": 726,
+        "certified_gap": 9,
+        "terminal_no_gain_seconds": 18.63737769999716
+      }
+    },
+    {
+      "id": "set_000354",
+      "input": "set_000354.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q5-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve"
+      ],
+      "certified_upper": 14,
+      "kit_pieces": 35,
+      "vertices_with_multiplicity": 1393,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000359",
+      "input": "set_000359.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q3-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve",
+        "b2-team"
+      ],
+      "certified_upper": 22,
+      "kit_pieces": 20,
+      "vertices_with_multiplicity": 1121,
+      "b2_reference": {
+        "kits": 17,
+        "placements": 340,
+        "certified_gap": 5,
+        "terminal_no_gain_seconds": 83.63483950000955
+      }
+    },
+    {
+      "id": "set_000382",
+      "input": "set_000382.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-low",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve",
+        "b2-team"
+      ],
+      "certified_upper": 43,
+      "kit_pieces": 18,
+      "vertices_with_multiplicity": 629,
+      "b2_reference": {
+        "kits": 35,
+        "placements": 630,
+        "certified_gap": 8,
+        "terminal_no_gain_seconds": 33.93931919999886
+      }
+    },
+    {
+      "id": "set_000409",
+      "input": "set_000409.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-high",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 43,
+      "kit_pieces": 25,
+      "vertices_with_multiplicity": 570,
+      "b2_reference": {
+        "kits": 38,
+        "placements": 950,
+        "certified_gap": 5,
+        "terminal_no_gain_seconds": 56.82606649999798
+      }
+    },
+    {
+      "id": "set_000415",
+      "input": "set_000415.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q5-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 12,
+      "kit_pieces": 37,
+      "vertices_with_multiplicity": 1761,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000437",
+      "input": "set_000437.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q4-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve"
+      ],
+      "certified_upper": 16,
+      "kit_pieces": 27,
+      "vertices_with_multiplicity": 1395,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000495",
+      "input": "set_000495.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q4-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 15,
+      "kit_pieces": 31,
+      "vertices_with_multiplicity": 1731,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000498",
+      "input": "set_000498.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q4-complexity-high",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 16,
+      "kit_pieces": 23,
+      "vertices_with_multiplicity": 1536,
+      "b2_reference": {
+        "kits": 12,
+        "placements": 276,
+        "certified_gap": 4,
+        "terminal_no_gain_seconds": 102.53199259997928
+      }
+    },
+    {
+      "id": "set_000506",
+      "input": "set_000506.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-high",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 33,
+      "kit_pieces": 22,
+      "vertices_with_multiplicity": 679,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000545",
+      "input": "set_000545.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q3-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 19,
+      "kit_pieces": 16,
+      "vertices_with_multiplicity": 804,
+      "b2_reference": {
+        "kits": 15,
+        "placements": 240,
+        "certified_gap": 4,
+        "terminal_no_gain_seconds": 105.58672440001101
+      }
+    },
+    {
+      "id": "set_000549",
+      "input": "set_000549.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q5-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 11,
+      "kit_pieces": 32,
+      "vertices_with_multiplicity": 1640,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000563",
+      "input": "set_000563.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q5-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 6,
+      "kit_pieces": 31,
+      "vertices_with_multiplicity": 1880,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000583",
+      "input": "set_000583.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q5-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team",
+        "focused-controlled"
+      ],
+      "certified_upper": 10,
+      "kit_pieces": 39,
+      "vertices_with_multiplicity": 2078,
+      "b2_reference": {
+        "kits": 8,
+        "placements": 312,
+        "certified_gap": 2,
+        "terminal_no_gain_seconds": 102.05577340000309
+      }
+    },
+    {
+      "id": "set_000592",
+      "input": "set_000592.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q2-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve",
+        "b2-team",
+        "focused-warm"
+      ],
+      "certified_upper": 30,
+      "kit_pieces": 17,
+      "vertices_with_multiplicity": 565,
+      "b2_reference": {
+        "kits": 26,
+        "placements": 442,
+        "certified_gap": 4,
+        "terminal_no_gain_seconds": 18.417638400002033
+      }
+    },
+    {
+      "id": "set_000593",
+      "input": "set_000593.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q4-complexity-high",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 14,
+      "kit_pieces": 31,
+      "vertices_with_multiplicity": 1154,
+      "b2_reference": {
+        "kits": 12,
+        "placements": 372,
+        "certified_gap": 2,
+        "terminal_no_gain_seconds": 101.67248969999491
+      }
+    },
+    {
+      "id": "set_000599",
+      "input": "set_000599.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q4-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve",
+        "b2-team"
+      ],
+      "certified_upper": 18,
+      "kit_pieces": 27,
+      "vertices_with_multiplicity": 955,
+      "b2_reference": {
+        "kits": 15,
+        "placements": 405,
+        "certified_gap": 3,
+        "terminal_no_gain_seconds": 92.9182654999895
+      }
+    },
+    {
+      "id": "set_000672",
+      "input": "set_000672.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q2-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 28,
+      "kit_pieces": 32,
+      "vertices_with_multiplicity": 933,
+      "b2_reference": {
+        "kits": 23,
+        "placements": 736,
+        "certified_gap": 5,
+        "terminal_no_gain_seconds": 96.97279329999583
+      }
+    },
+    {
+      "id": "set_000682",
+      "input": "set_000682.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q4-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 14,
+      "kit_pieces": 15,
+      "vertices_with_multiplicity": 970,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000700",
+      "input": "set_000700.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [],
+      "certified_upper": 34,
+      "kit_pieces": 11,
+      "vertices_with_multiplicity": 565,
+      "b2_reference": null
+    },
+    {
+      "id": "set_000726",
+      "input": "set_000726.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q3-complexity-high",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve",
+        "b2-team"
+      ],
+      "certified_upper": 22,
+      "kit_pieces": 28,
+      "vertices_with_multiplicity": 1224,
+      "b2_reference": {
+        "kits": 18,
+        "placements": 504,
+        "certified_gap": 4,
+        "terminal_no_gain_seconds": 79.2452193999925
+      }
+    },
+    {
+      "id": "set_000755",
+      "input": "set_000755.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-high",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve",
+        "b2-team",
+        "focused-warm"
+      ],
+      "certified_upper": 38,
+      "kit_pieces": 18,
+      "vertices_with_multiplicity": 950,
+      "b2_reference": {
+        "kits": 27,
+        "placements": 486,
+        "certified_gap": 11,
+        "terminal_no_gain_seconds": 5.9757385999837425
+      }
+    },
+    {
+      "id": "set_000782",
+      "input": "set_000782.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q1-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team",
+        "focused-warm"
+      ],
+      "certified_upper": 34,
+      "kit_pieces": 13,
+      "vertices_with_multiplicity": 528,
+      "b2_reference": {
+        "kits": 29,
+        "placements": 377,
+        "certified_gap": 5,
+        "terminal_no_gain_seconds": 90.81686709998758
+      }
+    },
+    {
+      "id": "set_000855",
+      "input": "set_000855.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q5-complexity-low",
+      "a1_role": "stratified",
+      "a1_indexed_phases": [
+        "ablation30",
+        "anytime-factorial30",
+        "horizon120",
+        "horizon120-ladder",
+        "horizon300",
+        "horizon300-ladder"
+      ],
+      "a2_scored_phases": [
+        "b1-paired-admission",
+        "b1-team-orientation",
+        "b1-team-reserve",
+        "b2-team"
+      ],
+      "certified_upper": 12,
+      "kit_pieces": 30,
+      "vertices_with_multiplicity": 1439,
+      "b2_reference": {
+        "kits": 10,
+        "placements": 300,
+        "certified_gap": 2,
+        "terminal_no_gain_seconds": 5.3891434999823105
+      }
+    },
+    {
+      "id": "set_000896",
+      "input": "set_000896.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q2-complexity-low",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 30,
+      "kit_pieces": 17,
+      "vertices_with_multiplicity": 821,
+      "b2_reference": {
+        "kits": 24,
+        "placements": 408,
+        "certified_gap": 6,
+        "terminal_no_gain_seconds": 57.32851589999336
+      }
+    },
+    {
+      "id": "set_000915",
+      "input": "set_000915.json",
+      "split": "development",
+      "family": "contest-training",
+      "stratum": "area-q5-complexity-high",
+      "a1_role": "diagnostic",
+      "a1_indexed_phases": [],
+      "a2_scored_phases": [
+        "b2-team"
+      ],
+      "certified_upper": 10,
+      "kit_pieces": 40,
+      "vertices_with_multiplicity": 1365,
+      "b2_reference": {
+        "kits": 9,
+        "placements": 360,
+        "certified_gap": 1,
+        "terminal_no_gain_seconds": 91.69184400001541
+      }
+    }
+  ]
+}

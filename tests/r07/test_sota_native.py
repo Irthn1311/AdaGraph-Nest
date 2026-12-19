@@ -677,3 +677,118 @@ def test_native_seed_layout_rejects_huge_n_cleanly(problem_path, tmp_path):
     )
     assert command.returncode != 0
     assert "invalid seed kit count" in command.stderr
+
+
+def test_native_move_mode_fits_cold_and_warm_and_invalid(problem_path, tmp_path):
+    binary = _native_binary()
+    problem = parse(SOURCE)
+
+    cold = subprocess.run(
+        [binary, problem_path, "--seconds", "2", "--seed", "13", "--threads", "1", "--max-k", "3",
+         "--gls-mode", "sparrow", "--move-mode", "fits"],
+        capture_output=True, check=True, timeout=10,
+    )
+    cold_payload = json.loads(cold.stdout)
+    assert cold_payload["n"] == 3
+    cold_token = verify_bytes(problem, serialize(problem, _poses_from_native(cold_payload)))
+    assert cold_token.verdict == "VALID" and cold_token.n == 3
+
+    valid_1kit_raw = serialize(problem, _valid_1kit_poses())
+    warm = sota_native.search(
+        problem_path,
+        backend_path=binary,
+        work_dir=tmp_path / "work-fits-warm",
+        seed=13,
+        deadline=monotonic() + 6,
+        gls_mode="sparrow",
+        swap_mode="random",
+        move_mode="fits",
+        seed_raw=valid_1kit_raw,
+        max_k=3,
+    )
+    assert warm.cleanup_confirmed
+    assert warm.n >= 2
+    warm_token = verify_bytes(problem, warm.raw)
+    assert warm_token.verdict == "VALID" and warm_token.n == warm.n
+
+    invalid = subprocess.run(
+        [binary, problem_path, "--seconds", "1", "--seed", "13", "--threads", "1", "--max-k", "1",
+         "--move-mode", "unknown"],
+        capture_output=True, text=True, timeout=10,
+    )
+    assert invalid.returncode != 0
+    assert "invalid --move-mode" in invalid.stderr
+
+
+def test_python_move_mode_forwarding_and_validation(problem_path, tmp_path, monkeypatch):
+    recorded = []
+
+    def fake_run(argv, *, cwd, stdout_path, stderr_path, **kwargs):
+        recorded.append(list(argv))
+        at = monotonic()
+        return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.05, at + 0.05,
+                                at, "exited", 221, 0, False, True, (), 0.0, 1024, 1, None, None)
+
+    monkeypatch.setattr(sota_native, "run_invocation", fake_run)
+
+    with pytest.raises(ValueError, match="invalid move_mode"):
+        sota_native.run_proposal(
+            problem_path,
+            backend_path=sys.executable,
+            work_dir=tmp_path / "work-bad-prop",
+            seed=1,
+            deadline=monotonic() + 5,
+            move_mode="unknown",
+        )
+
+    with pytest.raises(ValueError, match="invalid move_mode"):
+        sota_native.search(
+            problem_path,
+            backend_path=sys.executable,
+            work_dir=tmp_path / "work-bad-search",
+            seed=1,
+            deadline=monotonic() + 5,
+            move_mode="unknown",
+        )
+
+    sota_native.run_proposal(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / "work-fits-prop",
+        seed=7,
+        deadline=monotonic() + 5,
+        move_mode="fits",
+    )
+    sota_native.search(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / "work-fits-search",
+        seed=7,
+        deadline=monotonic() + 5,
+        move_mode="fits",
+    )
+    assert len(recorded) == 2
+    for argv in recorded:
+        pairs = list(zip(argv, argv[1:]))
+        assert ("--move-mode", "fits") in pairs
+
+    captured = {}
+
+    def fake_search(path, **kwargs):
+        captured.update(kwargs)
+        return sota_native.SearchResult(empty_output(), 0, None, True)
+
+    monkeypatch.setattr(sota_native, "search", fake_search)
+    rc = sota_native.main([
+        str(problem_path),
+        "--backend-path", sys.executable,
+        "--work-dir", str(tmp_path / "work-cli-fits"),
+        "--seconds", "2",
+        "--seed", "9",
+        "--threads", "1",
+        "--anytime",
+        "--engine", sota_native.ENGINE,
+        "--move-mode", "fits",
+    ])
+    assert rc == 0
+    assert captured["move_mode"] == "fits"

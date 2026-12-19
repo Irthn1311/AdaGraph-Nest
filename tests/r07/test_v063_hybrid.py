@@ -156,6 +156,7 @@ def test_session_dispatch_team_warm_admits_via_parent(tmp_path, monkeypatch):
         memory_limit_bytes=768 << 20,
         team_gls_mode="sparrow",
         team_swap_mode="smart",
+        team_move_mode="fits",
         verifier="reference",
     )
     session.direct = SimpleNamespace(input_path=input_path, work_dir=work_dir, admit=fake_admit)
@@ -176,6 +177,7 @@ def test_session_dispatch_team_warm_admits_via_parent(tmp_path, monkeypatch):
     assert kwargs["memory_bytes"] == (768 << 20)
     assert kwargs["gls_mode"] == "sparrow"
     assert kwargs["swap_mode"] == "smart"
+    assert kwargs["move_mode"] == "fits"
     assert kwargs["seed_raw"] is incumbent.raw
     assert kwargs["max_k"] == 3
     assert admit_calls == [(candidate_raw, 3, cutoff, work_dir / "team-warm-0007" / "coordinator-admission")]
@@ -251,10 +253,12 @@ def test_main_requires_team_backend_for_team_warm(tmp_path, monkeypatch, capsys)
     assert captured["args"].team_backend_path == rel_team.resolve()
     assert captured["args"].team_gls_mode == "sparrow"
     assert captured["args"].team_swap_mode == "random"
+    assert captured["args"].team_move_mode == "fits"
 
     rc2 = hybrid.main([*base, "--conditioned-sources", str(tmp_path / "sources"), "--operator", "team-warm",
                        "--team-backend-path", str(rel_team), "--team-gls-mode", "metr",
-                       "--team-swap-mode", "smart"])
+                       "--team-swap-mode", "smart", "--team-move-mode", "legacy"])
     assert rc2 == 0
     assert captured["args"].team_gls_mode == "metr"
     assert captured["args"].team_swap_mode == "smart"
+    assert captured["args"].team_move_mode == "legacy"

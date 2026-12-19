@@ -269,6 +269,7 @@ class Session:
             memory_bytes=self.args.memory_limit_bytes,
             gls_mode=self.args.team_gls_mode,
             swap_mode=self.args.team_swap_mode,
+            move_mode=self.args.team_move_mode,
             seed_raw=incumbent.raw,
             max_k=target,
         )
@@ -394,6 +395,7 @@ def main(argv=None):
     parser.add_argument("--team-backend-path", type=Path)
     parser.add_argument("--team-gls-mode", choices=sota_native.GLS_MODES, default="sparrow")
     parser.add_argument("--team-swap-mode", choices=sota_native.SWAP_MODES, default="random")
+    parser.add_argument("--team-move-mode", choices=sota_native.MOVE_MODES, default="fits")
     parser.add_argument("--native-library", type=Path)
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--seconds", type=float, required=True)

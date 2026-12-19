@@ -25,6 +25,7 @@ ENGINE = "team-native"
 MEMORY_BYTES = 768 << 20
 GLS_MODES = ("legacy", "metr", "sparrow")
 SWAP_MODES = ("random", "smart")
+MOVE_MODES = ("legacy", "fits")
 VERIFIERS = ("reference", "hybrid", "hybrid-fit")
 
 
@@ -177,6 +178,7 @@ def _invoke_native(
     memory_bytes,
     gls_mode,
     swap_mode,
+    move_mode: str = "legacy",
     seed_raw,
     max_k,
     emit_events: bool,
@@ -190,6 +192,8 @@ def _invoke_native(
         raise ValueError(f"invalid gls_mode: {gls_mode!r}")
     if swap_mode not in SWAP_MODES:
         raise ValueError(f"invalid swap_mode: {swap_mode!r}")
+    if move_mode not in MOVE_MODES:
+        raise ValueError(f"invalid move_mode: {move_mode!r}")
     if max_k is not None and (type(max_k) is not int or max_k < 1):
         raise ValueError("invalid max_k")
     backend = Path(backend_path).resolve(strict=True)
@@ -237,6 +241,7 @@ def _invoke_native(
         "--checkpoint", fallback.name,
         "--gls-mode", gls_mode,
         "--swap-mode", swap_mode,
+        "--move-mode", move_mode,
     ]
     if seed_bytes is not None:
         argv.extend(("--seed-layout", "seed.json"))
@@ -283,6 +288,7 @@ def run_proposal(
     memory_bytes=MEMORY_BYTES,
     gls_mode="legacy",
     swap_mode="random",
+    move_mode="legacy",
     seed_raw=None,
     max_k=None,
 ) -> ProposalResult:
@@ -290,7 +296,7 @@ def run_proposal(
     ctx = _invoke_native(
         problem_path, backend_path=backend_path, work_dir=work_dir, seed=seed, deadline=deadline,
         threads=threads, memory_bytes=memory_bytes, gls_mode=gls_mode, swap_mode=swap_mode,
-        seed_raw=seed_raw, max_k=max_k, emit_events=False, reserve_for_verifier=False,
+        move_mode=move_mode, seed_raw=seed_raw, max_k=max_k, emit_events=False, reserve_for_verifier=False,
     )
     if ctx.outcome is not None:
         return ProposalResult(None, 0, ctx.outcome, ctx.receipt_path, ctx.cleanup_confirmed)
@@ -376,6 +382,7 @@ def search(
     memory_bytes=MEMORY_BYTES,
     gls_mode="legacy",
     swap_mode="random",
+    move_mode="legacy",
     seed_raw=None,
     max_k=None,
     verifier="reference",
@@ -387,7 +394,7 @@ def search(
     ctx = _invoke_native(
         problem_path, backend_path=backend_path, work_dir=work_dir, seed=seed, deadline=deadline,
         threads=threads, memory_bytes=memory_bytes, gls_mode=gls_mode, swap_mode=swap_mode,
-        seed_raw=seed_raw, max_k=max_k, emit_events=True, verifier=verifier,
+        move_mode=move_mode, seed_raw=seed_raw, max_k=max_k, emit_events=True, verifier=verifier,
     )
     if ctx.outcome is not None:
         return SearchResult(empty.raw, 0, None, ctx.cleanup_confirmed)
@@ -457,6 +464,7 @@ def main(argv=None):
     cli.add_argument("--engine", choices=(ENGINE,))
     cli.add_argument("--gls-mode", choices=GLS_MODES, default="legacy")
     cli.add_argument("--swap-mode", choices=SWAP_MODES, default="random")
+    cli.add_argument("--move-mode", choices=MOVE_MODES, default="legacy")
     cli.add_argument("--seed-output", type=Path, default=None)
     cli.add_argument("--max-k", type=int, default=None)
     cli.add_argument("--verifier", choices=VERIFIERS, default="reference")
@@ -471,7 +479,7 @@ def main(argv=None):
         result = search(
             args.input, backend_path=args.backend_path, work_dir=args.work_dir, seed=args.seed,
             deadline=started + args.seconds, threads=args.threads, gls_mode=args.gls_mode,
-            swap_mode=args.swap_mode, seed_raw=seed_raw, max_k=args.max_k,
+            swap_mode=args.swap_mode, move_mode=args.move_mode, seed_raw=seed_raw, max_k=args.max_k,
             verifier=args.verifier, native_library=args.native_library,
         )
     except (OSError, ValueError) as exc:

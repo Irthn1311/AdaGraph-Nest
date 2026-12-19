@@ -5,6 +5,7 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <fstream>
 #include <iomanip>
@@ -18,6 +19,7 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <variant>
 #include <vector>
 
@@ -28,6 +30,19 @@ constexpr double gap = 1.002, strict_gap = 1.001, wall = 0.001, cell = 128;
 constexpr double tau = 2 * std::numbers::pi;
 constexpr int pose_limit = 40000; // Bound proposal size and in-memory work.
 using Rng = std::mt19937_64;
+
+enum class GlsMode { Legacy, Metr, Sparrow };
+enum class SwapMode { Random, Smart };
+struct SearchOptions {
+    GlsMode gls = GlsMode::Legacy;
+    SwapMode swap = SwapMode::Random;
+};
+
+std::uint64_t pair_key(int a, int b) {
+    const int lo = std::min(a, b);
+    const int hi = std::max(a, b);
+    return (std::uint64_t(std::uint32_t(lo)) << 32) | std::uint64_t(std::uint32_t(hi));
+}
 
 double uniform(Rng& rng, double low, double high) {
     return low + (high - low) * std::generate_canonical<double, 53>(rng);
@@ -799,6 +814,73 @@ void write_layout(std::ostream& os, int kits, const Layout& layout) {
     os << "]}\n";
 }
 
+Layout read_seed_layout(const Problem& p, const std::string& path, int& seed_kits) {
+    std::ifstream file(path, std::ios::binary);
+    if (!file) throw std::runtime_error("cannot open seed layout");
+    constexpr std::size_t max_seed_bytes = 8u << 20;
+    std::string text(max_seed_bytes, '\0');
+    file.read(text.data(), std::streamsize(text.size()));
+    text.resize(std::size_t(file.gcount()));
+    if (file.peek() != std::ifstream::traits_type::eof())
+        throw std::runtime_error("seed layout exceeds byte limit");
+    const Json root = Parser(text).parse();
+    const double n_val = root.at("n").number();
+    if (!std::isfinite(n_val) || n_val < 0 || std::floor(n_val) != n_val)
+        throw std::runtime_error("invalid seed kit count");
+    const int k = int(n_val);
+    const auto& poses_json = root.at("poses").array();
+    if (k == 0) {
+        if (!poses_json.empty()) throw std::runtime_error("seed pose count mismatch");
+        seed_kits = 0;
+        return {};
+    }
+    if (k > pose_limit / p.kit_size || poses_json.size() != std::size_t(k * p.kit_size))
+        throw std::runtime_error("seed pose count mismatch");
+    std::vector<int> counts(p.pieces.size(), 0);
+    Layout layout;
+    layout.reserve(poses_json.size());
+    for (const Json& item : poses_json) {
+        const double t_val = item.at("type_index").number();
+        if (!std::isfinite(t_val) || std::floor(t_val) != t_val || t_val < 0 ||
+            t_val >= double(p.pieces.size()))
+            throw std::runtime_error("invalid seed type_index");
+        const int type = int(t_val);
+        const double x = item.at("x").number();
+        const double y = item.at("y").number();
+        const double theta = item.at("theta").number();
+        if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(theta))
+            throw std::runtime_error("non-finite seed pose");
+        const Piece& piece = p.pieces[type];
+        if (piece.radius && theta != 0.0)
+            throw std::runtime_error("disk seed angle must be zero");
+        const double w = piece.radius ? 0.0 : wrap(theta);
+        const Shape* matched = nullptr;
+        for (const Shape& s : piece.angles) {
+            if (std::abs(std::remainder(s.theta - w, tau)) < 1e-9) {
+                matched = &s;
+                break;
+            }
+        }
+        Placement pose{};
+        pose.type = type;
+        pose.anchor = {x, y};
+        if (matched) {
+            pose.catalog = matched;
+        } else {
+            pose.catalog = nullptr;
+            pose.rotated = rotate(piece, w);
+        }
+        ++counts[type];
+        layout.push_back(std::move(pose));
+    }
+    for (std::size_t t = 0; t < p.pieces.size(); ++t) {
+        if (counts[t] != k * p.pieces[t].quantity)
+            throw std::runtime_error("seed per-type count mismatch");
+    }
+    seed_kits = k;
+    return layout;
+}
+
 class Incumbent {
     const Problem& p;
     Time start, end;
@@ -807,20 +889,33 @@ class Incumbent {
     Layout best, previous;
     double best_span = std::numeric_limits<double>::infinity();
     int previous_k = 0;
+    int seed_kits = 0;
 public:
     std::atomic<int> kits{0};
     Incumbent(const Problem& p, Time start, Time end, std::string checkpoint)
         : p(p), start(start), end(end), checkpoint(std::move(checkpoint)) {}
 
+    void seed(int k, Layout initial) {
+        double span = 0;
+        for (const Placement& pose : initial) span = std::max(span, pose.box().right);
+        std::lock_guard lock(mutex);
+        best = std::move(initial);
+        best_span = span;
+        seed_kits = k;
+        kits = k;
+    }
+
     void offer(int k, const Layout& layout) {
-        if (k < kits || !strict_check_all(p,layout,k,end)) return;
+        if (k <= seed_kits || k < kits || !strict_check_all(p,layout,k,end)) return;
         double span = 0;
         for (const Placement& pose : layout) span = std::max(span,pose.box().right);
         std::lock_guard lock(mutex);
-        if (Clock::now() >= end || k < kits || (k == kits && span >= best_span)) return;
+        if (Clock::now() >= end || k <= seed_kits || k < kits || (k == kits && span >= best_span)) return;
         if (k > kits) {
-            previous_k = kits;
-            previous = std::move(best);
+            if (kits > seed_kits) {
+                previous_k = kits;
+                previous = std::move(best);
+            }
             std::cerr << "{\"n\":" << k << ",\"seconds\":"
                       << std::chrono::duration<double>(Clock::now()-start).count() << "}\n";
         }
@@ -835,8 +930,12 @@ public:
     }
 
     void emit() {
+        if (kits <= seed_kits) {
+            write_layout(std::cout, 0, {});
+            return;
+        }
         write_layout(std::cout,kits,best);
-        if (!checkpoint.empty() && previous_k > 0) {
+        if (!checkpoint.empty() && previous_k > seed_kits) {
             std::ofstream fallback(checkpoint);
             write_layout(fallback,previous_k,previous);
         }
@@ -942,9 +1041,11 @@ void clamp_to_sheet(Placement& pose, double length, double width) {
 class Repair {
     const Problem& p;
     Grid grid;
-    std::map<std::pair<int,int>,int> weights;
+    std::unordered_map<std::uint64_t, double> weights;
     double length;
     Rng& rng;
+    SearchOptions options;
+    std::vector<int> area_order;
 
     Point repulsion(int id) {
         const Placement& pose = layout[id];
@@ -971,8 +1072,8 @@ class Repair {
             }
             double magnitude = std::sqrt(norm2(delta));
             Point direction = magnitude > 1e-9 ? delta*(1/magnitude) : Point{id < j ? -1.0 : 1.0,0};
-            auto found = weights.find({std::min(id,j),std::max(id,j)});
-            double weight = found == weights.end() ? 1 : found->second;
+            auto found = weights.find(pair_key(id,j));
+            double weight = found == weights.end() ? 1.0 : found->second;
             sum = sum+direction*(weight*depth);
             total_weight += weight;
             return true;
@@ -982,34 +1083,99 @@ class Repair {
 
 public:
     Layout layout;
-    Repair(const Problem& p, double length, Rng& rng, Layout source)
-        : p(p), grid(p.length,p.width), length(length), rng(rng), layout(std::move(source)) {
+    Repair(const Problem& p, double length, Rng& rng, Layout source, SearchOptions options = {})
+        : p(p), grid(p.length,p.width), length(length), rng(rng), options(options), layout(std::move(source)) {
         for (int i = 0; i < int(layout.size()); ++i) grid.add(i,layout[i].box());
+        rebuild_area_order();
     }
 
-    double cost(int id, const Placement& pose, int ignore = -1, bool guide = false) {
+    void rebuild_area_order() {
+        area_order.resize(layout.size());
+        std::iota(area_order.begin(), area_order.end(), 0);
+        std::stable_sort(area_order.begin(), area_order.end(), [&](int a, int b) {
+            return p.pieces[layout[a].type].area > p.pieces[layout[b].type].area;
+        });
+    }
+
+    double cost(int id, const Placement& pose, int ignore = -1) {
         Box b = pose.box();
         double result = wall_penalty(b,length,p.width);
         grid.query(b,gap,[&](int j) {
             if (j == id || j == ignore) return true;
             double penalty = pair_penalty(pose,layout[j]);
             if (penalty > 0) {
-                std::pair<int,int> key{std::min(id,j),std::max(id,j)};
-                if (guide && id < j) {
-                    ++weights.try_emplace(key,1).first->second;
-                }
-                const auto found = weights.find(key);
-                result += penalty * (found == weights.end() ? 1 : found->second);
+                const auto found = weights.find(pair_key(id,j));
+                result += penalty * (found == weights.end() ? 1.0 : found->second);
             }
             return true;
         });
         return result;
     }
 
+    void update_gls_weights(const std::vector<int>& conflicts) {
+        if (options.gls == GlsMode::Legacy) {
+            for (int id : conflicts) {
+                const Placement& pose = layout[id];
+                grid.query(pose.box(), gap, [&](int j) {
+                    if (j == id || !(id < j)) return true;
+                    if (pair_penalty(pose, layout[j]) > 0.0) {
+                        weights.try_emplace(pair_key(id, j), 1.0).first->second += 1.0;
+                    }
+                    return true;
+                });
+            }
+            return;
+        }
+        std::unordered_map<std::uint64_t, double> active;
+        double e_max = 0.0;
+        for (int id : conflicts) {
+            const Placement& pose = layout[id];
+            grid.query(pose.box(), gap, [&](int j) {
+                if (j == id) return true;
+                const std::uint64_t key = pair_key(id, j);
+                if (active.contains(key)) return true;
+                const double penalty = pair_penalty(pose, layout[j]);
+                if (penalty > 0.0) {
+                    active.emplace(key, penalty);
+                    if (penalty > e_max) e_max = penalty;
+                }
+                return true;
+            });
+        }
+        if (options.gls == GlsMode::Metr) {
+            if (e_max > 0.0) {
+                for (const auto& [key, penalty] : active) {
+                    auto& w = weights.try_emplace(key, 1.0).first->second;
+                    w = std::min(64.0, w + penalty / e_max);
+                }
+            }
+            return;
+        }
+        // GlsMode::Sparrow
+        for (auto it = weights.begin(); it != weights.end(); ) {
+            if (!active.contains(it->first)) {
+                it->second = std::max(1.0, 0.90 * it->second);
+                if (it->second <= 1.0 + 1e-6) {
+                    it = weights.erase(it);
+                    continue;
+                }
+            }
+            ++it;
+        }
+        if (e_max > 0.0) {
+            for (const auto& [key, penalty] : active) {
+                auto& w = weights.try_emplace(key, 1.0).first->second;
+                w = std::min(64.0, w * (1.0 + 0.5 * penalty / e_max));
+            }
+        }
+    }
+
     void decay_weights() {
+        if (options.gls == GlsMode::Sparrow) return;
+        const double factor = options.gls == GlsMode::Metr ? 0.95 : 0.875;
         for (auto& entry : weights)
-            entry.second = std::max(1,entry.second*7/8);
-        std::erase_if(weights,[](const auto& entry) { return entry.second == 1; });
+            entry.second = std::max(1.0, entry.second * factor);
+        std::erase_if(weights, [](const auto& entry) { return entry.second <= 1.0 + 1e-6; });
     }
 
     void update(int id, Placement pose) {
@@ -1112,7 +1278,42 @@ public:
         } else if (accept_uphill) {
             update(id,std::move(annealed));
         } else if (sweep > 0 && layout.size() > 1) {
-            int other = int(rng()%layout.size());
+            int other = -1;
+            if (options.swap == SwapMode::Smart) {
+                if (rng() % 2 == 0) {
+                    std::vector<int> blockers;
+                    const Box id_box = layout[id].box();
+                    grid.query(id_box, gap, [&](int j) {
+                        if (j != id && pair_penalty(layout[id], layout[j]) > 0.0)
+                            blockers.push_back(j);
+                        return true;
+                    });
+                    if (!blockers.empty())
+                        other = blockers[rng() % blockers.size()];
+                }
+                if (other < 0) {
+                    if (area_order.size() != layout.size()) rebuild_area_order();
+                    std::vector<int> candidates;
+                    const std::size_t top_n = std::max<std::size_t>(1, (area_order.size() * 35 + 99) / 100);
+                    const double id_area = p.pieces[layout[id].type].area;
+                    if (rng() % 2 == 0) {
+                        for (std::size_t idx = 0; idx < top_n && idx < area_order.size(); ++idx) {
+                            const int j = area_order[idx];
+                            if (j != id) candidates.push_back(j);
+                        }
+                    } else {
+                        for (int j = 0; j < int(layout.size()); ++j) {
+                            if (j == id) continue;
+                            const double ratio = p.pieces[layout[j].type].area / id_area;
+                            if (ratio >= 0.4 && ratio <= 2.5) candidates.push_back(j);
+                        }
+                    }
+                    other = !candidates.empty() ? candidates[rng() % candidates.size()]
+                                                : int(rng() % layout.size());
+                }
+            } else {
+                other = int(rng() % layout.size());
+            }
             if (other == id) return;
             Placement a = layout[id], b = layout[other];
             Box x = a.box(), y = b.box();
@@ -1124,9 +1325,62 @@ public:
             // The old mutual penalty is counted once in this comparison.
             double old = cost(id,layout[id],other)+cost(other,layout[other],id);
             double mutual = pair_penalty(layout[id],layout[other]);
-            const auto found = weights.find({std::min(id,other),std::max(id,other)});
-            int weight = found == weights.end() ? 1 : found->second;
-            double next = cost(id,a,other)+cost(other,b,id)+weight*pair_penalty(a,b);
+            const auto found = weights.find(pair_key(id,other));
+            double weight = found == weights.end() ? 1.0 : found->second;
+            auto eval_pair = [&](const Placement& pa, const Placement& pb) {
+                return cost(id,pa,other)+cost(other,pb,id)+weight*pair_penalty(pa,pb);
+            };
+            double next = eval_pair(a,b);
+            if (options.swap == SwapMode::Smart) {
+                auto rotate_90 = [&](Placement pose) -> Placement {
+                    const Piece& pc = p.pieces[pose.type];
+                    if (pc.radius) return pose;
+                    const Box orig = pose.box();
+                    const double target_theta = wrap(pose.shape().theta + tau / 4.0);
+                    const Shape* matched = nullptr;
+                    for (const Shape& s : pc.angles) {
+                        if (std::abs(std::remainder(s.theta - target_theta, tau)) < 1e-6) {
+                            matched = &s;
+                            break;
+                        }
+                    }
+                    if (matched) {
+                        pose.catalog = matched;
+                        pose.rotated = {};
+                    } else {
+                        pose.catalog = nullptr;
+                        pose.rotated = rotate(pc, target_theta);
+                    }
+                    const Box changed = pose.box();
+                    pose.anchor = pose.anchor + Point{
+                        (orig.left + orig.right - changed.left - changed.right) / 2,
+                        (orig.bottom + orig.top - changed.bottom - changed.top) / 2
+                    };
+                    clamp_to_sheet(pose, length, p.width);
+                    return pose;
+                };
+                const bool diff_aspect = (x.width() - x.height()) * (y.width() - y.height()) < 0.0;
+                const bool elongated = x.width() > x.height() * 1.15 || x.height() > x.width() * 1.15 ||
+                                       y.width() > y.height() * 1.15 || y.height() > y.width() * 1.15;
+                if (diff_aspect || elongated) {
+                    if (!p.pieces[layout[id].type].radius) {
+                        Placement ra = rotate_90(a);
+                        const double cand = eval_pair(ra, b);
+                        if (cand < next) {
+                            next = cand;
+                            a = std::move(ra);
+                        }
+                    }
+                    if (!p.pieces[layout[other].type].radius) {
+                        Placement rb = rotate_90(b);
+                        const double cand = eval_pair(a, rb);
+                        if (cand < next) {
+                            next = cand;
+                            b = std::move(rb);
+                        }
+                    }
+                }
+            }
             if (next < old+weight*mutual) {
                 update(id,std::move(a));
                 update(other,std::move(b));
@@ -1147,7 +1401,7 @@ public:
     }
 };
 
-void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incumbent) {
+void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incumbent, SearchOptions options) {
     for (int restart = 0; Clock::now() < end; ++restart) {
         auto [base,source] = incumbent.snapshot();
         int k = base+1;
@@ -1170,7 +1424,7 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
         if (source.size() < std::size_t(k*p.kit_size))
             compact_layout(p,source,std::min(end,Clock::now()+std::chrono::milliseconds(90)));
         if (incumbent.kits >= k) continue;
-        Repair repair(p,p.length*width_factor,rng,std::move(source));
+        Repair repair(p,p.length*width_factor,rng,std::move(source),options);
         if (repair.layout.size() < std::size_t(k*p.kit_size)) {
             for (int type : types) {
                 for (int i = 0; i < p.pieces[type].quantity && incumbent.kits < k; ++i) {
@@ -1180,6 +1434,7 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
                 }
                 if (incumbent.kits >= k) break;
             }
+            repair.rebuild_area_order();
         }
         double effective_length = p.length*width_factor;
         int stagnant = 0;
@@ -1213,7 +1468,7 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
             stagnant = moved ? 0 : stagnant+1;
             if (sweep%40 == 39) repair.decay_weights();
             if (stagnant || sweep%5 == 4)
-                for (int id : conflicts) repair.cost(id,repair.layout[id],-1,true);
+                repair.update_gls_weights(conflicts);
             if (sweep%24 == 23) {
                 effective_length = std::max(p.length,effective_length*0.994);
                 if (effective_length == p.length) {
@@ -1230,11 +1485,12 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
 int main(int argc, char** argv) {
     try {
         if (argc < 2 || argc%2 != 0)
-            throw std::runtime_error("usage: sota_solver input.json --seconds N --seed N [--threads N] [--max-k N]");
+            throw std::runtime_error("usage: sota_solver input.json --seconds N --seed N [--threads N] [--max-k N] [--gls-mode legacy|metr|sparrow] [--swap-mode random|smart] [--seed-layout PATH]");
         double seconds = 3;
         std::uint64_t seed = 0;
         int threads = std::clamp(int(std::thread::hardware_concurrency()),1,8), max_k = pose_limit;
-        std::string checkpoint;
+        std::string checkpoint, seed_layout_path;
+        SearchOptions options{};
         for (int i = 2; i < argc; i += 2) {
             std::string flag = argv[i];
             if (flag == "--seconds") seconds = std::stod(argv[i+1]);
@@ -1242,7 +1498,19 @@ int main(int argc, char** argv) {
             else if (flag == "--threads") threads = std::stoi(argv[i+1]);
             else if (flag == "--max-k") max_k = std::stoi(argv[i+1]);
             else if (flag == "--checkpoint") checkpoint = argv[i+1];
-            else throw std::runtime_error("unknown option " + flag);
+            else if (flag == "--seed-layout") seed_layout_path = argv[i+1];
+            else if (flag == "--gls-mode") {
+                std::string val = argv[i+1];
+                if (val == "legacy") options.gls = GlsMode::Legacy;
+                else if (val == "metr") options.gls = GlsMode::Metr;
+                else if (val == "sparrow") options.gls = GlsMode::Sparrow;
+                else throw std::runtime_error("invalid --gls-mode: " + val);
+            } else if (flag == "--swap-mode") {
+                std::string val = argv[i+1];
+                if (val == "random") options.swap = SwapMode::Random;
+                else if (val == "smart") options.swap = SwapMode::Smart;
+                else throw std::runtime_error("invalid --swap-mode: " + val);
+            } else throw std::runtime_error("unknown option " + flag);
         }
         if (!(seconds > 0) || !std::isfinite(seconds) || seconds > 86400 ||
             threads < 1 || threads > 64 || max_k < 1)
@@ -1263,31 +1531,49 @@ int main(int argc, char** argv) {
         const double search_seconds = checkpoint.empty() ? seconds : seconds-admission_headroom(p,seconds);
         const auto end = from_start(search_seconds);
         Incumbent incumbent(p,start,end,checkpoint);
-        if (p.upper > 0 && Clock::now() < end) {
+        bool seeded = false;
+        if (!seed_layout_path.empty()) {
+            int seed_k = 0;
+            Layout seed_layout = read_seed_layout(p, seed_layout_path, seed_k);
+            if (seed_k > 0) {
+                incumbent.seed(seed_k, std::move(seed_layout));
+                seeded = true;
+            }
+        }
+        if (p.upper > 0 && incumbent.kits < p.upper && Clock::now() < end) {
             std::vector<std::jthread> workers;
-            const Time initial_end = from_start(std::min(0.95,seconds*0.15));
-            prepare_motifs(p,std::min(initial_end,Clock::now()+std::chrono::milliseconds(35)));
-            for (int worker = 0; worker < threads; ++worker) {
-                workers.emplace_back([&,worker] {
-                    Rng rng(seed+0x9e3779b97f4a7c15ULL*worker);
-                    auto types = order(p,worker,rng);
-                    tile(p,1+worker%2,types,worker,initial_end,incumbent);
-                    if (incumbent.kits < p.upper) interleave(p,types,worker,initial_end,incumbent);
-                    if (incumbent.kits < p.upper) {
-                        // Keep one lane on clean constructions while other
-                        // workers attempt repairs of the shared incumbent.
-                        if (worker == 0 || threads == 1) {
-                            Time construction_end = from_start(search_seconds*(threads == 1 ? 0.38 : 0.80));
-                            for (int mode = threads; Clock::now() < construction_end && incumbent.kits < p.upper; ++mode) {
-                                auto alternate = order(p,mode,rng);
-                                Time slice = std::min(construction_end,Clock::now()+std::chrono::milliseconds(275));
-                                if (mode % 3 == 0) interleave(p,alternate,mode,slice,incumbent);
-                                else tile(p,1+mode%2,alternate,mode,slice,incumbent);
+            if (seeded) {
+                for (int worker = 0; worker < threads; ++worker) {
+                    workers.emplace_back([&,worker] {
+                        Rng rng(seed+0x9e3779b97f4a7c15ULL*worker);
+                        optimize(p,worker,rng,end,incumbent,options);
+                    });
+                }
+            } else {
+                const Time initial_end = from_start(std::min(0.95,seconds*0.15));
+                prepare_motifs(p,std::min(initial_end,Clock::now()+std::chrono::milliseconds(35)));
+                for (int worker = 0; worker < threads; ++worker) {
+                    workers.emplace_back([&,worker] {
+                        Rng rng(seed+0x9e3779b97f4a7c15ULL*worker);
+                        auto types = order(p,worker,rng);
+                        tile(p,1+worker%2,types,worker,initial_end,incumbent);
+                        if (incumbent.kits < p.upper) interleave(p,types,worker,initial_end,incumbent);
+                        if (incumbent.kits < p.upper) {
+                            // Keep one lane on clean constructions while other
+                            // workers attempt repairs of the shared incumbent.
+                            if (worker == 0 || threads == 1) {
+                                Time construction_end = from_start(search_seconds*(threads == 1 ? 0.38 : 0.80));
+                                for (int mode = threads; Clock::now() < construction_end && incumbent.kits < p.upper; ++mode) {
+                                    auto alternate = order(p,mode,rng);
+                                    Time slice = std::min(construction_end,Clock::now()+std::chrono::milliseconds(275));
+                                    if (mode % 3 == 0) interleave(p,alternate,mode,slice,incumbent);
+                                    else tile(p,1+mode%2,alternate,mode,slice,incumbent);
+                                }
                             }
+                            optimize(p,worker,rng,end,incumbent,options);
                         }
-                        optimize(p,worker,rng,end,incumbent);
-                    }
-                });
+                    });
+                }
             }
         }
         incumbent.emit();

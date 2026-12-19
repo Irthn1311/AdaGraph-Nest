@@ -97898,6 +97898,1387 @@
         }
       }
     },
+    "c4-team-admission": {
+      "actions": {
+        "cardinal-direct": {
+          "action_outcomes": {
+            "verified": 6,
+            "verifier_failure": 10
+          },
+          "admission_cpu_seconds": {
+            "max": 7.140625,
+            "median": 6.0,
+            "p95": 7.140625,
+            "samples": 16
+          },
+          "admission_invocations": 16,
+          "admission_statuses": {
+            "exited": 6,
+            "timed_out": 10
+          },
+          "admission_wall_seconds": {
+            "max": 7.358852000004845,
+            "median": 6.513953399989987,
+            "p95": 7.358852000004845,
+            "samples": 16
+          },
+          "completed_admission_wall_seconds": {
+            "max": 7.358852000004845,
+            "median": 6.75777559998096,
+            "p95": 7.358852000004845,
+            "samples": 6
+          },
+          "conditioned_cases_with_next_kit": 0,
+          "conditioned_next_kit": 0,
+          "conditioned_setup_cutoffs": 0,
+          "conditioned_source_failures": 0,
+          "dispatches_by_operator": {
+            "direct": 16
+          },
+          "effective_verifier_variants": {},
+          "fit_wall_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "pair_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "repair_reasons": {},
+          "repair_strict_seed_clean": 0,
+          "verified_gain_actions_by_operator": {
+            "direct": 6
+          },
+          "warm_conversion_cache_hits": 0,
+          "warm_multiple_slices": 0,
+          "warm_original_poses_retained_final": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "warm_original_poses_retained_initial": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "warm_outcomes": {},
+          "warm_source_conversion_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "warm_template_cache_hits": 0
+        },
+        "team-native": {
+          "action_outcomes": {
+            "no_proposal": 1
+          },
+          "admission_cpu_seconds": {
+            "max": 17.359375,
+            "median": 8.921875,
+            "p95": 17.359375,
+            "samples": 2
+          },
+          "admission_invocations": 2,
+          "admission_statuses": {
+            "timed_out": 2
+          },
+          "admission_wall_seconds": {
+            "max": 17.894696100003785,
+            "median": 9.260751950001577,
+            "p95": 17.894696100003785,
+            "samples": 2
+          },
+          "completed_admission_wall_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "conditioned_cases_with_next_kit": 0,
+          "conditioned_next_kit": 0,
+          "conditioned_setup_cutoffs": 0,
+          "conditioned_source_failures": 0,
+          "dispatches_by_operator": {
+            "direct": 1
+          },
+          "effective_verifier_variants": {},
+          "fit_wall_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "pair_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "repair_reasons": {},
+          "repair_strict_seed_clean": 0,
+          "verified_gain_actions_by_operator": {},
+          "warm_conversion_cache_hits": 0,
+          "warm_multiple_slices": 0,
+          "warm_original_poses_retained_final": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "warm_original_poses_retained_initial": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "warm_outcomes": {},
+          "warm_source_conversion_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "warm_template_cache_hits": 0
+        },
+        "team-native-hybrid-fit": {
+          "action_outcomes": {
+            "verified": 1
+          },
+          "admission_cpu_seconds": {
+            "max": 1.609375,
+            "median": 1.609375,
+            "p95": 1.609375,
+            "samples": 1
+          },
+          "admission_invocations": 1,
+          "admission_statuses": {
+            "exited": 1
+          },
+          "admission_wall_seconds": {
+            "max": 1.7363021000055596,
+            "median": 1.7363021000055596,
+            "p95": 1.7363021000055596,
+            "samples": 1
+          },
+          "completed_admission_wall_seconds": {
+            "max": 1.7363021000055596,
+            "median": 1.7363021000055596,
+            "p95": 1.7363021000055596,
+            "samples": 1
+          },
+          "conditioned_cases_with_next_kit": 0,
+          "conditioned_next_kit": 0,
+          "conditioned_setup_cutoffs": 0,
+          "conditioned_source_failures": 0,
+          "dispatches_by_operator": {
+            "direct": 1
+          },
+          "effective_verifier_variants": {
+            "hybrid-fit": 1
+          },
+          "fit_wall_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "pair_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "repair_reasons": {},
+          "repair_strict_seed_clean": 0,
+          "verified_gain_actions_by_operator": {
+            "direct": 1
+          },
+          "warm_conversion_cache_hits": 0,
+          "warm_multiple_slices": 0,
+          "warm_original_poses_retained_final": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "warm_original_poses_retained_initial": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "warm_outcomes": {},
+          "warm_source_conversion_seconds": {
+            "max": null,
+            "median": null,
+            "p95": null,
+            "samples": 0
+          },
+          "warm_template_cache_hits": 0
+        }
+      },
+      "by_seed": {
+        "306331": {
+          "arms": {
+            "cardinal-direct": {
+              "best_gain_seconds": {
+                "max": 102.26870529999724,
+                "median": 102.26870529999724,
+                "p95": 102.26870529999724,
+                "samples": 1
+              },
+              "certified_bound_matches": 0,
+              "cpu_seconds": {
+                "max": 108.796875,
+                "median": 108.796875,
+                "p95": 108.796875,
+                "samples": 1
+              },
+              "gain_seconds": {
+                "max": 2.204255999997258,
+                "median": 2.204255999997258,
+                "p95": 2.204255999997258,
+                "samples": 1
+              },
+              "gap_certified": {
+                "max": 27,
+                "median": 27,
+                "p95": 27,
+                "samples": 1
+              },
+              "gap_to_observed_bks": {
+                "max": 18,
+                "median": 18,
+                "p95": 18,
+                "samples": 1
+              },
+              "kits": 15,
+              "penalties": 0,
+              "runs": 1,
+              "statuses": {
+                "valid": 1
+              },
+              "terminal_no_gain": {
+                "max": 16.408560299983947,
+                "median": 16.408560299983947,
+                "p95": 16.408560299983947,
+                "samples": 1
+              },
+              "utilization_lower": {
+                "max": 0.347030669595,
+                "median": 0.347030669595,
+                "p95": 0.347030669595,
+                "samples": 1
+              },
+              "valid_empty": 0,
+              "wa_interval_mm2": [
+                "1175344794729/200000",
+                "1175344794729/200000"
+              ],
+              "wall_seconds": {
+                "max": 118.67726559998118,
+                "median": 118.67726559998118,
+                "p95": 118.67726559998118,
+                "samples": 1
+              },
+              "working_set_bytes": {
+                "max": 88514560,
+                "median": 88514560,
+                "p95": 88514560,
+                "samples": 1
+              }
+            },
+            "team-native": {
+              "best_gain_seconds": {
+                "max": null,
+                "median": null,
+                "p95": null,
+                "samples": 0
+              },
+              "certified_bound_matches": 0,
+              "cpu_seconds": {
+                "max": 112.640625,
+                "median": 112.640625,
+                "p95": 112.640625,
+                "samples": 1
+              },
+              "gain_seconds": {
+                "max": null,
+                "median": null,
+                "p95": null,
+                "samples": 0
+              },
+              "gap_certified": {
+                "max": 42,
+                "median": 42,
+                "p95": 42,
+                "samples": 1
+              },
+              "gap_to_observed_bks": {
+                "max": 33,
+                "median": 33,
+                "p95": 33,
+                "samples": 1
+              },
+              "kits": 0,
+              "penalties": 0,
+              "runs": 1,
+              "statuses": {
+                "valid": 1
+              },
+              "terminal_no_gain": {
+                "max": null,
+                "median": null,
+                "p95": null,
+                "samples": 0
+              },
+              "utilization_lower": {
+                "max": 0.0,
+                "median": 0.0,
+                "p95": 0.0,
+                "samples": 1
+              },
+              "valid_empty": 1,
+              "wa_interval_mm2": [
+                "9000000",
+                "9000000"
+              ],
+              "wall_seconds": {
+                "max": 118.95896349998657,
+                "median": 118.95896349998657,
+                "p95": 118.95896349998657,
+                "samples": 1
+              },
+              "working_set_bytes": {
+                "max": 82575360,
+                "median": 82575360,
+                "p95": 82575360,
+                "samples": 1
+              }
+            },
+            "team-native-hybrid-fit": {
+              "best_gain_seconds": {
+                "max": 101.91658370001824,
+                "median": 101.91658370001824,
+                "p95": 101.91658370001824,
+                "samples": 1
+              },
+              "certified_bound_matches": 0,
+              "cpu_seconds": {
+                "max": 98.75,
+                "median": 98.75,
+                "p95": 98.75,
+                "samples": 1
+              },
+              "gain_seconds": {
+                "max": 101.91658370001824,
+                "median": 101.91658370001824,
+                "p95": 101.91658370001824,
+                "samples": 1
+              },
+              "gap_certified": {
+                "max": 11,
+                "median": 11,
+                "p95": 11,
+                "samples": 1
+              },
+              "gap_to_observed_bks": {
+                "max": 2,
+                "median": 2,
+                "p95": 2,
+                "samples": 1
+              },
+              "kits": 31,
+              "penalties": 0,
+              "runs": 1,
+              "statuses": {
+                "valid": 1
+              },
+              "terminal_no_gain": {
+                "max": 0.044374799996148795,
+                "median": 0.044374799996148795,
+                "p95": 0.044374799996148795,
+                "samples": 1
+              },
+              "utilization_lower": {
+                "max": 0.717196717163,
+                "median": 0.717196717163,
+                "p95": 0.717196717163,
+                "samples": 1
+              },
+              "valid_empty": 0,
+              "wa_interval_mm2": [
+                "2545229545533/1000000",
+                "2545229545533/1000000"
+              ],
+              "wall_seconds": {
+                "max": 101.96095850001439,
+                "median": 101.96095850001439,
+                "p95": 101.96095850001439,
+                "samples": 1
+              },
+              "working_set_bytes": {
+                "max": 82046976,
+                "median": 82046976,
+                "p95": 82046976,
+                "samples": 1
+              }
+            }
+          },
+          "paired": [
+            {
+              "arm": "cardinal-direct",
+              "kit_delta": 15,
+              "losses": 0,
+              "pairs": 1,
+              "reference": "team-native",
+              "ties": 0,
+              "wa_lower_endpoint_delta_mm2": "-624655205271/200000",
+              "wa_upper_endpoint_delta_mm2": "-624655205271/200000",
+              "wins": 1
+            },
+            {
+              "arm": "cardinal-direct",
+              "kit_delta": -16,
+              "losses": 1,
+              "pairs": 1,
+              "reference": "team-native-hybrid-fit",
+              "ties": 0,
+              "wa_lower_endpoint_delta_mm2": "208218401757/62500",
+              "wa_upper_endpoint_delta_mm2": "208218401757/62500",
+              "wins": 0
+            },
+            {
+              "arm": "team-native",
+              "kit_delta": -31,
+              "losses": 1,
+              "pairs": 1,
+              "reference": "team-native-hybrid-fit",
+              "ties": 0,
+              "wa_lower_endpoint_delta_mm2": "6454770454467/1000000",
+              "wa_upper_endpoint_delta_mm2": "6454770454467/1000000",
+              "wins": 0
+            }
+          ]
+        }
+      },
+      "commit": "4a989e4ca9ce5f612fd3f580f51af9cfaa3cc759",
+      "core_class": "performance",
+      "execution": {
+        "attempt_statuses": {
+          "valid": 3
+        },
+        "terminal_invocations_at_admission_by_arm": {
+          "cardinal-direct": {
+            "1": 1
+          },
+          "team-native": {
+            "1": 1
+          },
+          "team-native-hybrid-fit": {
+            "1": 1
+          }
+        },
+        "terminal_outer_cleanup_unconfirmed": 0,
+        "terminal_recheck_cleanup_unconfirmed": 0,
+        "terminal_solver_deadline_misses": 0
+      },
+      "incumbent_checkpoints": {
+        "cardinal-direct": {
+          "points": [
+            {
+              "reported_kits": 0,
+              "seconds": 0
+            },
+            {
+              "reported_kits": 2,
+              "seconds": 5
+            },
+            {
+              "reported_kits": 10,
+              "seconds": 10
+            },
+            {
+              "reported_kits": 10,
+              "seconds": 20
+            },
+            {
+              "reported_kits": 10,
+              "seconds": 30
+            },
+            {
+              "reported_kits": 13,
+              "seconds": 60
+            },
+            {
+              "reported_kits": 14,
+              "seconds": 90
+            },
+            {
+              "reported_kits": 15,
+              "seconds": 120
+            }
+          ],
+          "reconciled_traces": 1
+        },
+        "team-native": {
+          "points": [
+            {
+              "reported_kits": 0,
+              "seconds": 0
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 5
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 10
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 20
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 30
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 60
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 90
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 120
+            }
+          ],
+          "reconciled_traces": 1
+        },
+        "team-native-hybrid-fit": {
+          "points": [
+            {
+              "reported_kits": 0,
+              "seconds": 0
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 5
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 10
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 20
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 30
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 60
+            },
+            {
+              "reported_kits": 0,
+              "seconds": 90
+            },
+            {
+              "reported_kits": 31,
+              "seconds": 120
+            }
+          ],
+          "reconciled_traces": 1
+        }
+      },
+      "indexed_exposure": {
+        "no-A1 / B2": {
+          "arms": {
+            "cardinal-direct": {
+              "best_gain_seconds": {
+                "max": 102.26870529999724,
+                "median": 102.26870529999724,
+                "p95": 102.26870529999724,
+                "samples": 1
+              },
+              "certified_bound_matches": 0,
+              "cpu_seconds": {
+                "max": 108.796875,
+                "median": 108.796875,
+                "p95": 108.796875,
+                "samples": 1
+              },
+              "gain_seconds": {
+                "max": 2.204255999997258,
+                "median": 2.204255999997258,
+                "p95": 2.204255999997258,
+                "samples": 1
+              },
+              "gap_certified": {
+                "max": 27,
+                "median": 27,
+                "p95": 27,
+                "samples": 1
+              },
+              "gap_to_observed_bks": {
+                "max": 18,
+                "median": 18,
+                "p95": 18,
+                "samples": 1
+              },
+              "kits": 15,
+              "penalties": 0,
+              "runs": 1,
+              "statuses": {
+                "valid": 1
+              },
+              "terminal_no_gain": {
+                "max": 16.408560299983947,
+                "median": 16.408560299983947,
+                "p95": 16.408560299983947,
+                "samples": 1
+              },
+              "utilization_lower": {
+                "max": 0.347030669595,
+                "median": 0.347030669595,
+                "p95": 0.347030669595,
+                "samples": 1
+              },
+              "valid_empty": 0,
+              "wa_interval_mm2": [
+                "1175344794729/200000",
+                "1175344794729/200000"
+              ],
+              "wall_seconds": {
+                "max": 118.67726559998118,
+                "median": 118.67726559998118,
+                "p95": 118.67726559998118,
+                "samples": 1
+              },
+              "working_set_bytes": {
+                "max": 88514560,
+                "median": 88514560,
+                "p95": 88514560,
+                "samples": 1
+              }
+            },
+            "team-native": {
+              "best_gain_seconds": {
+                "max": null,
+                "median": null,
+                "p95": null,
+                "samples": 0
+              },
+              "certified_bound_matches": 0,
+              "cpu_seconds": {
+                "max": 112.640625,
+                "median": 112.640625,
+                "p95": 112.640625,
+                "samples": 1
+              },
+              "gain_seconds": {
+                "max": null,
+                "median": null,
+                "p95": null,
+                "samples": 0
+              },
+              "gap_certified": {
+                "max": 42,
+                "median": 42,
+                "p95": 42,
+                "samples": 1
+              },
+              "gap_to_observed_bks": {
+                "max": 33,
+                "median": 33,
+                "p95": 33,
+                "samples": 1
+              },
+              "kits": 0,
+              "penalties": 0,
+              "runs": 1,
+              "statuses": {
+                "valid": 1
+              },
+              "terminal_no_gain": {
+                "max": null,
+                "median": null,
+                "p95": null,
+                "samples": 0
+              },
+              "utilization_lower": {
+                "max": 0.0,
+                "median": 0.0,
+                "p95": 0.0,
+                "samples": 1
+              },
+              "valid_empty": 1,
+              "wa_interval_mm2": [
+                "9000000",
+                "9000000"
+              ],
+              "wall_seconds": {
+                "max": 118.95896349998657,
+                "median": 118.95896349998657,
+                "p95": 118.95896349998657,
+                "samples": 1
+              },
+              "working_set_bytes": {
+                "max": 82575360,
+                "median": 82575360,
+                "p95": 82575360,
+                "samples": 1
+              }
+            },
+            "team-native-hybrid-fit": {
+              "best_gain_seconds": {
+                "max": 101.91658370001824,
+                "median": 101.91658370001824,
+                "p95": 101.91658370001824,
+                "samples": 1
+              },
+              "certified_bound_matches": 0,
+              "cpu_seconds": {
+                "max": 98.75,
+                "median": 98.75,
+                "p95": 98.75,
+                "samples": 1
+              },
+              "gain_seconds": {
+                "max": 101.91658370001824,
+                "median": 101.91658370001824,
+                "p95": 101.91658370001824,
+                "samples": 1
+              },
+              "gap_certified": {
+                "max": 11,
+                "median": 11,
+                "p95": 11,
+                "samples": 1
+              },
+              "gap_to_observed_bks": {
+                "max": 2,
+                "median": 2,
+                "p95": 2,
+                "samples": 1
+              },
+              "kits": 31,
+              "penalties": 0,
+              "runs": 1,
+              "statuses": {
+                "valid": 1
+              },
+              "terminal_no_gain": {
+                "max": 0.044374799996148795,
+                "median": 0.044374799996148795,
+                "p95": 0.044374799996148795,
+                "samples": 1
+              },
+              "utilization_lower": {
+                "max": 0.717196717163,
+                "median": 0.717196717163,
+                "p95": 0.717196717163,
+                "samples": 1
+              },
+              "valid_empty": 0,
+              "wa_interval_mm2": [
+                "2545229545533/1000000",
+                "2545229545533/1000000"
+              ],
+              "wall_seconds": {
+                "max": 101.96095850001439,
+                "median": 101.96095850001439,
+                "p95": 101.96095850001439,
+                "samples": 1
+              },
+              "working_set_bytes": {
+                "max": 82046976,
+                "median": 82046976,
+                "p95": 82046976,
+                "samples": 1
+              }
+            }
+          },
+          "paired": [
+            {
+              "arm": "cardinal-direct",
+              "kit_delta": 15,
+              "losses": 0,
+              "pairs": 1,
+              "reference": "team-native",
+              "ties": 0,
+              "wa_lower_endpoint_delta_mm2": "-624655205271/200000",
+              "wa_upper_endpoint_delta_mm2": "-624655205271/200000",
+              "wins": 1
+            },
+            {
+              "arm": "cardinal-direct",
+              "kit_delta": -16,
+              "losses": 1,
+              "pairs": 1,
+              "reference": "team-native-hybrid-fit",
+              "ties": 0,
+              "wa_lower_endpoint_delta_mm2": "208218401757/62500",
+              "wa_upper_endpoint_delta_mm2": "208218401757/62500",
+              "wins": 0
+            },
+            {
+              "arm": "team-native",
+              "kit_delta": -31,
+              "losses": 1,
+              "pairs": 1,
+              "reference": "team-native-hybrid-fit",
+              "ties": 0,
+              "wa_lower_endpoint_delta_mm2": "6454770454467/1000000",
+              "wa_upper_endpoint_delta_mm2": "6454770454467/1000000",
+              "wins": 0
+            }
+          ]
+        }
+      },
+      "inputs": 1,
+      "match": {
+        "arms": {
+          "cardinal-direct": {
+            "best_gain_seconds": {
+              "max": 102.26870529999724,
+              "median": 102.26870529999724,
+              "p95": 102.26870529999724,
+              "samples": 1
+            },
+            "certified_bound_matches": 0,
+            "cpu_seconds": {
+              "max": 108.796875,
+              "median": 108.796875,
+              "p95": 108.796875,
+              "samples": 1
+            },
+            "gain_seconds": {
+              "max": 2.204255999997258,
+              "median": 2.204255999997258,
+              "p95": 2.204255999997258,
+              "samples": 1
+            },
+            "gap_certified": {
+              "max": 27,
+              "median": 27,
+              "p95": 27,
+              "samples": 1
+            },
+            "gap_to_observed_bks": {
+              "max": 18,
+              "median": 18,
+              "p95": 18,
+              "samples": 1
+            },
+            "kits": 15,
+            "penalties": 0,
+            "runs": 1,
+            "statuses": {
+              "valid": 1
+            },
+            "terminal_no_gain": {
+              "max": 16.408560299983947,
+              "median": 16.408560299983947,
+              "p95": 16.408560299983947,
+              "samples": 1
+            },
+            "utilization_lower": {
+              "max": 0.347030669595,
+              "median": 0.347030669595,
+              "p95": 0.347030669595,
+              "samples": 1
+            },
+            "valid_empty": 0,
+            "wa_interval_mm2": [
+              "1175344794729/200000",
+              "1175344794729/200000"
+            ],
+            "wall_seconds": {
+              "max": 118.67726559998118,
+              "median": 118.67726559998118,
+              "p95": 118.67726559998118,
+              "samples": 1
+            },
+            "working_set_bytes": {
+              "max": 88514560,
+              "median": 88514560,
+              "p95": 88514560,
+              "samples": 1
+            }
+          },
+          "team-native": {
+            "best_gain_seconds": {
+              "max": null,
+              "median": null,
+              "p95": null,
+              "samples": 0
+            },
+            "certified_bound_matches": 0,
+            "cpu_seconds": {
+              "max": 112.640625,
+              "median": 112.640625,
+              "p95": 112.640625,
+              "samples": 1
+            },
+            "gain_seconds": {
+              "max": null,
+              "median": null,
+              "p95": null,
+              "samples": 0
+            },
+            "gap_certified": {
+              "max": 42,
+              "median": 42,
+              "p95": 42,
+              "samples": 1
+            },
+            "gap_to_observed_bks": {
+              "max": 33,
+              "median": 33,
+              "p95": 33,
+              "samples": 1
+            },
+            "kits": 0,
+            "penalties": 0,
+            "runs": 1,
+            "statuses": {
+              "valid": 1
+            },
+            "terminal_no_gain": {
+              "max": null,
+              "median": null,
+              "p95": null,
+              "samples": 0
+            },
+            "utilization_lower": {
+              "max": 0.0,
+              "median": 0.0,
+              "p95": 0.0,
+              "samples": 1
+            },
+            "valid_empty": 1,
+            "wa_interval_mm2": [
+              "9000000",
+              "9000000"
+            ],
+            "wall_seconds": {
+              "max": 118.95896349998657,
+              "median": 118.95896349998657,
+              "p95": 118.95896349998657,
+              "samples": 1
+            },
+            "working_set_bytes": {
+              "max": 82575360,
+              "median": 82575360,
+              "p95": 82575360,
+              "samples": 1
+            }
+          },
+          "team-native-hybrid-fit": {
+            "best_gain_seconds": {
+              "max": 101.91658370001824,
+              "median": 101.91658370001824,
+              "p95": 101.91658370001824,
+              "samples": 1
+            },
+            "certified_bound_matches": 0,
+            "cpu_seconds": {
+              "max": 98.75,
+              "median": 98.75,
+              "p95": 98.75,
+              "samples": 1
+            },
+            "gain_seconds": {
+              "max": 101.91658370001824,
+              "median": 101.91658370001824,
+              "p95": 101.91658370001824,
+              "samples": 1
+            },
+            "gap_certified": {
+              "max": 11,
+              "median": 11,
+              "p95": 11,
+              "samples": 1
+            },
+            "gap_to_observed_bks": {
+              "max": 2,
+              "median": 2,
+              "p95": 2,
+              "samples": 1
+            },
+            "kits": 31,
+            "penalties": 0,
+            "runs": 1,
+            "statuses": {
+              "valid": 1
+            },
+            "terminal_no_gain": {
+              "max": 0.044374799996148795,
+              "median": 0.044374799996148795,
+              "p95": 0.044374799996148795,
+              "samples": 1
+            },
+            "utilization_lower": {
+              "max": 0.717196717163,
+              "median": 0.717196717163,
+              "p95": 0.717196717163,
+              "samples": 1
+            },
+            "valid_empty": 0,
+            "wa_interval_mm2": [
+              "2545229545533/1000000",
+              "2545229545533/1000000"
+            ],
+            "wall_seconds": {
+              "max": 101.96095850001439,
+              "median": 101.96095850001439,
+              "p95": 101.96095850001439,
+              "samples": 1
+            },
+            "working_set_bytes": {
+              "max": 82046976,
+              "median": 82046976,
+              "p95": 82046976,
+              "samples": 1
+            }
+          }
+        },
+        "paired": [
+          {
+            "arm": "cardinal-direct",
+            "kit_delta": 15,
+            "losses": 0,
+            "pairs": 1,
+            "reference": "team-native",
+            "ties": 0,
+            "wa_lower_endpoint_delta_mm2": "-624655205271/200000",
+            "wa_upper_endpoint_delta_mm2": "-624655205271/200000",
+            "wins": 1
+          },
+          {
+            "arm": "cardinal-direct",
+            "kit_delta": -16,
+            "losses": 1,
+            "pairs": 1,
+            "reference": "team-native-hybrid-fit",
+            "ties": 0,
+            "wa_lower_endpoint_delta_mm2": "208218401757/62500",
+            "wa_upper_endpoint_delta_mm2": "208218401757/62500",
+            "wins": 0
+          },
+          {
+            "arm": "team-native",
+            "kit_delta": -31,
+            "losses": 1,
+            "pairs": 1,
+            "reference": "team-native-hybrid-fit",
+            "ties": 0,
+            "wa_lower_endpoint_delta_mm2": "6454770454467/1000000",
+            "wa_upper_endpoint_delta_mm2": "6454770454467/1000000",
+            "wins": 0
+          }
+        ]
+      },
+      "memory_cap_bytes": 805306368,
+      "outer_seconds": 120,
+      "paired_bks_gap_scope": "signed difference against the frozen A2 BKS overlay",
+      "phase_hashes": {
+        "attempts.jsonl": "346b5a52f885d2a12ea386ff6fa02dd9d58a3cf3ec604b084e34c1d7d8ceade1",
+        "checkpoint.sqlite3": "284b02c3c1cd1bf2e7efe95823f9c2109abf437780eb286499df476bb4f78ed6",
+        "manifest.json": "39e070d6307f53c41af9297b7f257771febd60f0edd2eac1f0ed1957d949c6a8",
+        "progress.json": "1cf2a8e4bdf773aba42c0b6aeb23ae41567d45d13a6a20ef37e45346ca47755f",
+        "provenance.json": "a762a11c359cc7e069a644faf218dc39a0daed11811de88a4cfab1d7fc6a2567",
+        "runs.jsonl": "346b5a52f885d2a12ea386ff6fa02dd9d58a3cf3ec604b084e34c1d7d8ceade1",
+        "schedule.json": "879e7ad9e070fe81f76bd6fe5fbcf30ae5c7ffcabf1d38ffcea838204507f8d0",
+        "summary.json": "1cf2a8e4bdf773aba42c0b6aeb23ae41567d45d13a6a20ef37e45346ca47755f"
+      },
+      "physical_slots": 1,
+      "profile": "controlled",
+      "seeds": [
+        306331
+      ],
+      "solver_seconds": 118.75,
+      "stage": "C4",
+      "strata": {
+        "area-q1-complexity-high": {
+          "arms": {
+            "cardinal-direct": {
+              "best_gain_seconds": {
+                "max": 102.26870529999724,
+                "median": 102.26870529999724,
+                "p95": 102.26870529999724,
+                "samples": 1
+              },
+              "certified_bound_matches": 0,
+              "cpu_seconds": {
+                "max": 108.796875,
+                "median": 108.796875,
+                "p95": 108.796875,
+                "samples": 1
+              },
+              "gain_seconds": {
+                "max": 2.204255999997258,
+                "median": 2.204255999997258,
+                "p95": 2.204255999997258,
+                "samples": 1
+              },
+              "gap_certified": {
+                "max": 27,
+                "median": 27,
+                "p95": 27,
+                "samples": 1
+              },
+              "gap_to_observed_bks": {
+                "max": 18,
+                "median": 18,
+                "p95": 18,
+                "samples": 1
+              },
+              "kits": 15,
+              "penalties": 0,
+              "runs": 1,
+              "statuses": {
+                "valid": 1
+              },
+              "terminal_no_gain": {
+                "max": 16.408560299983947,
+                "median": 16.408560299983947,
+                "p95": 16.408560299983947,
+                "samples": 1
+              },
+              "utilization_lower": {
+                "max": 0.347030669595,
+                "median": 0.347030669595,
+                "p95": 0.347030669595,
+                "samples": 1
+              },
+              "valid_empty": 0,
+              "wa_interval_mm2": [
+                "1175344794729/200000",
+                "1175344794729/200000"
+              ],
+              "wall_seconds": {
+                "max": 118.67726559998118,
+                "median": 118.67726559998118,
+                "p95": 118.67726559998118,
+                "samples": 1
+              },
+              "working_set_bytes": {
+                "max": 88514560,
+                "median": 88514560,
+                "p95": 88514560,
+                "samples": 1
+              }
+            },
+            "team-native": {
+              "best_gain_seconds": {
+                "max": null,
+                "median": null,
+                "p95": null,
+                "samples": 0
+              },
+              "certified_bound_matches": 0,
+              "cpu_seconds": {
+                "max": 112.640625,
+                "median": 112.640625,
+                "p95": 112.640625,
+                "samples": 1
+              },
+              "gain_seconds": {
+                "max": null,
+                "median": null,
+                "p95": null,
+                "samples": 0
+              },
+              "gap_certified": {
+                "max": 42,
+                "median": 42,
+                "p95": 42,
+                "samples": 1
+              },
+              "gap_to_observed_bks": {
+                "max": 33,
+                "median": 33,
+                "p95": 33,
+                "samples": 1
+              },
+              "kits": 0,
+              "penalties": 0,
+              "runs": 1,
+              "statuses": {
+                "valid": 1
+              },
+              "terminal_no_gain": {
+                "max": null,
+                "median": null,
+                "p95": null,
+                "samples": 0
+              },
+              "utilization_lower": {
+                "max": 0.0,
+                "median": 0.0,
+                "p95": 0.0,
+                "samples": 1
+              },
+              "valid_empty": 1,
+              "wa_interval_mm2": [
+                "9000000",
+                "9000000"
+              ],
+              "wall_seconds": {
+                "max": 118.95896349998657,
+                "median": 118.95896349998657,
+                "p95": 118.95896349998657,
+                "samples": 1
+              },
+              "working_set_bytes": {
+                "max": 82575360,
+                "median": 82575360,
+                "p95": 82575360,
+                "samples": 1
+              }
+            },
+            "team-native-hybrid-fit": {
+              "best_gain_seconds": {
+                "max": 101.91658370001824,
+                "median": 101.91658370001824,
+                "p95": 101.91658370001824,
+                "samples": 1
+              },
+              "certified_bound_matches": 0,
+              "cpu_seconds": {
+                "max": 98.75,
+                "median": 98.75,
+                "p95": 98.75,
+                "samples": 1
+              },
+              "gain_seconds": {
+                "max": 101.91658370001824,
+                "median": 101.91658370001824,
+                "p95": 101.91658370001824,
+                "samples": 1
+              },
+              "gap_certified": {
+                "max": 11,
+                "median": 11,
+                "p95": 11,
+                "samples": 1
+              },
+              "gap_to_observed_bks": {
+                "max": 2,
+                "median": 2,
+                "p95": 2,
+                "samples": 1
+              },
+              "kits": 31,
+              "penalties": 0,
+              "runs": 1,
+              "statuses": {
+                "valid": 1
+              },
+              "terminal_no_gain": {
+                "max": 0.044374799996148795,
+                "median": 0.044374799996148795,
+                "p95": 0.044374799996148795,
+                "samples": 1
+              },
+              "utilization_lower": {
+                "max": 0.717196717163,
+                "median": 0.717196717163,
+                "p95": 0.717196717163,
+                "samples": 1
+              },
+              "valid_empty": 0,
+              "wa_interval_mm2": [
+                "2545229545533/1000000",
+                "2545229545533/1000000"
+              ],
+              "wall_seconds": {
+                "max": 101.96095850001439,
+                "median": 101.96095850001439,
+                "p95": 101.96095850001439,
+                "samples": 1
+              },
+              "working_set_bytes": {
+                "max": 82046976,
+                "median": 82046976,
+                "p95": 82046976,
+                "samples": 1
+              }
+            }
+          },
+          "paired": [
+            {
+              "arm": "cardinal-direct",
+              "kit_delta": 15,
+              "losses": 0,
+              "pairs": 1,
+              "reference": "team-native",
+              "ties": 0,
+              "wa_lower_endpoint_delta_mm2": "-624655205271/200000",
+              "wa_upper_endpoint_delta_mm2": "-624655205271/200000",
+              "wins": 1
+            },
+            {
+              "arm": "cardinal-direct",
+              "kit_delta": -16,
+              "losses": 1,
+              "pairs": 1,
+              "reference": "team-native-hybrid-fit",
+              "ties": 0,
+              "wa_lower_endpoint_delta_mm2": "208218401757/62500",
+              "wa_upper_endpoint_delta_mm2": "208218401757/62500",
+              "wins": 0
+            },
+            {
+              "arm": "team-native",
+              "kit_delta": -31,
+              "losses": 1,
+              "pairs": 1,
+              "reference": "team-native-hybrid-fit",
+              "ties": 0,
+              "wa_lower_endpoint_delta_mm2": "6454770454467/1000000",
+              "wa_upper_endpoint_delta_mm2": "6454770454467/1000000",
+              "wins": 0
+            }
+          ]
+        }
+      },
+      "updated_bks_gap_kits": {
+        "cardinal-direct": {
+          "max": 18,
+          "median": 18,
+          "p95": 18,
+          "samples": 1
+        },
+        "team-native": {
+          "max": 33,
+          "median": 33,
+          "p95": 33,
+          "samples": 1
+        },
+        "team-native-hybrid-fit": {
+          "max": 2,
+          "median": 2,
+          "p95": 2,
+          "samples": 1
+        }
+      }
+    },
     "c5-headroom": {
       "actions": {
         "cardinal-direct": {

@@ -1281,6 +1281,68 @@
       "solver_seconds": 118.75,
       "source_commit": "56f5003aed9a6f686a9e673b62e2e3ef56b28a8c"
     },
+    "c4-team-admission": {
+      "affinity_masks": [
+        1
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "cardinal-direct",
+          "options": {
+            "engine": "packing-v061-factorial",
+            "native-engine": "direct",
+            "rotation": "cardinal"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "sota_solver.exe": "514908ed71c751618961be5b9837c0deef16643ef835bf48ce945ecbdb1ff16e"
+          },
+          "id": "team-native",
+          "options": {
+            "engine": "team-native",
+            "threads": "1"
+          },
+          "profile_admission": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "sota_solver.exe": "514908ed71c751618961be5b9837c0deef16643ef835bf48ce945ecbdb1ff16e"
+          },
+          "id": "team-native-hybrid-fit",
+          "options": {
+            "engine": "team-native",
+            "threads": "1"
+          },
+          "profile_admission": false
+        }
+      ],
+      "cases": [
+        "set_000326.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 306420,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 120,
+      "profile": "controlled",
+      "recheck_seconds": 24,
+      "seeds": [
+        306331
+      ],
+      "solver_seconds": 118.75,
+      "source_commit": "4a989e4ca9ce5f612fd3f580f51af9cfaa3cc759"
+    },
     "c5-headroom": {
       "affinity_masks": [
         1,

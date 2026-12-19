@@ -25,6 +25,7 @@
   "team_native_backend": {
     "source_commit": "780cc68dcac6e5a1c6560562c5b6e6a44742e7a4",
     "integration_commit": "fd7e35559bb4d491ddaaa979665d37007ea2a515",
+    "hybrid_admission_commit": "4a989e4ca9ce5f612fd3f580f51af9cfaa3cc759",
     "source": "src/adagraph_nest/r07/cpp/sota_solver.cpp",
     "source_sha256": "dc99f694730fdd500c7d8f47f50a0e88c103b4aa930ad4b56c0cec259a61a1a5",
     "compiler": "MinGW-w64 x86_64 UCRT POSIX SEH GCC 13.2.0",

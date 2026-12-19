@@ -22,7 +22,7 @@ Trên sáu ca fresh 300 giây C5, hybrid warm-angle đạt 162 bộ và WA 10,87
 - **Fit/wall.** Mười layout cùng byte có full-result parity. So với hybrid, fit/wall giảm từ 0,703 xuống 0,185 giây trung vị trong replay E-core. 80 biến thể layout từ archive khớp các verdict và trường kết quả với oracle. [Chứng cứ fit/wall](FIT_WALL_ACCELERATION.md)
 - **State reconciliation.** Cả ba snapshot A2 round-trip qua oracle ở quota gốc. Cả 12 lượt D4/D5 đi qua import, rồi vướng thời gian graph hoặc quota pool. [Replay](GEOMETRY_STATE_RECONCILIATION.md) · [LNS](LNS_AND_BLOCKER_REPAIR.md)
 - **Warm và hybrid.** Runner giữ một incumbent xác minh, cấp lease riêng và ghi đầy đủ hành động. C1 so trực tiếp cold, warm, persistence và repair theo cùng source. C2 component đo thêm thời gian chuyển operator, độ trễ xác minh và điểm cuối. [Thiết kế](HYBRID_COORDINATOR_DESIGN.md) · [Warm](WARM_SEARCH_EXPANSION.md)
-- **Nhánh của thành viên.** Kernel từ `feat/linux-sota-a2` đã vào arm `team-native` qua Windows Job và verifier hiện có. Hai nhánh tài liệu đã có trong lịch sử `main`. [Đối chiếu nhánh](TEAM_BRANCH_REVIEW.md)
+- **Nhánh của thành viên.** Kernel C++ của `feat/linux-sota-a2` đã vào arm `team-native`. Sau khi thấy reference verifier hết lease, bổ sung hybrid-fit dưới dạng tùy chọn. Lượt fresh ghép cặp trên `set_000326.json` đạt 31 bộ với hybrid-fit, 0 bộ với team reference và 15 bộ với A1. Oracle kiểm lại cả ba đầu ra. Hai nhánh tài liệu đã có trong lịch sử `main`. [Đối chiếu nhánh](TEAM_BRANCH_REVIEW.md) · [Replay](CONTROLLED_REPLAY.md)
 
 ## Trạng thái cấu hình
 
@@ -32,9 +32,11 @@ Trên sáu ca fresh 300 giây C5, hybrid warm-angle đạt 162 bộ và WA 10,87
 | Correctness-qualified | Oracle Python giữ nguyên. Replay trên 10 layout và 80 biến thể đạt full-result parity. Các lượt có điểm hợp lệ trong bảng đều qua external recheck. |
 | Exploratory | Repair và warm cùng nguồn, replay nhánh thành viên và horizon 300 giây trên ca chẩn đoán. |
 | Development-validated | C3 fresh 120 giây trên 32 input và hai seed, bổ sung C4 một P-core trên hai ca. |
-| Production candidate cho A6 | `packing-v063 --verifier hybrid-fit --admission parent --policy hybrid --repair-operator none`. Giữ parent hybrid-fit làm đối chứng đơn giản và A1 làm baseline đóng băng. |
+| Production candidate cho A6 | `v063_hybrid` với `--engine packing-v063 --verifier hybrid-fit --admission parent --policy hybrid --repair-operator none`. Giữ parent hybrid-fit làm đối chứng đơn giản và A1 làm baseline đóng băng. |
 | Chưa kiểm chứng | Holdout độc lập, full1000, checker và tài nguyên chính thức, quyền dùng backend theo thể lệ. |
 
 Ưu tiên A5–A6 là giảm mất nghiệm ở admission và cleanup, sau đó kiểm trên holdout đã khóa. Warm và blocker cần cho thấy lợi ích độc lập trên các ca có cơ hội thực sự. Tập 120 giây vẫn có gap chứng nhận trung vị 4 bộ và chưa có lượt chạm cận. [Thiết kế A5–A6](A5_A6_UPDATED_PLAN.md) · [Câu hỏi phản biện](ASTRA_OPEN_QUESTIONS.md)
+
+Tổng ledger phát hành gồm 1.299 lượt, trong đó **1.297 lượt hợp lệ**, tính cả ba lượt fresh bổ sung của nhánh thành viên. [Ledger](EXPERIMENT_LEDGER/results.csv) · [SHA-256](SHA256SUMS.txt)
 
 [Cohort](CASE_REGISTRY.json) · [Nút thắt A1/A2](BOTTLENECK_UPDATE.md) · [Kiểm thử](TEST_REPORT.md) · [Quy trình tái lập](EXPERIMENT_LEDGER/README.md)

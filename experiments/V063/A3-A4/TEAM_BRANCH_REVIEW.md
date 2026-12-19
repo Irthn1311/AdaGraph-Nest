@@ -18,6 +18,8 @@ Trong replay đó, `team-native` dừng ở nghiệm rỗng hợp lệ và A1 đ
 
 Hậu kiểm sau deadline trên một E-core nhận đủ 32 bộ ở proposal cuối và 31 bộ ở snapshot. Hybrid-fit và reference khớp đầy đủ token trên cùng byte. Wall chẩn đoán của hybrid-fit là 2,570 và 3,481 giây. Reference mất 25,186 và 24,169 giây. Điểm của lượt 120 giây giữ 0 bộ. [Receipt hậu kiểm](EXPERIMENT_LEDGER/team-cutoff-diagnostics.json)
 
+Commit `4a989e4` thêm `--native-library` để dùng hybrid-fit qua cùng bridge Job, kiểm đúng problem, quota và hash output trước cutoff. Phép so fresh bổ sung trên `set_000326.json` đạt **31 bộ** với tùy chọn này, **0 bộ** ở team reference và **15 bộ** ở A1. Tất cả qua recheck cuối. Giữ đối chứng này ở phạm vi một input và một seed. [Kết quả](CONTROLLED_REPLAY.md)
+
 ## Build trên Windows
 
 ```powershell
@@ -25,4 +27,4 @@ g++ -O3 -std=c++20 -pthread -static src/adagraph_nest/r07/cpp/sota_solver.cpp -o
 python -m adagraph_nest.r07.sota_native set_000123.json --backend-path ./sota_solver.exe --work-dir ./team-run --seconds 28.75 --seed 306321 --threads 1
 ```
 
-Để chấm benchmark, dùng outer 30 giây và oracle cuối từ harness. Chạy trực tiếp lệnh trên dùng thời gian solver 28,75 giây như manifest C2. Code và kết quả đo được công bố trên nhánh nghiên cứu. Executable build cục bộ có hash trong build provenance.
+Để chấm benchmark, dùng outer 30 giây và oracle cuối từ harness. Chạy trực tiếp lệnh trên dùng thời gian solver 28,75 giây như manifest C2. Muốn bật hybrid-fit, thêm `--native-library <đường-dẫn-DLL>`. Dùng cùng binary và seed khi so với chế độ reference mặc định. Executable và DLL build cục bộ có hash trong build provenance.

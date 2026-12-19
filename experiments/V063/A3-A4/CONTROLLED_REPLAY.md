@@ -31,3 +31,15 @@ Trong C4, mỗi lượt hoàn tất của ba arm hybrid có receipt ghi variant 
 ## Replay nhánh thành viên
 
 Trên `set_000326.json` với seed `306331`, Cardinal-Direct đạt 16 bộ và WA 5,668506 m². `team-native` xuất nghiệm rỗng hợp lệ, WA 9,000000 m². Hai candidate của arm thành viên đi đến verifier nhưng cả hai Job hết lease trước khi có token. Cleanup ngoài đạt ở cả hai arm. [Đóng góp thành viên](TEAM_BRANCH_REVIEW.md)
+
+### Đối chứng bổ sung của admission
+
+Sau hậu kiểm, khóa ba lượt fresh 120 giây trên cùng input, seed `306331` và một P-core. Hai arm team dùng cùng executable C++, lịch phân bổ thời gian và hợp đồng output. Arm hybrid-fit chọn verifier đã qualification qua một cờ tùy chọn.
+
+| Arm | Bộ | WA m² | Wall tới khi trả |
+|---|---:|---:|---:|
+| Cardinal-Direct A1 | 15 | 5.876724 | 118,677 s |
+| Team native với reference | 0 | 9.000000 | 118,959 s |
+| Team native với hybrid-fit | 31 | 2.545230 | 101,961 s |
+
+Hai lượt xác minh của arm team reference tiếp tục hết lease. Arm hybrid-fit admit sau lần xác minh 1,736 giây và oracle Python kiểm đúng byte cuối trong 16,844 giây theo ngân sách recheck riêng. Cả ba Job ngoài đạt deadline và xác nhận cleanup. Đây là một ca chọn trước để đối chứng nút thắt admission. [Cấu hình](EXPERIMENT_LEDGER/benchmark-recipes.json) · [Ledger với nhãn `c4-team-admission`](EXPERIMENT_LEDGER/results.csv)

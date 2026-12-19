@@ -27,4 +27,6 @@ Với worktree đặt dưới `worktrees/`, đặt `$workspace` đến thư mụ
 
 C1 chuẩn bị nguồn bằng `v063_select_cases.py refs` và `v063_conditioned_sources.py`. Ba witness mismatch được lấy theo đúng run 7, 9 và 12 ở A1. Agenda C3/C4/C5 lấy ca từ [registry](../CASE_REGISTRY.json) hoặc dùng `--case` theo danh sách đã khóa. Sau pha, chạy `v063_results.py --workspace $workspace --phase <tên>=<thư-mục-pha> --output <thư-mục-mới-local>` để đối chiếu ledger và tạo bản xuất. Chỉ push các tệp công bố tương ứng.
 
+Phép thử C1 dùng witness đã xác minh từ archive có thể thêm `--source-tokens <thư-mục-nguồn>/tokens`. Script chuẩn bị nguồn tự đối chiếu token và byte rồi tạo thư mục này. Manifest pin cả hai. Chế độ này dành cho so theo action định trước. Lượt anytime tự tạo incumbent và tính thời gian xác minh trong ngân sách.
+
 [Replay verifier/geometry](diagnostics.json) · [Hậu kiểm cutoff C2](c2-cutoff-diagnostics.json) · [Điểm theo từng lượt](results.csv)

@@ -3,7 +3,7 @@
 **Set-Aware Adaptive Graph-Guided Search for Irregular 2D Nesting**  
 Dự án nghiên cứu và kỹ thuật cho IT Hackathon 2026.
 
-**Checkpoint nghiên cứu hoàn chỉnh: v0.6.1 (A0–A1).** ADA-DO-02 / v0.6.2 đang triển khai riêng; chưa công bố kết quả A2. Đây là repository nghiên cứu, không phải bản nộp đã được bộ chấm chính thức xác nhận.
+**Checkpoint v0.6.2 · A2** đóng tại `83769b0`. **v0.6.3 · A3–A4** phát triển admission native và phối hợp tìm kiếm theo incumbent trong nhánh nghiên cứu. [A2](experiments/V062/A2/REPORT_VI.md) · [A3–A4](experiments/V063/A3-A4/REPORT_VI.md)
 
 ## Bắt đầu
 
@@ -17,7 +17,7 @@ Dự án nghiên cứu và kỹ thuật cho IT Hackathon 2026.
 
 Tối đa hóa số bộ hoàn chỉnh trên tấm 6000 × 1500 mm. Mỗi bộ cần đúng số bản sao của mỗi loại mảnh đa giác hoặc hình tròn. Cho phép xoay, không lật; khoảng cách giữa mảnh tối thiểu 1 mm theo đề, với mô hình dung sai cục bộ R0.7. Mục tiêu trên nhiều test là tổng waste area (WA) thấp; ngân sách nghiên cứu judge-like là 120 giây mỗi input. Cần xác nhận checker và quy định thực thi của BTC.
 
-## Kết quả gần nhất — 12 input development, 120 giây
+## Đối chứng A0–A1 · 12 input development, 120 giây
 
 | Cấu hình | Bộ | WA (m²) |
 |---|---:|---:|
@@ -25,11 +25,11 @@ Tối đa hóa số bộ hoàn chỉnh trên tấm 6000 × 1500 mm. Mỗi bộ c
 | v0.6 Bound + Orthogonal | 214 | 35.366982 |
 | v0.6.1 Cardinal + Direct | 246 | 24.672231 |
 
-Giảm 30,24% WA so với v0.6 và 27,81% so với v0.5 trên cùng mẫu. A0–A1 báo cáo 276/276 lượt hợp lệ theo verifier tham chiếu, 549 test đạt / 25 skip. Một seed; cohort development đã được dùng chọn challenger; chưa chứng minh ưu thế trên toàn bộ 1.000 input hoặc trên bộ chấm chính thức. Xem [báo cáo gốc](experiments/V061/A0-A1/REPORT_VI.md) và [ledger](experiments/V061/A0-A1/EXPERIMENT_LEDGER/README.md).
+Giảm 30,24% WA so với v0.6 và 27,81% so với v0.5 trên cùng mẫu development một seed. A2 tiếp tục với 24 ca ở 120 giây, nơi Cardinal-Direct đạt 482 bộ và WA 45,819171 m². [Báo cáo A0–A1](experiments/V061/A0-A1/REPORT_VI.md) · [Kết quả ghép cặp A2](experiments/V062/A2/INTEGRATION_ABLATION.md)
 
 ## Kiến trúc
 
-Python điều phối, kiểm định tham chiếu và thực nghiệm; PackingSolver C++ là solver native dẫn đầu quan sát được; Sparrow/Spyrrow Rust là backend đối chứng. Các engine D0–D6 và policy E0–E4 là cơ chế cạnh tranh, không bắt buộc mọi thành phần vào cấu hình cuối. Định hướng A2 là C++-first cho các hotspot đã đo, Python-driven cho research/intelligence; native verifier và warm start production vẫn đang nghiên cứu.
+Python điều phối, kiểm định tham chiếu và thực nghiệm. PackingSolver C++ cung cấp Cardinal-Direct và movable warm search. Sparrow/Spyrrow Rust là backend đối chứng. `v063_hybrid` có admission native opt-in và các operator từ cùng incumbent đã kiểm định. `team-native` là đối chứng C++ thử nghiệm qua Windows Job. Các engine D0–D6 và policy E0–E4 được chọn theo bằng chứng thực nghiệm. [Kiến trúc bộ điều phối](experiments/V063/A3-A4/HYBRID_COORDINATOR_DESIGN.md) · [Tích hợp nhánh thành viên](experiments/V063/A3-A4/TEAM_BRANCH_REVIEW.md)
 
 ## Cài đặt nhanh
 

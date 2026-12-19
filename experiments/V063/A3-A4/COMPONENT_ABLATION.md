@@ -31,6 +31,10 @@ Mọi arm dùng cùng nguồn đã kiểm tra, đích `k+1` và action 16 giây.
 
 Hai lần tăng của mỗi arm có gain đều ở `set_000855.json`, từ 5 lên 6 kit với seed `306311` và `306313`. Một panel diagnostic riêng dùng token nguồn đã được kiểm định trong archive để giữ đủ lease action trên những block thiếu dispatch. Proposal mới vẫn qua verifier trong deadline. [Warm](WARM_SEARCH_EXPANSION.md) · [Giới hạn repair](LNS_AND_BLOCKER_REPAIR.md)
 
+### Panel nguồn sớm · một E-core
+
+Lấy bố cục dương từ lượt C0 12 giây của Cardinal-Direct cho `set_000326`, `set_000592`, `set_000755` và `set_000855`. Mỗi arm có hai seed, cùng deadline và cùng quota đích. 48/48 lượt dispatch và đều qua external recheck. Continue direct, cold, persistent và blockers đạt 8/8 đích. D6 đạt 2/8, đều ở `set_000755.json`. D4 đạt 0/8. Panel này bổ sung can thiệp ở nguồn còn khoảng trống và giữ riêng lớp CPU với panel P-core.
+
 ## Panel thành phần kế tiếp
 
 C2 component cố định cùng 20 ca với phép so admission. So parent hybrid với hybrid-fit để cô lập fit/wall. So tiếp các ngưỡng warm và blocker, warm có verifier tăng tốc, graph repair, toàn tổ hợp và arm `team-native` từ nhánh thành viên. Mỗi pha tổng hợp từ ledger đóng riêng. C3 dùng lượt fresh ở 120 giây để kiểm tra khả năng giữ lợi thế.

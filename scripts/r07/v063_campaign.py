@@ -33,11 +33,12 @@ STATIC = {
     "warm-hybrid": ("parent", "hybrid-fit", "stagnation-warm"),
     "repair-stagnation": ("parent", "reference", "repair"),
     "hybrid-composition": ("parent", "hybrid-fit", "hybrid"),
+    "hybrid-warm-angle": ("parent", "hybrid-fit", "hybrid"),
 }
 PANELS = {
     "C0": (FROZEN, "adapter-reference", "parent-reference"),
     "C1": tuple(name for name in OPERATORS if not name.endswith("-frontier")),
-    "C2": (FROZEN, *STATIC),
+    "C2": (FROZEN, *(name for name in STATIC if name != "hybrid-warm-angle")),
     "C2-long": (FROZEN, "parent-hybrid-fit", "warm-stagnation", "hybrid-composition"),
     "C3": (FROZEN, "parent-hybrid-fit", "warm-hybrid", "hybrid-composition"),
     "C4": (FROZEN, "parent-hybrid-fit", "hybrid-composition"),
@@ -113,6 +114,8 @@ def _arm(args, release, name, cases):
             argv.extend(("--miss-trigger", "1", "--time-trigger", "8"))
         if name == "warm-blockers":
             argv.extend(("--warm-operator", "blockers"))
+        if name == "hybrid-warm-angle":
+            argv.extend(("--repair-operator", "none"))
         if args.profile_admission:
             argv.append("--profile-admission")
     if warm:

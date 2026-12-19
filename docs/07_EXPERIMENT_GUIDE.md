@@ -39,6 +39,8 @@ Sau mỗi lượt benchmark, đọc `results.csv` (input, arm, seed, budget, sta
 
 [Bảng A2](../experiments/V062/A2/EXPERIMENT_LEDGER/results.csv) ghi riêng B1, B2, warm E-core và replay một P-core. Lọc theo phase trước khi so hai arm.
 
+[Bảng A3–A4](../experiments/V063/A3-A4/EXPERIMENT_LEDGER/results.csv) ghi cả dispatch, gain và khoảng cách tới BKS. C1 có các phép thử snapshot đã chuẩn bị. C2 là screen, C3 dùng fresh 120 giây và C4 đo trên một P-core. Xem lựa chọn case, source và lệnh dựng manifest trong [ledger A3–A4](../experiments/V063/A3-A4/EXPERIMENT_LEDGER/README.md).
+
 Với A0–A1, bản xuất có tên gốc của cả 44 ca đã khóa và 10 ca bổ sung chỉ thuộc factorial 12 giây. Bảng CSV giữ đủ 276 lượt từ bảy pha đã đóng. Các ledger lịch sử dùng định danh đã khóa tại thời điểm đo. [Danh mục tên chính thức](../experiments/V061/A0-A1/team-readable/CASE_REGISTRY_READABLE.json) · [Bảng kết quả](../experiments/V061/A0-A1/team-readable/BENCHMARK_RESULTS.csv)
 
 Có thể tái xuất trên máy có manifest và ledger gốc. Chọn thư mục đầu ra mới:

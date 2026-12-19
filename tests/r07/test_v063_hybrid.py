@@ -20,6 +20,8 @@ def test_plateau_policy_uses_eligible_target_misses_and_time():
     assert choose("repair", **state) == "D4"
     assert choose("hybrid", **(state | {"misses": 3})) == "direct"
     assert choose("hybrid", **(state | {"misses": 4})) == "blockers"
+    assert choose("hybrid", **(state | {"misses": 8})) == "D4"
+    assert choose("hybrid", **(state | {"misses": 8}), repair_operator="none") == "persistent"
     for change in ({"target": 10}, {"misses": 1}, {"stagnant_seconds": 15.99}, {"n": 0}):
         assert choose("hybrid", **(state | change)) == "direct"
     assert choose("warm", **(state | {"target": 10, "misses": 0})) == "persistent"

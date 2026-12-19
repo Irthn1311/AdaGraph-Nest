@@ -1,4 +1,4 @@
-# 09 — Roadmap (cập nhật tại v0.6.2)
+# 09 — Roadmap AdaGraph-Nest
 
 Tư tưởng: tăng trần chất lượng thuật toán trước, đo toàn bộ 1.000 input sau. Không thay mục tiêu cuối vì thời gian thực thi benchmark.
 
@@ -25,12 +25,19 @@ Native-first nghĩa là chọn hotspot có bằng chứng, không viết lại m
 
 [Báo cáo A2](../experiments/V062/A2/REPORT_VI.md) · [Thiết kế A3–A5](../experiments/V062/A2/A3_A5_UPDATED_DESIGN.md)
 
+## ADA-DO-03 · A3–A4 · v0.6.3
+
+- Đưa native hybrid verifier vào admission opt-in với exact fallback và oracle ngoài độc lập. Giảm chi phí fit/wall bằng common-denominator integer arithmetic.
+- Kiểm wire→mutable seed ở các bố cục thật. Tách chi phí nhập, quota pool, graph deadline và kết quả `k+1` qua verifier.
+- Đo cold, movable warm, persistent, blocker repair và điều phối theo số lần miss. Giữ Cardinal-Direct A1 đóng băng trong các phép so anytime.
+- Đưa `team-native` vào panel đối chứng Windows. Lưu các giới hạn portability riêng cho nhánh POSIX.
+
+[Báo cáo A3–A4](../experiments/V063/A3-A4/REPORT_VI.md) · [Kế hoạch A5–A6](../experiments/V063/A3-A4/A5_A6_UPDATED_PLAN.md)
+
 ## Tiếp theo
 
-- A3: Geometry and Mathematical Intelligence (cận, vùng trống, symmetry, motif).
-- A4: Shared-state Hybrid Search / LNS, graph và continuous repair nếu có lợi.
-- A5: Adaptive Decision Intelligence, thu evidence hành động và coverage; so static.
-- A6: System composition, qualification, locked holdout và full1000. Xác nhận BTC checker, runtime và backend eligibility.
+- A5: Adaptive Decision Intelligence. Thu evidence hành động và đo coverage so với static.
+- A6: System composition, qualification, locked holdout và full1000. Xác nhận checker, runtime và quyền dùng backend của BTC.
 
 Astra phản biện độc lập được dự kiến song song, không xem như oracle và không dừng mọi lane chờ phản biện. Không ép mọi thuật toán phải có trong cấu hình cuối.
 

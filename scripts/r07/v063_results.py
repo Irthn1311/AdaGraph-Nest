@@ -160,13 +160,17 @@ def _public_phase(phase, cases, prior, label):
         by_stratum[score["stratum"]].append(score)
         events = _events(phase, row)
         grouped.append((row, score, events))
+        trajectory = row.get("gain_trajectory_reported", [])
+        source_event = next((event for event in events if event["event"] == "conditioned_source"), {})
         results.append({"phase": label, **readable_result(row, f"{row['case_id']}.json", manifest["wall_seconds"]),
                         "stratum": score["stratum"], "cpu_seconds": score["cpu_seconds"],
                         "working_set_bytes": score["working_set_bytes"], "first_gain_seconds": score["gain_seconds"],
                         "best_gain_seconds": score["best_gain_seconds"], "terminal_stagnation_seconds": score["terminal_no_gain"],
                         "gap_certified_kits": score["gap_certified"], "gap_prior_bks_kits": score.get("gap_to_observed_bks"),
-                        "conditioned_source_kits": next((event.get("n") for event in events
-                                                        if event["event"] == "conditioned_source"), None)})
+                        "conditioned_source_kits": source_event.get("n"),
+                        "conditioned_source_kind": source_event.get("source_kind"),
+                        "dispatches": sum(event["event"] == "dispatch" for event in events),
+                        "admitted_gains": len(trajectory) if row.get("trace_gain_chain") == "consistent" else None})
     phase_type = phase.provenance["runtime_profile"]
     public = {
         "stage": category, "commit": manifest["code_commit"], "outer_seconds": manifest["wall_seconds"],

@@ -35,4 +35,6 @@ Thay vì chỉ nói nhanh hơn, cung cấp:
 
 Đính kèm `results.csv` để reviewer đọc theo tên input gốc. Harness ghi provenance tự động. Với pha lịch sử, dẫn bảng xuất riêng và giữ ledger gốc làm bằng chứng.
 
+Khi nhập thuật toán từ nhánh thành viên, ghi commit gốc, phần code được đánh giá và entry point dùng chung verifier. Chạy thử trên worktree riêng, rồi đo arm dưới cùng ngân sách và lớp CPU với đối chứng. Cập nhật manifest trước khi bắt đầu lượt ghép cặp. [Ví dụ team-native](../experiments/V063/A3-A4/TEAM_BRANCH_REVIEW.md)
+
 PR có thể là code, test, report, survey hoặc design; xem [CONTRIBUTING](../CONTRIBUTING.md). Holdout do controller khóa, private data chỉ chia theo quyền. Không phải mọi thành viên cần raw artifact hay truy cập máy chủ.

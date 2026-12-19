@@ -1,6 +1,6 @@
 # 08 — Kết quả và bằng chứng
 
-Mốc kết quả hoàn chỉnh gần nhất: A0–A1 / v0.6.1, checkpoint a43d901feaa2644ccdb67d7897aa9290bb06266a. Không phải leaderboard BTC.
+Mốc A2 / v0.6.2 khóa ở `83769b0`. Báo cáo A3–A4 giữ riêng các phép so development theo pha và lớp CPU. [Báo cáo A2](../experiments/V062/A2/REPORT_VI.md) · [Báo cáo A3–A4](../experiments/V063/A3-A4/REPORT_VI.md)
 
 | Mốc | Bằng chứng chính | Tài liệu |
 |---|---|---|
@@ -10,8 +10,10 @@ Mốc kết quả hoàn chỉnh gần nhất: A0–A1 / v0.6.1, checkpoint a43d9
 | v0.5 | Certified bounds, BKS và native quota ladder | [Report](../research/system-v05/REPORT_VI.md) |
 | v0.6 | Native/dual/parallel checkpoint; chưa hoàn tất full1000 | [Progress](../research/system-v06-progress/README_VI.md) |
 | v0.6.1 | Native audit, factorial, Cardinal-Direct, warm-start PoC | [Report](../experiments/V061/A0-A1/REPORT_VI.md) |
+| v0.6.2 | A2 native verifier, warm persistence, 24 ca ghép cặp ở 120 giây | [Report](../experiments/V062/A2/REPORT_VI.md) |
+| v0.6.3 | A3–A4 native admission, fit/wall, warm, repair và team-native | [Report](../experiments/V063/A3-A4/REPORT_VI.md) |
 
-## A0–A1 — so sánh mới nhất
+## A0–A1 · Đối chứng đã khóa
 
 | Recipe (12 development) | Bộ @120s | WA m² @120s | Bộ @300s | WA m² @300s |
 |---|---:|---:|---:|---:|
@@ -34,4 +36,4 @@ Mốc kết quả hoàn chỉnh gần nhất: A0–A1 / v0.6.1, checkpoint a43d9
 
 Nguồn: [ledger và scope](../experiments/V061/A0-A1/EXPERIMENT_LEDGER/README.md), [120s](../experiments/V061/A0-A1/EXPERIMENT_LEDGER/horizon120.json), [300s](../experiments/V061/A0-A1/EXPERIMENT_LEDGER/horizon300.json), [bottleneck](../experiments/V061/A0-A1/BOTTLENECK_DECOMPOSITION.md), [landscape](../experiments/V061/A0-A1/PERFORMANCE_LANDSCAPE.md).
 
-Kết quả do campaign trên laptop báo cáo, không phải lần tái chạy trong quá trình tạo docs onboarding. Không có claim v0.6.2 trước báo cáo mới.
+Các kết quả ở mục A0–A1 được trích từ ledger đã đóng của giai đoạn đó. Các bảng v0.6.2 và v0.6.3 nằm trong từng báo cáo campaign.

@@ -64,7 +64,9 @@ def choose_operator(policy, *, n, target, misses, stagnant_seconds, miss_trigger
     elif policy == "repair":
         cycle = (repair_operator, "direct")
     else:
-        cycle = (warm_operator, "direct", "blockers", "direct", "widen", "direct", repair_operator, "direct")
+        cycle = (warm_operator, "direct", "blockers", "direct", "widen", "direct")
+        if repair_operator != "none":
+            cycle += (repair_operator, "direct")
     return cycle[step % len(cycle)]
 
 
@@ -376,7 +378,7 @@ def main(argv=None):
     parser.add_argument("--miss-trigger", type=int, default=2)
     parser.add_argument("--time-trigger", type=float, default=16.0)
     parser.add_argument("--warm-operator", choices=WARM_OPERATORS, default="persistent")
-    parser.add_argument("--repair-operator", choices=REPAIR_OPERATORS, default="D4")
+    parser.add_argument("--repair-operator", choices=(*REPAIR_OPERATORS, "none"), default="D4")
     parser.add_argument("--conditioned-sources", type=Path)
     parser.add_argument("--conditioned-tokens", type=Path, help="trusted archived verifier tokens for conditioned replay")
     parser.add_argument("--conditioned-case", help="official source filename for a harness-staged input")
@@ -392,6 +394,8 @@ def main(argv=None):
         parser.error("--operator and --conditioned-sources are paired with the static policy")
     if args.verifier != "reference" and args.native_library is None:
         parser.error("hybrid admission requires an explicitly selected native library")
+    if args.policy == "repair" and args.repair_operator == "none":
+        parser.error("the repair policy needs an operator")
     if (args.policy in ("warm", "stagnation-warm", "hybrid") or args.operator in WARM_OPERATORS
             ) and args.warm_backend is None:
         parser.error("the selected warm operator requires --warm-backend")

@@ -7,7 +7,7 @@ Chào thành viên mới. Mục tiêu là giải bài toán nesting theo số b�
 1. [README](README.md): trạng thái và kết quả mới nhất.
 2. [Bài toán](docs/01_PROJECT_OVERVIEW.md): input, output, WA, clearance, deadline.
 3. [Kiến trúc](docs/03_SYSTEM_ARCHITECTURE.md): luồng xử lý và vai trò từng lớp.
-4. [Roadmap](docs/09_ROADMAP.md) và [kết quả A2](experiments/V062/A2/REPORT_VI.md).
+4. [Roadmap](docs/09_ROADMAP.md), [kết quả A2](experiments/V062/A2/REPORT_VI.md) và [A3–A4](experiments/V063/A3-A4/REPORT_VI.md).
 5. [Kết quả và giới hạn](docs/08_RESULTS_AND_EVIDENCE.md) · [Known limitations](docs/12_KNOWN_LIMITATIONS.md).
 
 ## Level 2 — Bắt đầu đóng góp
@@ -25,6 +25,8 @@ Chọn lĩnh vực: C++ geometry/native, search/repair, bounds, adaptive policy,
 ## Chạy benchmark và xem kết quả
 
 Dùng tên file input gốc và mở `results.csv` để so kết quả từng input. Harness tự ghi checksum. A0–A1 đã có bảng xuất từ manifest gốc gồm 276 dòng. [Hướng dẫn thực nghiệm](docs/07_EXPERIMENT_GUIDE.md#tên-input-và-kết-quả-dễ-đọc) · [Bảng A0–A1](experiments/V061/A0-A1/team-readable/BENCHMARK_RESULTS.csv)
+
+Với A3–A4, chọn đúng pha, lớp CPU và ngân sách trước khi so các arm. Tài liệu chỉ rõ cách chạy lại từ commit đã khóa, vị trí bảng điểm và hướng build đối chứng thành viên. [Ledger A3–A4](experiments/V063/A3-A4/EXPERIMENT_LEDGER/README.md) · [C++ team-native](experiments/V063/A3-A4/TEAM_BRANCH_REVIEW.md)
 
 ## Level 3 — Nghiên cứu chuyên sâu
 

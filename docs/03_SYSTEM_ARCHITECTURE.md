@@ -39,6 +39,6 @@ flowchart TD
   V --> B[Verified exact-byte incumbent]
 ```
 
-Không ép mọi engine dùng chung mutable state. Phân biệt shared verified k, shared pose layout, mutable warm import, preprocessing reuse, full native state continuation. Chỉ dùng path đã có capability/receipt và kiểm định. Native verifier chỉ là hướng phát triển, chưa thay Python reference trong cấu hình được xác nhận.
+Các engine dùng những mức chia sẻ đã có receipt kiểm chứng. `v063_hybrid` giữ incumbent đúng byte, chuyển được source token sang movable warm và để worker repair dựng trạng thái của nó. Native verifier opt-in trong admission giữ exact fallback. Oracle Python vẫn là external recheck của harness. [Bộ điều phối A4](../experiments/V063/A3-A4/HYBRID_COORDINATOR_DESIGN.md)
 
 [Thiết kế gốc](../research/r07/01_ARCHITECTURE_AND_DATAFLOW.md) · [State/supervisor](../research/r07/03_STATE_TARGET_AND_SUPERVISOR.md) · [Native warm start](../experiments/V061/A0-A1/WARM_START_FEASIBILITY.md)

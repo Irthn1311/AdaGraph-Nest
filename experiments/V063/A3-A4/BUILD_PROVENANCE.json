@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "baseline": {
+    "a2_checkpoint": "83769b0f7246e3051eb9b748b19050b670775138",
+    "a1_runner": "bcebaf890346da3db95e6f49ab3f48cdb4e5f588",
+    "packingsolver_release_upstream": "43062ab1acda30b605fb406e0318a6a2eee1dbb0",
+    "packingsolver_release_sha256": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+  },
+  "production_admission_candidate": {
+    "contract": "agn.r07.v1",
+    "model": "r07-fitted-solid-epsilon-v1",
+    "verifier_token_version": "agn.r07.verifier.v2",
+    "pair_abi": 1,
+    "pair_dll_sha256": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+    "pair_build_recipe": "native/v062_verifier/",
+    "independent_harness_verifier": "adagraph_nest.r07.isolated_verify"
+  },
+  "warm_backend": {
+    "source": "scripts/r07/v062_warm/v062_warm.cpp",
+    "build_recipe": "scripts/r07/v062_warm/build_from_v061.ps1",
+    "windows_executable_sha256": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+  },
+  "team_native_backend": {
+    "source_commit": "780cc68dcac6e5a1c6560562c5b6e6a44742e7a4",
+    "integration_commit": "fd7e35559bb4d491ddaaa979665d37007ea2a515",
+    "source": "src/adagraph_nest/r07/cpp/sota_solver.cpp",
+    "source_sha256": "dc99f694730fdd500c7d8f47f50a0e88c103b4aa930ad4b56c0cec259a61a1a5",
+    "compiler": "MinGW-w64 x86_64 UCRT POSIX SEH GCC 13.2.0",
+    "flags": ["-O3", "-std=c++20", "-pthread", "-static"],
+    "windows_executable_sha256": "514908ed71c751618961be5b9837c0deef16643ef835bf48ce945ecbdb1ff16e",
+    "benchmark_threads": 1
+  },
+  "binary_policy": "Local research builds. Source and evidence are shareable. Official contest conditions require separate qualification."
+}

@@ -9,9 +9,12 @@ from pathlib import Path
 from adagraph_nest.r07.framing import read_bounded_file
 from adagraph_nest.r07.isolated_verify import _read_token
 from adagraph_nest.r07.problem import MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, parse, waste_area_interval
+from adagraph_nest.r07.v06_registry import _read_verified, _run_directory
+from adagraph_nest.r07.verifier import VERIFIER_VERSION
 from v061_measure import read, sha
 from v062_campaign import require
-from v063_campaign import CHECKOUT, STAGE, _case_ids
+from v062_evidence import read_phase
+from v063_campaign import CHECKOUT, STAGE, _case_ids, _official_id
 
 REPAIR_WITNESSES = {"set_000592.json": 7, "set_000359.json": 9, "set_000855.json": 12}
 
@@ -58,23 +61,70 @@ def stage(workspace, refs, registry, output):
     names = [name + ".json" for name in _case_ids(registry, "C1")]
     staged = {name: _source(workspace, name, data["cases"][name]) for name in names}
     output.mkdir(parents=True)
-    for name, (raw, _) in staged.items():
+    tokens = output / "tokens"
+    tokens.mkdir()
+    for name, (raw, reference) in staged.items():
         (output / name).write_bytes(raw)
+        token = read_bounded_file(_local(workspace, reference["token"]), 4096)
+        require(sha256(token).hexdigest() == reference["token_sha256"], "archived source token changed")
+        (tokens / name).write_bytes(token)
     (output / "source-receipt-private.json").write_text(json.dumps({
         "registry_sha256": sha(refs), "cases": {name: ref for name, (_, ref) in staged.items()},
     }, indent=2) + "\n", encoding="utf-8", newline="\n")
     return len(staged)
 
 
+def stage_prior_phase(workspace, phase_root, arm, names, output):
+    private = (workspace / STAGE / "private").resolve()
+    require(phase_root.is_relative_to(private) and output.is_relative_to(private) and not output.exists(),
+            "expected an immutable development source phase and a new local output directory")
+    phase = read_phase(phase_root)
+    require(phase.manifest["dataset"] == "AdaGraph-Nest ADA-DO-03 C0"
+            and len(phase.manifest["seeds"]) == 1 and arm in phase.arms, "expected a single-seed C0 arm")
+    selected = {_official_id(name) for name in names}
+    require(selected and len(selected) == len(names) and selected <= phase.cases.keys(), "unknown or duplicate C0 case")
+    sources = {}
+    for row in phase.rows:
+        case = row["case_id"]
+        if row["arm_id"] != arm or case not in selected:
+            continue
+        require(row["status"] == "valid" and row["n"] > 0, "C0 source must be a positive exact verification")
+        staged = _run_directory(phase.root, row)
+        problem = parse(read_bounded_file(staged, MAX_INPUT_BYTES))
+        n, _, evidence = _read_verified(staged, row, problem, phase.manifest["wall_seconds"], VERIFIER_VERSION)
+        raw = read_bounded_file(staged.parent / "verify-0001/candidate.json", MAX_OUTPUT_BYTES)
+        require(sha256(raw).hexdigest() == evidence["candidate.json"], "C0 source changed after readback")
+        sources[case + ".json"] = (raw, {"n": n, "input_sha256": problem.source_sha256, "seed": row["seed"],
+                                          "run": row["run"], "arm": arm, "candidate_sha256": row["output_sha256"],
+                                          "source_phase": phase_root.name, "ledger_sha256": phase.hashes["runs.jsonl"]})
+    require(len(sources) == len(selected), "incomplete C0 source panel")
+    output.mkdir(parents=True)
+    for name, (raw, _) in sources.items():
+        (output / name).write_bytes(raw)
+    (output / "source-receipt-private.json").write_text(
+        json.dumps({"cases": {name: ref for name, (_, ref) in sources.items()}}, indent=2) + "\n",
+        encoding="utf-8", newline="\n",
+    )
+    return len(sources)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True)
-    parser.add_argument("--refs", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--refs", type=Path)
+    source.add_argument("--from-phase", type=Path, help="reuse a closed C0 source panel for a separate diagnosis")
+    parser.add_argument("--source-arm", default="cardinal-direct")
+    parser.add_argument("--case", action="append", default=[])
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--registry", type=Path, default=CHECKOUT / STAGE / "CASE_REGISTRY.json")
     args = parser.parse_args()
     try:
-        count = stage(args.workspace.resolve(strict=True), args.refs.resolve(strict=True), read(args.registry), args.output.resolve())
+        workspace, output = args.workspace.resolve(strict=True), args.output.resolve()
+        if args.from_phase is None:
+            count = stage(workspace, args.refs.resolve(strict=True), read(args.registry), output)
+        else:
+            count = stage_prior_phase(workspace, args.from_phase.resolve(strict=True), args.source_arm, args.case, output)
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(2, f"{exc}\n")
     print(f"Staged {count} exact development source witnesses for C1.")

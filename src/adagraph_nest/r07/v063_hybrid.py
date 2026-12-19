@@ -130,6 +130,9 @@ class DirectSolver(FactorialSolver):
             token = _read_token(folder / "token.json")
         except (OSError, ContractError):
             return Action(None, 0, None, "admission_token_failure", path, True)
+        return self._bind_token(raw, token, target, cutoff, path)
+
+    def _bind_token(self, raw, token, target, cutoff, path):
         if token.problem_digest != self.problem.problem_digest or token.byte_sha256 != sha256(raw).hexdigest():
             return Action(None, 0, None, "admission_identity_failure", path, True)
         if (token.verdict != "VALID" or not 0 < token.n <= self.upper or (target is not None and token.n != target)
@@ -239,6 +242,8 @@ class Session:
             try:
                 diagnostic = json.loads(read_bounded_file(folder / "repair.json", 128 << 10))
                 status = diagnostic.get("status")
+                if not isinstance(status, str):
+                    status = None
             except (AttributeError, OSError, ValueError):
                 status = None
             outcome = {"import_failed": "repair_import_failed", "search_miss": "repair_search_miss",
@@ -322,15 +327,24 @@ def conditioned(session, *, started, deadline):
         raise ContractError("conditioned inputs must retain their official filenames")
     source = read_bounded_file(args.conditioned_sources / name, MAX_OUTPUT_BYTES)
     empty = Incumbent(empty_output(), 0, started)
-    admission = session.direct.admit(source, None, deadline - _SCAN_DRAIN_SECONDS,
-                                     session.direct.work_dir / "conditioned-source", force_reference=True)
+    source_cutoff = deadline - _SCAN_DRAIN_SECONDS
+    if args.conditioned_tokens is None:
+        admission = session.direct.admit(source, None, source_cutoff,
+                                         session.direct.work_dir / "conditioned-source", force_reference=True)
+        source_kind = "reference_rechecked"
+    else:
+        # Conditioned replay can charge the action from an independently verified
+        # archive witness. Anytime never reads a source path or archive token.
+        path = args.conditioned_tokens / name
+        admission = session.direct._bind_token(source, _read_token(path), None, source_cutoff, path)
+        source_kind = "verified_archive_token"
     if admission.output is None:
         _event("conditioned_source", outcome=admission.outcome, at=monotonic())
         return empty, admission.cleanup_confirmed
     incumbent = Incumbent(admission.output, admission.n, admission.verified_at, admission.token)
     _announce(empty, incumbent, started, 0, phase="conditioned_source")
     target = incumbent.n + 1
-    _event("conditioned_source", outcome="verified", n=incumbent.n, target_k=target, at=monotonic())
+    _event("conditioned_source", outcome="verified", n=incumbent.n, target_k=target, source_kind=source_kind, at=monotonic())
     if target > session.direct.upper:
         return incumbent, True
     dispatched = monotonic()
@@ -364,6 +378,7 @@ def main(argv=None):
     parser.add_argument("--warm-operator", choices=WARM_OPERATORS, default="persistent")
     parser.add_argument("--repair-operator", choices=REPAIR_OPERATORS, default="D4")
     parser.add_argument("--conditioned-sources", type=Path)
+    parser.add_argument("--conditioned-tokens", type=Path, help="trusted archived verifier tokens for conditioned replay")
     parser.add_argument("--conditioned-case", help="official source filename for a harness-staged input")
     parser.add_argument("--conditioned-allowance", type=float, default=16.0)
     parser.add_argument("--operator", choices=OPERATORS)
@@ -373,7 +388,7 @@ def main(argv=None):
             or not math.isfinite(args.conditioned_allowance) or args.conditioned_allowance < MIN_ACTION_SECONDS):
         parser.error("invalid budget or plateau trigger")
     if (bool(args.conditioned_sources) != bool(args.operator) or (args.operator and args.policy != "static")
-            or (args.conditioned_case and not args.conditioned_sources)):
+            or ((args.conditioned_case or args.conditioned_tokens) and not args.conditioned_sources)):
         parser.error("--operator and --conditioned-sources are paired with the static policy")
     if args.verifier != "reference" and args.native_library is None:
         parser.error("hybrid admission requires an explicitly selected native library")

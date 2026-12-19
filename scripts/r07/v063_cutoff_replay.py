@@ -94,12 +94,12 @@ def replay(workspace, source, output, limit):
                              "attempt": row["attempt"], "role": stage, "candidate": str(candidate_path),
                              "candidate_sha256": digest, "target": target, "n": token.n if token else None,
                              "retrospective_outcome": outcome, "seconds": monotonic() - started})
-    (output / "replay-private.json").write_text(json.dumps(observations, indent=2) + "\n", encoding="utf-8")
+    (output / "replay-private.json").write_text(json.dumps(observations, indent=2) + "\n", encoding="utf-8", newline="\n")
     aggregate = {"phase": source.name, "archived_cutoff_records": len(cutoffs),
                  "unique_input_candidate_pairs": len({(entry[4]["problem_digest"], entry[2]) for entry in cutoffs}),
                  "rechecked": len(observations), "observed_outcomes": Counter(row["retrospective_outcome"] for row in observations),
                  "affinity_mask": cpu.one_thread, "core_class": cpu.efficiency_class}
-    (output / "summary-public.json").write_text(json.dumps(aggregate, indent=2) + "\n", encoding="utf-8")
+    (output / "summary-public.json").write_text(json.dumps(aggregate, indent=2) + "\n", encoding="utf-8", newline="\n")
     return aggregate
 
 

@@ -80,7 +80,8 @@ def _action_summary(phase, grouped):
         dispatches = [event for event in events if event["event"] == "dispatch"]
         verification = _native_measurements(phase, row)
         warm, repair = _operator_receipts(phase, row)
-        by_arm[row["arm_id"]].append((row, score, source_n, dispatches, actions, verification, warm, repair))
+        by_arm[row["arm_id"]].append((row, score, source_n, dispatches, actions, verification, warm, repair,
+                                    sum(event["event"] == "conditioned_cutoff" for event in events)))
     result = {}
     for arm, arm_rows in by_arm.items():
         gains = Counter()
@@ -88,11 +89,12 @@ def _action_summary(phase, grouped):
         dispatched = Counter()
         verify = []
         warm, repair = [], []
-        source_failures = next_kit = 0
+        source_failures = next_kit = setup_cutoffs = 0
         successful_cases = set()
-        for row, score, n, dispatches, actions, verification, warm_records, repair_records in arm_rows:
+        for row, score, n, dispatches, actions, verification, warm_records, repair_records, cutoffs in arm_rows:
             if phase.manifest["dataset_metadata"]["conditioned"]:
                 source_failures += n is None
+                setup_cutoffs += cutoffs
                 if n is not None and score["status"] == "valid" and score["n"] == n + 1:
                     next_kit += 1
                     successful_cases.add(row["case_id"])
@@ -110,7 +112,8 @@ def _action_summary(phase, grouped):
         result[arm] = {
             "dispatches_by_operator": dispatched, "verified_gain_actions_by_operator": gains,
             "action_outcomes": outcomes, "conditioned_source_failures": source_failures,
-            "conditioned_next_kit": next_kit, "conditioned_cases_with_next_kit": len(successful_cases),
+            "conditioned_next_kit": next_kit, "conditioned_setup_cutoffs": setup_cutoffs,
+            "conditioned_cases_with_next_kit": len(successful_cases),
             "admission_invocations": len(verify), "admission_statuses": Counter(row["status"] for row in verify),
             "admission_wall_seconds": _stats(row["seconds"] for row in verify),
             "admission_cpu_seconds": _stats(row["cpu_seconds"] for row in verify),
@@ -131,10 +134,12 @@ def _action_summary(phase, grouped):
     return result
 
 
+def _budget_tier(budget):
+    return "terminal_gt_120s" if budget > 120 else "fresh_120s" if budget == 120 else "terminal_le_120s"
+
+
 def _with_gaps(score, prior, phase):
-    budget = phase.manifest["wall_seconds"]
-    tier = "terminal_gt_120s" if budget > 120 else "fresh_120s" if budget == 120 else "terminal_le_120s"
-    old = prior.get(score["case"] + ".json", {}).get(tier)
+    old = prior.get(score["case"] + ".json", {}).get(_budget_tier(phase.manifest["wall_seconds"]))
     if old is not None and score["status"] == "valid":
         score["gap_to_observed_bks"] = old["n"] - score["n"]
 
@@ -169,6 +174,7 @@ def _public_phase(phase, cases, prior, label):
         "memory_cap_bytes": manifest["job_memory_limit_bytes"], "core_class": phase_type["core_class"],
         "physical_slots": len(phase_type["slots"]), "profile": phase_type["profile"],
         "phase_hashes": phase.hashes, "match": group_scores(scores, names),
+        "paired_bks_gap_scope": "signed difference against the frozen A2 BKS overlay",
         "strata": {key: group_scores(value, names) for key, value in by_stratum.items()},
         "actions": _action_summary(phase, grouped), "incumbent_checkpoints": gain_curve(scores, names, manifest["wall_seconds"]),
     }
@@ -197,15 +203,34 @@ def close(workspace, output, phases):
         path = Path(root).resolve(strict=True)
         require(path not in observed and path.is_relative_to(private), "duplicate or out-of-scope phase directory")
         observed.add(path)
-        public, table, witnesses = _public_phase(read_phase(path), permitted, old, label)
+        public, table, witnesses = _public_phase(read_phase(path, efficiency_datasets=("AdaGraph-Nest ADA-DO-03 C1",)),
+                                                permitted, old, label)
         summaries[label] = public
         results.extend(table)
         refs.extend(witnesses)
+    updated = bks_overlay(old, refs, old)
+    by_arm = defaultdict(list)
+    for row in results:
+        budget_tier = _budget_tier(row["budget_seconds"])
+        witness = updated[row["input"]].get(budget_tier)
+        comparable = summaries[row["phase"]]["stage"] not in ("C0", "C1") and row["status"] == "valid"
+        gap = witness["n"] - row["kits"] if comparable and witness is not None else None
+        require(gap is None or gap >= 0, "the closed phase result is missing from the BKS catalog")
+        row["gap_updated_bks_kits"] = gap
+        by_arm[row["phase"], row["arm"]].append(gap)
+    for (label, arm), gaps in by_arm.items():
+        summaries[label].setdefault("updated_bks_gap_kits", {})[arm] = _stats(gaps)
+    bks_counts = {}
+    for tier in ("short_le_15s", "terminal_le_120s", "fresh_120s", "terminal_gt_120s"):
+        bks_counts[tier] = {"witnesses": sum(tier in value for value in updated.values()),
+                            "new_or_improved": sum(tier in value and (tier not in old[name]
+                                                   or value[tier]["n"] > old[name][tier]["n"])
+                                                   for name, value in updated.items())}
     output.mkdir(parents=True)
-    _write(output / "bks-overlay-private.json", {"version": 1, "before": old, "after": bks_overlay(old, refs, old)})
-    _write(output / "summary-public.json", {"version": 1, "phases": summaries})
+    _write(output / "bks-overlay-private.json", {"version": 1, "before": old, "after": updated})
+    _write(output / "summary-public.json", {"version": 1, "phases": summaries, "observed_bks_tiers": bks_counts})
     with (output / "results.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=["phase", *TEAM_RESULT_FIELDS,
+        writer = csv.DictWriter(stream, lineterminator="\n", fieldnames=["phase", *TEAM_RESULT_FIELDS,
                                 *(key for key in results[0] if key not in {"phase", *TEAM_RESULT_FIELDS})])
         writer.writeheader()
         writer.writerows(results)

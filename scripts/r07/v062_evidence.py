@@ -51,7 +51,7 @@ def audit_context(workspace):
     return stage, cases, history, {"public_files": len(public), "native_probe_files": len(native)}
 
 
-def read_phase(root):
+def read_phase(root, *, efficiency_datasets=()):
     root = root.resolve(strict=True)
     raw = {name: read_bounded_file(root / name, limit) for name, limit in PHASE_FILES.items()}
     hashes = {name: v061_headroom._digest(content) for name, content in raw.items()}
@@ -96,7 +96,8 @@ def read_phase(root):
     runtime = provenance["runtime_profile"]
     slots = runtime["slots"]
     if runtime["core_class"] == "efficiency":
-        require(manifest["dataset"] == "A2 focused warm", "E-core measurements are limited to the focused warm phase")
+        require(manifest["dataset"] in ("A2 focused warm", *efficiency_datasets),
+                "E-core measurements require an explicitly permitted diagnostic phase")
         require(isinstance(slots, list) and bool(slots) and all(
             isinstance(slot, list) and len(slot) == 2 and type(slot[0]) is int
             and slot[0] > 0 and slot[0].bit_count() == 1 and type(slot[1]) is int and slot[1] == 0

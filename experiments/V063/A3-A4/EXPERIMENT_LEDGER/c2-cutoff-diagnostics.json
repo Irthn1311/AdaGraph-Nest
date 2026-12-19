@@ -1,0 +1,11 @@
+{
+  "phase": "c2-admission",
+  "archived_cutoff_records": 26,
+  "unique_input_candidate_pairs": 9,
+  "rechecked": 9,
+  "observed_outcomes": {
+    "valid_target": 9
+  },
+  "affinity_mask": 524288,
+  "core_class": 0
+}

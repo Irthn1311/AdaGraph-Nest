@@ -34,7 +34,10 @@ def main(argv=None):
             wire = read_verified_wire(problem, raw)
             geometry = SearchGeometry(problem, GeometryPolicy("sheet", (0, 0, problem.L, problem.W)))
             source = reconstruct_seed(problem, wire, geometry, deadline=args.deadline)
-        except (_Deadline, ContractError) as exc:
+        except _Deadline:
+            _event("repair_miss", status="deadline", reason="source_fit")
+            return 0
+        except ContractError as exc:
             _event("repair_miss", status="import_failed", reason=str(exc))
             return 0
         poses = run_repair(problem, source=source.poses, target_k=args.target, deadline=args.deadline,

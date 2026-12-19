@@ -91,6 +91,13 @@ def _arm(args, release, name, cases):
             raise ValueError("conditioned source file is outside the private source directory")
         artifacts.extend(map(str, source_files))
         argv.extend(("--operator", name, "--conditioned-sources", str(source_root), "--conditioned-case", "{input_name}"))
+        if args.source_tokens is not None:
+            tokens = args.source_tokens.resolve(strict=True)
+            files = [(tokens / Path(case["input"]).name).resolve(strict=True) for case in cases]
+            if any(path.parent != tokens for path in files):
+                raise ValueError("archived verifier token leaves its private directory")
+            artifacts.extend(map(str, files))
+            argv.extend(("--conditioned-tokens", str(tokens)))
         warm = name in WARM_OPERATORS
     else:
         admission, verifier, policy = STATIC[name]
@@ -163,6 +170,8 @@ def freeze(args):
         raise ValueError("arm not available in this experiment type or selected twice")
     if args.phase == "C1" and (args.sources is None or "direct" not in arms):
         raise ValueError("conditioned runs require a source directory and Cardinal-Direct continuation")
+    if args.phase != "C1" and args.source_tokens is not None:
+        raise ValueError("archived tokens are available only in the conditioned diagnostic")
     if args.phase in ("C3", "C4", "C5") and FROZEN not in arms:
         raise ValueError("keep frozen Cardinal-Direct in matched comparisons")
     a1_checkout = args.a1_checkout or workspace / "worktrees/v061-horizon-runner"
@@ -186,7 +195,8 @@ def freeze(args):
         "setup": {"host_conditions": "matched physical core slots, one logical CPU per job",
                   "cache_policy": "shared Windows filesystem cache", "split_notes": "official development"},
         "dataset_metadata": {"phase": args.phase, "reference": FROZEN if FROZEN in arms else "direct",
-                             "conditioned": args.phase == "C1", "fresh_budget": True},
+                             "conditioned": args.phase == "C1", "fresh_budget": True,
+                             "charge_source_recheck": args.phase == "C1" and args.source_tokens is None},
         "arms": recipes,
     }
     _read_manifest(json.dumps(manifest).encode("ascii"), output.parent)
@@ -204,6 +214,7 @@ def main():
     parser.add_argument("--input-root", type=Path, help="directory with the original official input files")
     parser.add_argument("--a1-checkout", type=Path, help="clean detached checkout of the frozen A1 runner")
     parser.add_argument("--sources", type=Path, help="private verified C1 source layouts, by original input filename")
+    parser.add_argument("--source-tokens", type=Path, help="use previously verified tokens in a separate C1 diagnostic")
     parser.add_argument("--arm", action="append", help="freeze a planned subset of the phase's comparator recipes")
     parser.add_argument("--seed", action="append", type=int)
     parser.add_argument("--verifier-library", type=Path)

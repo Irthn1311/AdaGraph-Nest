@@ -35,6 +35,21 @@ Hai lần tăng của mỗi arm có gain đều ở `set_000855.json`, từ 5 l�
 
 Lấy bố cục dương từ lượt C0 12 giây của Cardinal-Direct cho `set_000326`, `set_000592`, `set_000755` và `set_000855`. Mỗi arm có hai seed, cùng deadline và cùng quota đích. 48/48 lượt dispatch và đều qua external recheck. Continue direct, cold, persistent và blockers đạt 8/8 đích. D6 đạt 2/8, đều ở `set_000755.json`. D4 đạt 0/8. Panel này bổ sung can thiệp ở nguồn còn khoảng trống và giữ riêng lớp CPU với panel P-core.
 
-## Panel thành phần kế tiếp
+## C2 component · cùng 20 ca ở 30 giây
 
-C2 component cố định cùng 20 ca với phép so admission. So parent hybrid với hybrid-fit để cô lập fit/wall. So tiếp các ngưỡng warm và blocker, warm có verifier tăng tốc, graph repair, toàn tổ hợp và arm `team-native` từ nhánh thành viên. Mỗi pha tổng hợp từ ledger đóng riêng. C3 dùng lượt fresh ở 120 giây để kiểm tra khả năng giữ lợi thế.
+| Arm | Bộ | WA m² | Thắng/hòa/thua trước A1 |
+|---|---:|---:|---:|
+| Cardinal-Direct A1 | 351 | 45.028836 | — |
+| Parent reference | 349 | 45.657680 | 0/19/1 |
+| Parent hybrid | 368 | 39.782944 | 9/11/0 |
+| Parent hybrid-fit | 369 | 39.140747 | 10/10/0 |
+| Warm continuation | 344 | 47.151458 | 0/15/5 |
+| Warm early, warm stagnation, warm blockers | 351 mỗi arm | 45.028836 mỗi arm | 0/20/0 mỗi arm |
+| Warm hybrid | 369 | 39.140747 | 10/10/0 |
+| Repair stagnation | 351 | 44.916179 | 1/18/1 |
+| Hybrid composition | 369 | 39.140747 | 10/10/0 |
+| Team native | 349 | 46.273495 | 2/11/7 |
+
+Cả 240 lượt qua kiểm định độc lập. Parent hybrid-fit có 160 action Cardinal-Direct và 100 action tăng quota. Hai arm kết hợp mỗi arm có 5 lần gọi persistent. Mọi lần tăng quota của hai arm đều đến từ Cardinal-Direct. Vì vậy, phép so cùng coordinator quy được lợi thế 30 giây cho đường admission. Thời gian từ gain cuối đến khi trả output của parent hybrid-fit có trung vị 17,56 giây, so với 12,11 giây của A1. Warm continuation gọi 124 action persistent, đạt 70 gain từ các action này và kết thúc với ít hơn A1 bảy kit.
+
+Trong C3, cụm warm và mở góc giữ lại các operator có cơ sở thử ở budget dài. Kết quả D4/D5 trên C1 dẫn tới một tổ hợp bỏ bước graph trong C3. Graph còn arm độc lập đã có receipt. `team-native` được đưa vào controlled replay ở một ca thắng C2 để kiểm tra khả năng giữ lợi thế khi có 120 giây. [Điểm từng lượt](EXPERIMENT_LEDGER/results.csv) · [A3–A4](REPORT_VI.md)

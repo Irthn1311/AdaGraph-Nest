@@ -4,6 +4,8 @@
 
 Trong phép so ghép cặp C2 ở 30 giây, Cardinal-Direct dùng hybrid verifier đạt **368 bộ, WA 39,782944 m²** trên 20 input. A1 đạt **351 bộ, WA 45,028836 m²**. Hybrid thắng 9 input và hòa 11 ở cả đường adapter lẫn parent. Cả 100 lượt có external recheck hợp lệ. Kết quả đo fresh 120 giây cần được ghi từ C3 trước khi quyết định cấu hình cuối. [Ablation](COMPONENT_ABLATION.md) · [Điểm từng input](EXPERIMENT_LEDGER/results.csv)
 
+Ở phép so thành phần C2, parent hybrid-fit đạt **369 bộ, WA 39,140747 m²**, giảm 13,08% so với frozen A1. Hai cấu hình phối hợp dùng cùng verifier hòa theo WA, với mọi gain đến từ Cardinal-Direct. C2 có 240/240 lượt hợp lệ. C3 khóa 32 ca, hai seed và bốn arm để đo chất lượng ở horizon 120 giây. [Thiết kế C3](PERFORMANCE_LANDSCAPE_UPDATE.md) · [Kết quả thành phần](COMPONENT_ABLATION.md)
+
 ## Những gì đã đủ bằng chứng
 
 - **Native admission.** Exact-byte commit đã nối vào Job được giới hạn và giữ oracle cuối độc lập. Hậu kiểm tìm được 9 candidate khác nhau đủ quota trong các ca verifier cutoff của C2. Điểm lịch sử giữ theo deadline đã khóa. [Tích hợp](NATIVE_VERIFIER_INTEGRATION.md)

@@ -114,3 +114,24 @@
     - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py tests/r07/test_v063_verify_worker.py tests/r07/test_v063_hybrid.py` → `51 passed, 2 skipped in 7.77s` (`22 passed` trong `test_sota_native.py`, `18 passed, 2 skipped` trong `test_v063_verify_worker.py` do chưa đặt `AGN_V062_TEST_LIBRARY`, `11 passed` trong `test_v063_hybrid.py`).
   - Lệnh (không đặt `AGN_TEAM_NATIVE_EXE`):
     - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_sota_native.py` → `16 passed, 6 skipped in 1.47s`.
+
+---
+
+## Mốc 5 — 2026-12-19 · Task 5: Operator `team-warm` tùy chọn trong `v063_hybrid.py`
+
+- **Thay đổi triển khai:**
+  - `src/adagraph_nest/r07/v063_hybrid.py`:
+    - Thêm `"team-warm"` vào `WARM_OPERATORS` (tự động có mặt trong `OPERATORS`).
+    - Thêm `Session._team_warm(self, target, seed, cutoff, incumbent, action_id)` tạo thư mục `team-warm-XXXX`, tính `reserve = min(4.0 if self.args.verifier != "reference" else 6.0, max(0.65, allowance * 0.16))`, gọi `sota_native.run_proposal(...)` với `seed_raw=incumbent.raw`, `max_k=target`, `threads=1`, `gls_mode=self.args.team_gls_mode`, `swap_mode=self.args.team_swap_mode`; fail-closed nếu `proposal.raw is None` hoặc `not proposal.cleanup_confirmed`, còn hợp lệ thì giao cho `self.direct.admit(proposal.raw, target, cutoff, folder / "coordinator-admission")` (không double-verify).
+    - Cập nhật `Session.dispatch` định tuyến `operator == "team-warm"` sang `self._team_warm(...)`.
+    - Thêm cờ CLI tùy chọn trên `main()`: `--team-backend-path`, `--team-gls-mode {legacy,metr,sparrow}` (mặc định `"sparrow"`), `--team-swap-mode {random,smart}` (mặc định `"smart"`), resolve `--team-backend-path` khi có mặt, và kiểm tra hợp lệ: yêu cầu `--team-backend-path` khi dùng `team-warm` (với `policy in ("warm", "stagnation-warm", "hybrid")` hoặc `--operator team-warm`), không yêu cầu `--warm-backend` khi chỉ dùng `team-warm` (nhưng vẫn yêu cầu `--warm-backend` ở `policy == "hybrid"` vì chu trình vẫn gọi `"blockers"`).
+  - `tests/r07/test_v063_hybrid.py`: bổ sung 3 tests (`test_choose_operator_supports_team_warm`, `test_session_dispatch_team_warm_admits_via_parent`, `test_main_requires_team_backend_for_team_warm`).
+- **TDD RED:**
+  - Lệnh: `$env:PYTEST_DEBUG_TEMPROOT = "$env:TEMP\agn-pytest-tmp"; .\.venv\Scripts\python.exe -m pytest -v tests/r07/test_v063_hybrid.py -k "team_warm"`
+  - Kết quả: `3 failed, 11 deselected in 0.67s` (`AssertionError` cho `WARM_OPERATORS`, `AttributeError` khi `dispatch` rơi vào `_warm`, và `argparse` từ chối `team-warm`).
+- **TDD GREEN & Regression:**
+  - Lệnh (có `AGN_TEAM_NATIVE_EXE="$env:TEMP\agn-khoa-build\sota_solver.exe"`):
+    - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_v063_hybrid.py tests/r07/test_sota_native.py` → `36 passed in 5.94s` (`14 passed` trong `test_v063_hybrid.py`, `22 passed` trong `test_sota_native.py`).
+  - Lệnh (không đặt `AGN_TEAM_NATIVE_EXE`):
+    - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_v063_hybrid.py` → `14 passed in 0.48s`.
+    - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_v063_hybrid.py tests/r07/test_sota_native.py` → `30 passed, 6 skipped in 1.32s`.

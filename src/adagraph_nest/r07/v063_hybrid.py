@@ -10,6 +10,7 @@ import re
 import sys
 from time import monotonic
 
+from . import sota_native
 from .framing import read_bounded_file
 from .isolated_verify import _read_token
 from .problem import MAX_OUTPUT_BYTES, ContractError, empty_output, waste_area_interval
@@ -26,7 +27,7 @@ from .verifier import VerifyResult
 ENGINE = "packing-v063"
 POLICIES = ("static", "warm", "stagnation-warm", "repair", "hybrid")
 VERIFIERS = ("reference", "hybrid", "hybrid-fit")
-WARM_OPERATORS = ("cold", "full", "selective", "destroy", "perturbed", "restart", "persistent", "blockers")
+WARM_OPERATORS = ("cold", "full", "selective", "destroy", "perturbed", "restart", "persistent", "blockers", "team-warm")
 REPAIR_OPERATORS = ("D4", "D5", "D6", "D4-frontier", "D5-frontier")
 OPERATORS = ("direct", "widen", *WARM_OPERATORS, *REPAIR_OPERATORS)
 
@@ -253,9 +254,33 @@ class Session:
             return Action(None, 0, None, outcome, invocation_path, True)
         return self.direct.admit(raw, target, cutoff, folder / "coordinator-admission")
 
+    def _team_warm(self, target, seed, cutoff, incumbent, action_id):
+        folder = self.direct.work_dir / f"team-warm-{action_id:04d}"
+        folder.mkdir()
+        allowance = cutoff - monotonic()
+        reserve = min(4.0 if self.args.verifier != "reference" else 6.0, max(0.65, allowance * 0.16))
+        proposal = sota_native.run_proposal(
+            self.direct.input_path,
+            backend_path=self.args.team_backend_path,
+            work_dir=folder,
+            seed=seed,
+            deadline=cutoff - reserve,
+            threads=1,
+            memory_bytes=self.args.memory_limit_bytes,
+            gls_mode=self.args.team_gls_mode,
+            swap_mode=self.args.team_swap_mode,
+            seed_raw=incumbent.raw,
+            max_k=target,
+        )
+        if proposal.raw is None or not proposal.cleanup_confirmed:
+            return Action(None, 0, None, proposal.outcome, proposal.receipt_path, proposal.cleanup_confirmed)
+        return self.direct.admit(proposal.raw, target, cutoff, folder / "coordinator-admission")
+
     def dispatch(self, operator, *, target, seed, cutoff, incumbent, action_id, misses):
         if operator in ("direct", "widen"):
             return self._direct(operator, target, seed, cutoff, misses)
+        if operator == "team-warm":
+            return self._team_warm(target, seed, cutoff, incumbent, action_id)
         if operator in REPAIR_OPERATORS:
             return self._repair(operator, target, seed, cutoff, incumbent, action_id)
         return self._warm(operator, target, seed, cutoff, incumbent)
@@ -366,6 +391,9 @@ def main(argv=None):
     parser.add_argument("--engine", choices=(ENGINE,), required=True)
     parser.add_argument("--backend-path", type=Path, required=True)
     parser.add_argument("--warm-backend", type=Path)
+    parser.add_argument("--team-backend-path", type=Path)
+    parser.add_argument("--team-gls-mode", choices=sota_native.GLS_MODES, default="sparrow")
+    parser.add_argument("--team-swap-mode", choices=sota_native.SWAP_MODES, default="smart")
     parser.add_argument("--native-library", type=Path)
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--seconds", type=float, required=True)
@@ -396,11 +424,23 @@ def main(argv=None):
         parser.error("hybrid admission requires an explicitly selected native library")
     if args.policy == "repair" and args.repair_operator == "none":
         parser.error("the repair policy needs an operator")
-    if (args.policy in ("warm", "stagnation-warm", "hybrid") or args.operator in WARM_OPERATORS
-            ) and args.warm_backend is None:
+    uses_team_warm = (
+        (args.policy in ("warm", "stagnation-warm", "hybrid") and args.warm_operator == "team-warm")
+        or args.operator == "team-warm"
+    )
+    if uses_team_warm and args.team_backend_path is None:
+        parser.error("the team-warm operator requires --team-backend-path")
+    needs_warm_backend = (
+        args.policy == "hybrid"
+        or (args.policy in ("warm", "stagnation-warm") and args.warm_operator != "team-warm")
+        or (args.operator in WARM_OPERATORS and args.operator != "team-warm")
+    )
+    if needs_warm_backend and args.warm_backend is None:
         parser.error("the selected warm operator requires --warm-backend")
     if args.native_library is not None:
         args.native_library = args.native_library.resolve()
+    if args.team_backend_path is not None:
+        args.team_backend_path = args.team_backend_path.resolve()
     deadline = started + args.seconds
     try:
         session = Session(args)

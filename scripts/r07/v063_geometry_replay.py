@@ -197,7 +197,7 @@ def main():
         _worker(parser.parse_args(sys.argv[2:]))
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, required=True, help="Archived horizon300 phase directory")
+    parser.add_argument("--archive", type=Path, required=True, help="Archived phase named in the historical repair receipts")
     parser.add_argument("--history", type=Path, action="append", required=True, help="A2 repair results.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--affinity", type=lambda mask: int(mask, 0), choices=(0x1000, 0x2000), required=True)

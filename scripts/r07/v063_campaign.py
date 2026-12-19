@@ -18,6 +18,7 @@ SEEDS = {
     "C3": (306331, 306333), "C4": (306331,), "C5": (306351,),
 }
 FROZEN = "cardinal-direct"
+TEAM_NATIVE = "team-native"
 A1_RUNNER_COMMIT = "bcebaf890346da3db95e6f49ab3f48cdb4e5f588"
 STATIC = {
     "adapter-reference": ("adapter", "reference", "static"),
@@ -116,6 +117,15 @@ def _arm(args, release, name, cases):
     return {"id": name, "mode": "anytime", "argv": argv, "artifacts": artifacts}
 
 
+def _team_arm(args):
+    if args.team_native_binary is None:
+        raise ValueError("team-native requires --team-native-binary")
+    binary = args.team_native_binary.resolve(strict=True)
+    argv = [sys.executable, "-m", "adagraph_nest.r07.sota_native", *common(binary),
+            "--anytime", "--engine", TEAM_NATIVE, "--threads", "1"]
+    return {"id": TEAM_NATIVE, "mode": "anytime", "argv": argv, "artifacts": [str(binary)]}
+
+
 def _frozen_arm(checkout, release):
     checkout = checkout.resolve(strict=True)
     clean_at(checkout, A1_RUNNER_COMMIT)
@@ -148,7 +158,7 @@ def freeze(args):
     if sha(release) != BACKEND_SHA:
         raise ValueError("PackingSolver release binary differs from its pin")
     arms = args.arm or PANELS[args.phase]
-    allowed = OPERATORS if args.phase == "C1" else (FROZEN, *STATIC)
+    allowed = OPERATORS if args.phase == "C1" else (FROZEN, TEAM_NATIVE, *STATIC)
     if len(set(arms)) != len(arms) or not set(arms) <= set(allowed):
         raise ValueError("arm not available in this experiment type or selected twice")
     if args.phase == "C1" and (args.sources is None or "direct" not in arms):
@@ -156,6 +166,15 @@ def freeze(args):
     if args.phase in ("C3", "C4", "C5") and FROZEN not in arms:
         raise ValueError("keep frozen Cardinal-Direct in matched comparisons")
     a1_checkout = args.a1_checkout or workspace / "worktrees/v061-horizon-runner"
+    recipes = []
+    for name in arms:
+        if name == FROZEN:
+            recipe = _frozen_arm(a1_checkout, release)
+        elif name == TEAM_NATIVE:
+            recipe = _team_arm(args)
+        else:
+            recipe = _arm(args, release, name, cases)
+        recipes.append(recipe)
     seeds = args.seed or SEEDS[args.phase]
     budget = BUDGETS[args.phase]
     manifest = {
@@ -168,7 +187,7 @@ def freeze(args):
                   "cache_policy": "shared Windows filesystem cache", "split_notes": "official development"},
         "dataset_metadata": {"phase": args.phase, "reference": FROZEN if FROZEN in arms else "direct",
                              "conditioned": args.phase == "C1", "fresh_budget": True},
-        "arms": [_frozen_arm(a1_checkout, release) if name == FROZEN else _arm(args, release, name, cases) for name in arms],
+        "arms": recipes,
     }
     _read_manifest(json.dumps(manifest).encode("ascii"), output.parent)
     pin_json(output, manifest)
@@ -189,6 +208,7 @@ def main():
     parser.add_argument("--seed", action="append", type=int)
     parser.add_argument("--verifier-library", type=Path)
     parser.add_argument("--warm-binary", type=Path)
+    parser.add_argument("--team-native-binary", type=Path)
     parser.add_argument("--profile-admission", action="store_true")
     try:
         cases, arms, seeds = freeze(parser.parse_args())

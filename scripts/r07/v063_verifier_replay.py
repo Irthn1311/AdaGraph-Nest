@@ -24,6 +24,7 @@ from adagraph_nest.r07.v063_native_verifier import AdmissionPairFilter, verify_h
 
 _VARIANTS = ("reference", "hybrid", "hybrid-fit")
 _CAP_BYTES = 768 << 20
+_CHECKOUT = Path(__file__).resolve().parents[2]
 
 
 def _write(path, value):
@@ -168,7 +169,6 @@ def main():
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--cohort", choices=("bks", "timeout"), required=True)
     parser.add_argument("--index", type=int, required=True)
-    parser.add_argument("--library-sha256", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--repeat", type=int, default=2)
     parser.add_argument("--mask", type=lambda value: int(value, 0), default=0x4000)
@@ -189,7 +189,8 @@ def main():
     problem = parse(source)
     placements = parse_output(problem, candidate)
     library = workspace / "artifacts/v062-verifier/agn_v062_verifier.dll"
-    pin = args.library_sha256.lower()
+    build = _CHECKOUT / "experiments/V062/A2/BUILD_PROVENANCE.json"
+    pin = json.loads(build.read_bytes())["native_verifier"]["dll_sha256"]
     if sha256(library.read_bytes()).hexdigest() != pin:
         raise ValueError("pin disagrees with the A2 library")
     output = args.output.resolve()

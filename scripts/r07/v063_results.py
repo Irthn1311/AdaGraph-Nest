@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 from adagraph_nest.r07.benchmark import TEAM_RESULT_FIELDS, readable_result
+from adagraph_nest.r07.framing import read_bounded_file
 from adagraph_nest.r07.v06_registry import _run_directory
 from adagraph_nest.r07.v06_registry_profile import distribution
 from v061_measure import read, rows, sha
@@ -36,15 +37,38 @@ def _native_measurements(phase, row):
         return []
     measurements = []
     for path in work.rglob("invocation.json"):
-        if path.parent.name not in ("verify-final", "verify-snapshot", "coordinator-admission", "conditioned-source"):
+        name = path.parent.name
+        if name not in ("verify-final", "verify-snapshot", "coordinator-admission", "conditioned-source") and not re.fullmatch(r"verify-[0-9]+", name):
             continue
         invocation = read(path)
+        metadata = path.with_name("verifier-native.json")
+        geometry = path.with_name("verifier-geometry.json")
         measurements.append({
             "status": invocation["status"], "deadline_met": invocation["deadline_met"],
             "seconds": invocation["finished_at"] - invocation["started_at"], "cpu_seconds": invocation["cpu_seconds"],
-            "source": path.parent.name == "conditioned-source",
+            "source": name == "conditioned-source",
+            "native": read(metadata) if metadata.is_file() else None,
+            "geometry": read(geometry) if geometry.is_file() else None,
         })
     return measurements
+
+
+def _operator_receipts(phase, row):
+    work = _run_directory(phase.root, row).parent / "work"
+    warm = []
+    for path in work.rglob("receipt.json"):
+        receipt = read(path)
+        if receipt.get("engine") == "packing-warm-v063":
+            warm.append(receipt)
+    repair = []
+    for path in work.rglob("repair.json"):
+        try:
+            report = json.loads(read_bounded_file(path, 128 << 10))
+        except (OSError, ValueError, RecursionError):
+            continue
+        if isinstance(report, dict):
+            repair.append(report)
+    return warm, repair
 
 
 def _action_summary(phase, grouped):
@@ -55,16 +79,18 @@ def _action_summary(phase, grouped):
         actions = [event for event in events if event["event"] == "action_outcome"]
         dispatches = [event for event in events if event["event"] == "dispatch"]
         verification = _native_measurements(phase, row)
-        by_arm[row["arm_id"]].append((row, score, source_n, dispatches, actions, verification))
+        warm, repair = _operator_receipts(phase, row)
+        by_arm[row["arm_id"]].append((row, score, source_n, dispatches, actions, verification, warm, repair))
     result = {}
     for arm, arm_rows in by_arm.items():
         gains = Counter()
         outcomes = Counter()
         dispatched = Counter()
         verify = []
+        warm, repair = [], []
         source_failures = next_kit = 0
         successful_cases = set()
-        for row, score, n, dispatches, actions, verification in arm_rows:
+        for row, score, n, dispatches, actions, verification, warm_records, repair_records in arm_rows:
             if phase.manifest["dataset_metadata"]["conditioned"]:
                 source_failures += n is None
                 if n is not None and score["status"] == "valid" and score["n"] == n + 1:
@@ -75,6 +101,12 @@ def _action_summary(phase, grouped):
             outcomes.update(event.get("outcome", "unreported") for event in actions)
             dispatched.update(event.get("operator", "direct") for event in dispatches)
             verify.extend(item for item in verification if not item["source"])
+            warm.extend(warm_records)
+            repair.extend(repair_records)
+        completed = [row for row in verify if row["status"] == "exited" and row["deadline_met"]]
+        geometry = [row["geometry"] for row in completed if row["geometry"]]
+        native_receipts = [row["native"] for row in completed if row["native"]]
+        slices = [receipt.get("native_profile", {}).get("slices", []) for receipt in warm]
         result[arm] = {
             "dispatches_by_operator": dispatched, "verified_gain_actions_by_operator": gains,
             "action_outcomes": outcomes, "conditioned_source_failures": source_failures,
@@ -82,13 +114,27 @@ def _action_summary(phase, grouped):
             "admission_invocations": len(verify), "admission_statuses": Counter(row["status"] for row in verify),
             "admission_wall_seconds": _stats(row["seconds"] for row in verify),
             "admission_cpu_seconds": _stats(row["cpu_seconds"] for row in verify),
+            "completed_admission_wall_seconds": _stats(row["seconds"] for row in completed),
+            "effective_verifier_variants": Counter(str(receipt["effective_variant"]) for receipt in native_receipts),
+            "fit_wall_seconds": _stats(report["fit_and_wall_ns"] / 1e9 for report in geometry),
+            "pair_seconds": _stats(report["sweep_and_gap_ns"] / 1e9 for report in geometry),
+            "warm_outcomes": Counter(row["outcome"] for row in warm),
+            "warm_conversion_cache_hits": sum(row.get("source_conversion_cache_hit") is True for row in warm),
+            "warm_template_cache_hits": sum(row.get("template_cache_hit") is True for row in warm),
+            "warm_multiple_slices": sum(len(batch) > 1 for batch in slices),
+            "warm_source_conversion_seconds": _stats(row.get("source_conversion_seconds") for row in warm),
+            "warm_original_poses_retained_initial": _stats(row.get("original_poses_retained_initial") for row in warm),
+            "warm_original_poses_retained_final": _stats(row.get("original_poses_retained_final") for row in warm),
+            "repair_reasons": Counter(f"{row.get('status', '')}/{row.get('reason', '')}" for row in repair),
+            "repair_strict_seed_clean": sum(row.get("strict_seed_clean") is True for row in repair),
         }
     return result
 
 
 def _with_gaps(score, prior, phase):
-    fresh = phase.manifest["wall_seconds"] == 120
-    old = prior.get(score["case"] + ".json", {}).get("fresh_120s" if fresh else "terminal_le_120s")
+    budget = phase.manifest["wall_seconds"]
+    tier = "terminal_gt_120s" if budget > 120 else "fresh_120s" if budget == 120 else "terminal_le_120s"
+    old = prior.get(score["case"] + ".json", {}).get(tier)
     if old is not None and score["status"] == "valid":
         score["gap_to_observed_bks"] = old["n"] - score["n"]
 

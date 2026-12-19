@@ -135,3 +135,98 @@
   - Lệnh (không đặt `AGN_TEAM_NATIVE_EXE`):
     - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_v063_hybrid.py` → `14 passed in 0.48s`.
     - `.\.venv\Scripts\python.exe -m pytest -v tests/r07/test_v063_hybrid.py tests/r07/test_sota_native.py` → `30 passed, 6 skipped in 1.32s`.
+
+---
+
+## Mốc 6 — 2026-12-19 · Task 6: Full Regression Suite, Controlled Paired Ablation & Tổng kết
+
+### 1. Toàn bộ bộ kiểm thử `tests/r07`
+
+- **Lệnh chạy (Windows, `.venv` Python 3.13.17, binary Task 2):**
+  ```powershell
+  $env:PYTEST_DEBUG_TEMPROOT = "$env:TEMP\agn-pytest-tmp"
+  $env:AGN_TEAM_NATIVE_EXE = "$env:TEMP\agn-khoa-build\sota_solver.exe"
+  .\.venv\Scripts\python.exe -m pytest -q tests/r07
+  ```
+- **Kết quả:** **`741 passed, 61 skipped in 139.39s (0:02:19)`** (`0 failed`, exit code `0`).
+- **Lý do 61 test bị skip (không tính là pass):**
+  - Thiếu biến môi trường/build ngoài không kèm trong repo: `AGN_V062_TEST_LIBRARY` (DLL A2 verifier cho `test_v062_native_verifier.py`, `test_v063_fit_wall.py`, `test_v063_verify_worker.py`), `AGN_V062_KERNEL_DLL`, `AGN_R07_D2_EXE`, `AGN_R07_I4_I5_CAMPAIGN`, các pinned native executables/probe dataset (`set_000000`), và thư viện tùy chọn chưa cài trong `.venv` (`ezdxf`, `pymupdf` ở `test_v06_holdout_data.py`).
+  - Toàn bộ 22 test trong `tests/r07/test_sota_native.py` và 14 test trong `tests/r07/test_v063_hybrid.py` đều **PASS** (`0 skipped`).
+
+### 2. Thực nghiệm đối chứng ghép cặp (Controlled Paired Ablation — Synthetic Stress Panel)
+
+- **Phạm vi & điều kiện cố định:**
+  - Script đối chứng (tạm ngoài Git): `$env:TEMP\agn-khoa-build\ablation_khoa.py` · kết quả JSON: `$env:TEMP\agn-khoa-build\ablation_results.json`.
+  - Binary: `$env:TEMP\agn-khoa-build\sota_solver.exe` (SHA-256: `A8CA729BB6F47DB5F3F6DF6608265A83D89CE034183FD5D317E459DC553C7283`), biên dịch từ `src/adagraph_nest/r07/cpp/sota_solver.cpp` (SHA-256: `0E9980727EC401A39DD288676B1C525FCABF373CA5395AB770DC0F57AEF2DC88`).
+  - `threads = 1`, seeds cố định `7, 19, 43`, ngân sách `4.0s` mỗi lượt chạy lạnh (cold) và `3.0s` mỗi lượt warm-start `k -> k+1` (`--seed-layout` xuất từ incumbent `legacy+random` cùng `(fixture, seed)` qua `sota_native.extract_seed_layout`, đặt `--max-k k+1`).
+  - **100% đầu ra (54/54 lượt: 36 cold + 18 warm)** được serialize qua `adagraph_nest.r07.problem.serialize` và kiểm định độc lập bằng `adagraph_nest.r07.verifier.verify_bytes` (`54/54 VALID`, `0 INVALID`, `0 UNKNOWN`).
+- **Bộ 3 synthetic stress fixtures chuẩn R0.7 `6000 × 1500 mm`:**
+  1. `synth_l_bracket_disk`: 4 loại, `9` mảnh/bộ (L-bracket lõm + gusset + 2 loại đĩa `r=95, 48`), `A_kit = 0.324620 m²`, cận trên diện tích `27` bộ.
+  2. `synth_u_notch_interlock`: 4 loại, `8` mảnh/bộ (U-channel lõm + T-insert + chevron lõm + đĩa `r=55`), `A_kit = 0.397007 m²`, cận trên diện tích `22` bộ.
+  3. `synth_q1_high_copy`: 6 loại, `28` mảnh/bộ (đa giác bất quy tắc, stepped bracket lõm, tam giác nhọn, mini U-clip, 2 loại đĩa `r=42, 26`), `A_kit = 0.352112 m²`, cận trên diện tích `25` bộ.
+
+#### Bảng tổng hợp Cold (`4.0s`, 3 fixtures × 3 seeds = 9 lượt/arm)
+
+| Arm | Valid rate | Tổng bộ | Tổng WA (m²) | Trung bình WA (m²) | W / T / L vs `legacy+random` |
+|---|---:|---:|---:|---:|---:|
+| `legacy+random` | 9/9 (100%) | 61 | 59.168566 | 6.574285 | — (0/9/0) |
+| `metr+random` | 9/9 (100%) | 64 | 58.294583 | 6.477176 | 1 / 6 / 2 |
+| **`sparrow+random`** | **9/9 (100%)** | **71** | **55.587923** | **6.176436** | **5 / 3 / 1** |
+| `sparrow+smart` | 9/9 (100%) | 64 | 58.077424 | 6.453047 | 4 / 4 / 1 |
+
+#### Bảng tổng hợp theo từng Fixture (Cold `4.0s`, tổng 3 seeds)
+
+| Fixture | `legacy+random` (bộ / WA m²) | `metr+random` (bộ / WA m²) | `sparrow+random` (bộ / WA m²) | `sparrow+smart` (bộ / WA m²) |
+|---|---:|---:|---:|---:|
+| `synth_l_bracket_disk` | 28 / 17.910628 | 33 / 16.287526 | **34 / 15.962905** | 30 / 17.261387 |
+| `synth_u_notch_interlock` | 25 / 17.074834 | 24 / 17.471841 | **30 / 15.089801** | 27 / 16.280821 |
+| `synth_q1_high_copy` | **8 / 24.183104** | 7 / 24.535216 | 7 / 24.535216 | 7 / 24.535216 |
+
+#### Bảng chi tiết từng lượt Cold (`4.0s`, `threads=1`, 100% `verify_bytes == VALID`)
+
+| Fixture | Seed | `legacy+random` | `metr+random` | `sparrow+random` | `sparrow+smart` |
+|---|---:|---:|---:|---:|---:|
+| `synth_l_bracket_disk` | 7 | 8 (`6.403037`, `4.05s`) | 13 (`4.779934`, `4.05s`) | 13 (`4.779934`, `4.06s`) | 9 (`6.078416`, `4.05s`) |
+| `synth_l_bracket_disk` | 19 | 7 (`6.727657`, `4.06s`) | 7 (`6.727657`, `4.03s`) | **8** (`6.403037`, `4.03s`) | 7 (`6.727657`, `4.05s`) |
+| `synth_l_bracket_disk` | 43 | 13 (`4.779934`, `4.04s`) | 13 (`4.779934`, `4.02s`) | 13 (`4.779934`, `4.03s`) | **14** (`4.455314`, `4.04s`) |
+| `synth_u_notch_interlock` | 7 | 10 (`5.029934`, `4.04s`) | 9 (`5.426940`, `4.03s`) | **11** (`4.632927`, `4.03s`) | **11** (`4.632927`, `4.03s`) |
+| `synth_u_notch_interlock` | 19 | 7 (`6.220954`, `4.03s`) | 7 (`6.220954`, `4.04s`) | **10** (`5.029934`, `4.04s`) | 8 (`5.823947`, `4.03s`) |
+| `synth_u_notch_interlock` | 43 | 8 (`5.823947`, `4.04s`) | 8 (`5.823947`, `4.06s`) | **9** (`5.426940`, `4.04s`) | 8 (`5.823947`, `4.05s`) |
+| `synth_q1_high_copy` | 7 | 3 (`7.943664`, `4.04s`) | 3 (`7.943664`, `4.02s`) | 3 (`7.943664`, `4.03s`) | 3 (`7.943664`, `4.03s`) |
+| `synth_q1_high_copy` | 19 | 2 (`8.295776`, `4.04s`) | 2 (`8.295776`, `4.04s`) | 2 (`8.295776`, `4.02s`) | 2 (`8.295776`, `4.06s`) |
+| `synth_q1_high_copy` | 43 | **3** (`7.943664`, `4.04s`) | 2 (`8.295776`, `4.04s`) | 2 (`8.295776`, `4.07s`) | 2 (`8.295776`, `4.04s`) |
+
+#### Bảng chi tiết Conditioned Warm-Start (`k -> k+1`, giới hạn `3.0s`, `threads=1`, `--max-k k+1`, 100% `VALID`)
+
+| Fixture | Seed | `k -> k+1` | `warm:legacy+random` (verdict / out `n` / wall) | `warm:sparrow+smart` (verdict / out `n` / wall) | Nhanh hơn |
+|---|---:|---:|---|---|---|
+| `synth_l_bracket_disk` | 7 | `8 -> 9` | `VALID` / `9` / `0.54s` | `VALID` / `9` / `0.49s` | `sparrow+smart` |
+| `synth_l_bracket_disk` | 19 | `7 -> 8` | `VALID` / `8` / `0.46s` | `VALID` / `8` / `0.35s` | `sparrow+smart` |
+| `synth_l_bracket_disk` | 43 | `13 -> 14` | `VALID` / `14` / `1.89s` | `VALID` / `14` / `0.83s` | `sparrow+smart` |
+| `synth_u_notch_interlock` | 7 | `10 -> 11` | `VALID` / `11` / `0.27s` | `VALID` / `11` / `0.27s` | `sparrow+smart` (`0.269s` vs `0.271s`) |
+| `synth_u_notch_interlock` | 19 | `7 -> 8` | `VALID` / `8` / `1.35s` | `VALID` / `8` / `1.13s` | `sparrow+smart` |
+| `synth_u_notch_interlock` | 43 | `8 -> 9` | `VALID` / `9` / `0.68s` | `VALID` / `9` / `0.78s` | `legacy+random` |
+| `synth_q1_high_copy` | 7 | `3 -> 4` | `VALID` / `4` / `2.86s` | `VALID` / `4` / `2.87s` | `legacy+random` (`2.862s` vs `2.866s`) |
+| `synth_q1_high_copy` | 19 | `2 -> 3` | `VALID` / `3` / `1.43s` | `VALID` / `3` / `1.21s` | `sparrow+smart` |
+| `synth_q1_high_copy` | 43 | `3 -> 4` | `VALID` / `4` / `2.23s` | `VALID` / `4` / `2.52s` | `legacy+random` |
+| **Tổng / Trung vị** | **9 cặp** | **9/9 đạt** | **9/9** · mean `1.301s` · median `1.350s` · sum `11.707s` | **9/9** · mean `1.161s` · median `0.825s` · sum `10.449s` | **6/9 nhanh hơn** |
+
+### 3. Phân tích trung thực kết quả (Tích cực, Trung tính & Tiêu cực)
+
+1. **`sparrow+random` nổi bật nhất ở chạy lạnh ngắn (`4.0s`):** đạt `71` bộ (`+10` bộ so với `legacy+random` `61`, giảm tổng WA `3.580643 m²` hay `-6.05%`, thắng `5` / hòa `3` / thua `1`), đặc biệt hiệu quả trên hai bài hình lõm L/U (`+6` bộ trên `synth_l_bracket_disk`, `+5` bộ trên `synth_u_notch_interlock`).
+2. **Kết quả tiêu cực / trung tính của `Smart Swap` ở `4.0s` cold:** `sparrow+smart` chỉ đạt `64` bộ (`58.077424 m²`, vẫn hơn `legacy+random` `4/4/1` và đạt đỉnh `14` bộ ở `synth_l_bracket_disk` seed `43`), nhưng **thấp hơn `sparrow+random` (`71` bộ)**. Nguyên nhân trực tiếp từ code (`Repair::move`, `sota_solver.cpp:1280-1388`): `Smart Swap` thực hiện `grid.query` + quét `area_order`/tỷ lệ diện tích + tối đa 2 lần `rotate_90` và `eval_pair` cho mỗi move thất bại, làm giảm số sweep GLS thực hiện được trong pha `Repair` ngắn (`~2.48s` còn lại sau pha dựng `1.52s`).
+3. **Kết quả trung tính/tiêu cực ở `metr+random` và `synth_q1_high_copy`:**
+   - `metr+random` thắng lớn trên `synth_l_bracket_disk` seed `7` (`13` vs `8`), nhưng hòa `6` và thua `2` (`synth_u_notch_interlock` seed `7`: `9` vs `10`; `synth_q1_high_copy` seed `43`: `2` vs `3`).
+   - Trên `synth_q1_high_copy` (`28` mảnh/bộ), cả 3 nhánh GLS mới đều hòa hoặc kém `legacy+random` `1` bộ (`7` vs `8`), cho thấy ở số lượng bản sao lớn với budget `4.0s`, thời gian mỗi sweep cao khiến cơ chế GLS chưa kịp tích lũy đủ chu kỳ tách chồng lấn.
+4. **Hiệu quả Conditioned Warm-Start (`--seed-layout`):** Cả hai arm warm đều đạt `9/9 (100%)` chuyển đổi `k -> k+1` hợp lệ, trong đó `warm:sparrow+smart` đạt trung vị thời gian tiến `0.825s` (nhanh hơn `38.9%` so với `1.350s` của `warm:legacy+random`, nhanh hơn trên `6/9` cặp, chậm hơn trên `3/9` cặp).
+
+### 4. Giới hạn, Rủi ro & Bước tiếp theo khuyến nghị
+
+- **Giới hạn bằng chứng hiện tại:**
+  - Số liệu bảng trên là **synthetic stress panel (`4.0s` / `3.0s`)**, **không** thay thế điểm chuẩn chính thức trên `20` ca `C2` (`30s`) hoặc `32` ca `C3` (`120s`) của dữ liệu development/holdout.
+  - Trên máy này chưa mount `datasets/ITHackathon/train` và chưa có `AGN_V062_TEST_LIBRARY` (`agn_v062_verifier.dll`), nên `hybrid-fit` với DLL C++ thật và end-to-end `v063_hybrid` (`team-warm`) trên các đề chính thức chưa được đo trực tiếp (chỉ đã xác minh parity logic & Job wrapper qua 5 unit/integration tests có mock DLL và kiểm thử full `tests/r07`).
+  - Mặc định `--team-swap-mode` của `v063_hybrid.py` hiện là `"smart"`; với chạy lạnh ngắn (`4.0s`), `sparrow+random` lại cho kết quả cao hơn `sparrow+smart`.
+- **Bước tiếp theo khi mount dataset chính thức & DLL A2:**
+  1. Đo đối chứng ghép cặp trên panel `C2` (`20` ca, `30s`, `threads=1`) và `C3` (`32` ca, `120s`, `threads=1`) bằng `scripts/r07/v063_campaign.py` + `adagraph_nest.r07.v06_parallel` (`--profile controlled`), so sánh riêng `team-native (legacy+random)`, `team-native (sparrow+random)`, `team-native (sparrow+smart)` với `--verifier hybrid-fit`, và `Cardinal-Direct A1` / `Parent hybrid-fit`.
+  2. Đo `v063_hybrid.py` với `--policy stagnation-warm --warm-operator team-warm --team-backend-path <sota_solver.exe> --verifier hybrid-fit` (thử cả `--team-swap-mode random` và `smart` ở horizon `120s` để kiểm chứng giả thuyết thời gian dài giúp `Smart Swap` bù chi phí mỗi sweep).
+  3. Kiểm tra lại `experiments/V063/A3-A4/` giữ nguyên bất biến lịch sử, chỉ cập nhật khi chạy chiến dịch chính thức có manifest & `results.csv` đầy đủ.

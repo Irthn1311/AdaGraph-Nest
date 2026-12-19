@@ -35,7 +35,10 @@ Tài liệu này tóm tắt kết quả sau khi nâng cấp `sota_solver.cpp` (G
 | **`sota_solver v4` (`sparrow + random + fast`)** *(100% C++20 team tự viết)* | **351** | **`45.80`** | — |
 | `sota_solver` cũ (`base`) | 347 | `47.17` | Kém ta **4 bộ** (`1.37 m²`) |
 
-> **Tốc độ kiểm định C++ (`agn_v062_verifier.dll`):** Đã build thành công ngay trên máy này, đạt **20/20 (100%) khớp tuyệt đối** với verifier Python và rút tổng thời gian kiểm định 20 bài từ **`679.70s` → `158.58s`** (**nhanh hơn `4.29×`**). Xem lệnh chạy ghép `Parent hybrid-fit + team-warm` tại [RUN_HYBRID_FIT_TEAM_WARM.md](RUN_HYBRID_FIT_TEAM_WARM.md).
+> **Cập nhật thực nghiệm ghép `PackingSolver + sota_solver v4` tại chỗ (Mốc 13):** Đã tải `packingsolver_irregular.exe` (`dec08974`) và chạy đối chứng ghép cặp **20 đề `C2` (`30s`)** cùng máy với `agn_v062_verifier.dll` (nhanh hơn **`4.29×`**):
+> - `local: ps-hybrid-fit` alone: **`363` bộ (`41.02 m²`)** *(khớp `15/20` đề với mốc `369` bộ của team)*
+> - `local: ps-hybrid-fit + team-warm (sota_solver v4)`: **`362` bộ (`41.62 m²`)**, `team-warm` thắng **`0/5` lần gọi**.
+> - Kết luận rõ: **`sota_solver v4` kiểu ngẫu nhiên không phá băng được bố cục vốn đã cực khít của `PackingSolver`** → phải nâng cấp lõi hình học trượt tiếp xúc trực tiếp (Giai đoạn 3) nếu muốn vượt mốc `351` / phá băng `363–369`.
 
 ### 4 đề thay đổi rõ rệt trên 20 đề `C2` *(16 đề còn lại hòa tuyệt đối)*
 

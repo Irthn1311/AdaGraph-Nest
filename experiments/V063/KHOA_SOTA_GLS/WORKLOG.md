@@ -412,3 +412,27 @@
 - **Hai đề bị tụt so với `v4`:** `set_000326.json` (`32 → 31`), `set_000592.json` (`24 → 23`). Cả hai đều là đề lớn (`24–32` bộ), việc cắt sớm pha dựng và tăng `limit` mức `y` đã giảm đa dạng các bản dựng `tile`/`interleave` khởi tạo cho `Repair`.
 - **Quyết định kỷ luật:** Hoàn nguyên `src/adagraph_nest/r07/cpp/sota_solver.cpp` về nguyên bản **`v4` (`50c7c0f`, SHA-256 `DC780E87286F641210478EA3851D48474E578B54AD0958DC35E1233E02EE5CE1`)** và biên dịch lại sạch 0 warning (`sota_solver.exe` SHA-256: `F7E3996CF2BBF5C3C76ED7A29F94AEF67DB9B6F49FFFFC037FC33CAC122FC513`).
 - **Kết luận cho bước tiếp theo:** Trên `C2` (`28.75s`, `1` luồng), `sota_solver` đã chạm trần rõ rệt quanh **`349–351` bộ** (bằng `Cardinal-Direct A1`). Muốn tiến xa lên mốc **`369` bộ**, hai đòn bẩy thật duy nhất còn lại là: (1) chạy ghép **`Parent hybrid-fit + team-warm`** theo `RUN_HYBRID_FIT_TEAM_WARM.md` trên máy có `PackingSolver`, hoặc (2) xây dựng lõi hình học **NFP / Minkowski-sum sliding** thực thụ thay cho lấy mẫu ngẫu nhiên.
+
+---
+
+## Mốc 13 — 2026-12-20 · Giai đoạn 1 & 2: Tái lập `Parent hybrid-fit` tại chỗ (`dec08974`) & đối chứng ghép cặp thực sự với `team-warm (sota_solver v4)`
+
+- **Giai đoạn 1 — Cài đặt & xác minh `PackingSolver` tại chỗ (ngoài Git):**
+  - Đã tải bản release chính thức `packingsolver-windows-x64.zip` (`dec0897426c7c2e75d0118cbb544a10f54f821e0`) về `$env:TEMP\agn-khoa-build\ps-bin\packingsolver-windows-x64\packingsolver_irregular.exe` (SHA-256: `0CAA7E5DE27DEF75A54C5A9E7079B487CC1284B2FD2298B84E55CC5768DD044E`).
+  - **Minh bạch pin:** Giữ nguyên kiểm tra `WINDOWS_BINARY_SHA256 = "1d587164..."` trong repo (không sửa/bỏ qua kiểm tra pin). Script đối chứng `$env:TEMP\agn-khoa-build\run_c2_ps_hybrid_warm.py` chỉ gọi binary `dec08974` để đo ghép cặp **cùng máy, cùng binary, cùng `agn_v062_verifier.dll`**.
+  - Smoke test trên `set_000019.json` (`10s`, `--use-local-search-direct-trigonometry true`): `rc=0`, `VALID n=20`, `WA=1.902627`.
+
+- **Giai đoạn 2 — Benchmark ghép cặp 20 đề chính thức `C2`** (`30.0s/đề`, `seed = 306321`, `workers = 4`, `PS=dec08974`, `agn_v062_verifier.dll`, `sota_solver v4` `sparrow+random+legacy`, `miss_trigger=1, time_trigger=2.0`):
+  - Dữ liệu (ngoài Git): `$env:TEMP\agn-khoa-build\c2_ps_hybrid_warm.json`.
+
+| Cấu hình | Tổng bộ (20 đề `C2`) | Tổng WA (`m²`) | W / T / L vs `ps-hybrid-fit` | `team-warm` thắng/gọi |
+|---|---:|---:|---:|---:|
+| *Ref lịch sử `parent-hybrid-fit (43062ab1)`* | *369* | *`39.140747`* | — | — |
+| **`local: ps-hybrid-fit (dec08974)`** | **363** | **`41.024196`** | — | — |
+| `local: ps-hybrid-fit + team-warm (v4)` | 362 | `41.619584` | 0 / 19 / 1 | **0 / 5** |
+| *Đối chiếu: `sota_solver v4` độc lập (`28.75s`)* | *351* | *`45.800716`* | — | — |
+
+- **Kết luận khoa học quan trọng nhất của cả nhánh:**
+  1. **`ps-hybrid-fit` (bản `PackingSolver` + `agn_v062_verifier.dll` nhanh `4.29×`) đã tái lập thành công ngay trên máy này** (`363` bộ, hòa đúng `15/20` đề với `histHF` gồm `set_000130: 36/36`, `set_000042: 34/34`, `set_000019: 20/20`, `set_000076: 16/16`, `set_000157: 11/11`, `set_000241: 9/9`).
+  2. **Ghép `team-warm (sota_solver v4)` vào `PackingSolver` KHÔNG phá băng được ở `30s` (`0/5` lần thắng):** do bố cục `k` bộ mà `PackingSolver` tạo ra đã xếp khít bằng lượng giác trực tiếp, nên `sota_solver v4` (lấy mẫu ngẫu nhiên) không tìm được khe nhét bộ `k+1`.
+  3. **Chuyển ngay sang Giai đoạn 3:** Thay đổi thực sự ở **cách di chuyển hình học trong `sota_solver.cpp`** (chiếu/trượt tiếp xúc chính xác theo hướng vectơ tách chồng lấn & cạnh đa giác thật, thay vì chỉ lấy mẫu ngẫu nhiên hoặc 72 bước snapping AABB mù như `v3`).

@@ -33,6 +33,8 @@ DEFAULT_MEMORY_LIMIT = 512 << 20
 MAX_TARGET_PIECES = 4000
 PAIR_BYTES_PER_ENTRY_ALLOWANCE = 48
 ROUNDTRIP_LIMIT_MM = Fraction(1, 100_000_000)
+_NATIVE_STOP_MARGIN_SECONDS = 0.35
+_MIN_NATIVE_SECONDS = 0.05
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,16 +107,18 @@ def _source_rows(problem, wire, n):
     return rows, float(residual)
 
 
-def _template(problem, source_rows, gap_mm, wall_mm):
+def _template(problem, source_rows, gap_mm, wall_mm, *, include_cardinal=False):
     template = json.loads(fixed_sheet_instance(problem, 1, gap_mm=gap_mm, wall_mm=wall_mm))
     by_type = defaultdict(set)
     for row in source_rows:
         by_type[row["id"]].add(row["angle"])
     for i, item in enumerate(template["item_types"]):
         if item["type"] == "polygon":
-            angles = sorted(by_type[i] or {0.0, 90.0, 180.0, 270.0})
+            angles = by_type[i]
+            if include_cardinal or not angles:
+                angles.update((0.0, 90.0, 180.0, 270.0))
             item["allowed_rotations"] = [
-                {"start": angle, "end": angle, "mirror": False} for angle in angles
+                {"start": angle, "end": angle, "mirror": False} for angle in sorted(angles)
             ]
     return _json_bytes(template)
 
@@ -314,6 +318,54 @@ class _Action:
         self.seed = seed
 
     def run(self, variant, source, slices, persistent, native_seconds):
+        final_reserve = min(6.0, max(0.65, (self.deadline - self.receipt["started_at"]) * 0.15))
+        output, outcome = self.search(variant, source, slices, persistent, native_seconds,
+                                      native_end=self.deadline - final_reserve)
+        if output is None:
+            return None, outcome
+        token = self.solver._verify(self.folder, "candidate", output, self.deadline, self.receipt, target=self.target)
+        if token is None:
+            return None, "candidate_rejected"
+        return output, "verified_target"
+
+    def _prepare_source(self, source, native_end):
+        if source is None:
+            return []
+        if type(source) is not bytes or len(source) > MAX_OUTPUT_BYTES:
+            return None
+        solver, receipt = self.solver, self.receipt
+        receipt["source_sha256"] = sha256(source).hexdigest()
+        prepared = solver._prepared_source
+        if prepared is not None and prepared[0] == receipt["source_sha256"]:
+            _, source_n, path, receipt_digest = prepared
+            receipt.update(prepared_source_receipt=path, prepared_source_receipt_sha256=receipt_digest)
+        else:
+            token = solver._verify(self.folder, "source", source, native_end, receipt)
+            source_n = token.n if token is not None else 0
+        if not 0 < source_n < self.target:
+            return None
+        start = monotonic()
+        rows, residual = _source_rows(solver.problem, source, source_n)
+        receipt.update(source_n=source_n, source_poses=len(rows), source_roundtrip_max_mm=residual,
+                       source_conversion_seconds=monotonic() - start)
+        return rows
+
+    def _action_template(self, rows):
+        solver = self.solver
+        return _template(solver.problem, rows, solver.gap_mm, solver.wall_mm)
+
+    def _action_seed(self, rows, variant, native_end):
+        solver = self.solver
+        if variant not in INSERTION_VARIANTS:
+            return _initial_seed(rows, variant, self.seed, solver.problem.W, solver.problem.L)
+        insertion_end = min(monotonic() + 0.2, native_end - 0.45)
+        submitted = fill_seed(solver.problem, rows, target_k=self.target, variant=variant, seed=self.seed,
+                              deadline=insertion_end, gap=solver.gap_mm, wall=solver.wall_mm)
+        self.receipt["preinserted_poses"] = len(submitted) - len(rows)
+        return submitted
+
+    def search(self, variant, source, slices, persistent, native_seconds, *, native_end):
+        """Return a quota-exact wire projection after the native Job has drained."""
         solver, folder, receipt = self.solver, self.folder, self.receipt
         pieces = self.target * sum(solver.quantities)
         pair_limit = solver.memory_limit_bytes // 2
@@ -323,59 +375,38 @@ class _Action:
         receipt["pair_allowance_bytes"] = pair_allowance(pieces)
         if variant != "cold" and source is None:
             return None, "source_required"
-        final_reserve = min(6.0, max(0.65, (self.deadline - receipt["started_at"]) * 0.15))
-        native_end = self.deadline - final_reserve
-        rows = []
-        if source is not None:
-            if type(source) is not bytes or len(source) > MAX_OUTPUT_BYTES:
-                return None, "source_invalid"
-            receipt["source_sha256"] = sha256(source).hexdigest()
-            prepared = solver._prepared_source
-            if prepared is not None and prepared[0] == receipt["source_sha256"]:
-                _, source_n, path, receipt_digest = prepared
-                receipt.update(prepared_source_receipt=path, prepared_source_receipt_sha256=receipt_digest)
-            else:
-                token = solver._verify(folder, "source", source, native_end, receipt)
-                source_n = token.n if token is not None else 0
-            if not 0 < source_n < self.target:
-                return None, "source_invalid"
-            start = monotonic()
-            rows, residual = _source_rows(solver.problem, source, source_n)
-            receipt.update(source_n=source_n, source_poses=len(rows), source_roundtrip_max_mm=residual,
-                           source_conversion_seconds=monotonic() - start)
+        rows = self._prepare_source(source, native_end)
+        if rows is None:
+            return None, "source_invalid"
         start = monotonic()
-        template = _template(solver.problem, rows, solver.gap_mm, solver.wall_mm)
+        template = self._action_template(rows)
         (folder / "template.json").write_bytes(template)
         receipt["template_sha256"] = sha256(template).hexdigest()
-        if variant in INSERTION_VARIANTS:
-            insertion_end = min(monotonic() + 0.2, native_end - 0.45)
-            submitted = fill_seed(solver.problem, rows, target_k=self.target, variant=variant, seed=self.seed,
-                                  deadline=insertion_end, gap=solver.gap_mm, wall=solver.wall_mm)
-            receipt["preinserted_poses"] = len(submitted) - len(rows)
-        else:
-            submitted = _initial_seed(rows, variant, self.seed, solver.problem.W, solver.problem.L)
+        submitted = self._action_seed(rows, variant, native_end)
         receipt["requested_seed_poses"] = len(submitted)
         if submitted:
             native_seed = _certificate(submitted)
             (folder / "seed.json").write_bytes(native_seed)
             receipt["native_seed_sha256"] = sha256(native_seed).hexdigest()
         receipt["template_and_seed_staging_seconds"] = monotonic() - start
-        budget = native_end - monotonic() - 0.35
+        budget = native_end - monotonic() - _NATIVE_STOP_MARGIN_SECONDS
         if native_seconds is not None:
             if budget < native_seconds:
                 return None, "insufficient_native_time"
             budget = native_seconds
-        if budget < 0.05:
+        if budget < _MIN_NATIVE_SECONDS:
             return None, "insufficient_native_time"
         request = {
             "operation": "search", "quantities": solver.quantities, "target_k": self.target,
             "pair_limit": pair_limit, "slices": slices, "persistent": persistent,
             "seconds": min(budget, 3600), "seed": self.seed % (1 << 64), "import": bool(submitted),
         }
+        receipt["native_budget_seconds"] = request["seconds"]
         (folder / "request.json").write_bytes(_json_bytes(request))
         result = solver._invoke([str(solver.backend_path)], folder, "native", native_end, receipt)
         if not _exited(result, 0):
             return None, "native_job_failed"
+        start = monotonic()
         profile = json.loads(read_bounded_file(folder / "native.stdout", 1 << 20))
         receipt["native_profile"] = profile
         if profile["submitted_seed_poses"] != len(submitted) or profile["pieces"] != pieces:
@@ -384,18 +415,18 @@ class _Action:
             initial = _pose_rows(folder / "initial.json")
             receipt.update(initial_poses=len(initial), submitted_poses_retained=_retained(submitted, initial),
                            original_poses_retained_initial=_retained(rows, initial))
+        receipt["native_profile_readback_seconds"] = monotonic() - start
         if not profile["candidate"]:
             return None, "no_proposal"
+        start = monotonic()
         certificate = folder / "certificate.json"
         native_raw = read_bounded_file(certificate, MAX_CERTIFICATE_BYTES)
         receipt["native_certificate_sha256"] = sha256(native_raw).hexdigest()
         if submitted:
-            receipt["original_poses_retained_final"] = _retained(rows, _pose_rows(certificate))
+            receipt["original_poses_retained_final"] = _retained(rows, json.loads(native_raw)["bins"][0]["items"])
         output = serialize(solver.problem, complete_candidate(solver.problem, self.target, native_raw))
-        token = solver._verify(folder, "candidate", output, self.deadline, receipt, target=self.target)
-        if token is None:
-            return None, "candidate_rejected"
-        return output, "verified_target"
+        receipt["proposal_projection_seconds"] = monotonic() - start
+        return output, "projected"
 
 
 def scan(solver, *, seed, deadline, started, variant, slices, persistent):

@@ -19,6 +19,7 @@ SEEDS = {
 }
 FROZEN = "cardinal-direct"
 TEAM_NATIVE = "team-native"
+TEAM_NATIVE_HYBRID = "team-native-hybrid-fit"
 A1_RUNNER_COMMIT = "bcebaf890346da3db95e6f49ab3f48cdb4e5f588"
 STATIC = {
     "adapter-reference": ("adapter", "reference", "static"),
@@ -127,13 +128,20 @@ def _arm(args, release, name, cases):
     return {"id": name, "mode": "anytime", "argv": argv, "artifacts": artifacts}
 
 
-def _team_arm(args):
+def _team_arm(args, name):
     if args.team_native_binary is None:
         raise ValueError("team-native requires --team-native-binary")
     binary = args.team_native_binary.resolve(strict=True)
     argv = [sys.executable, "-m", "adagraph_nest.r07.sota_native", *common(binary),
             "--anytime", "--engine", TEAM_NATIVE, "--threads", "1"]
-    return {"id": TEAM_NATIVE, "mode": "anytime", "argv": argv, "artifacts": [str(binary)]}
+    artifacts = [str(binary)]
+    if name == TEAM_NATIVE_HYBRID:
+        if args.verifier_library is None:
+            raise ValueError(f"{name} requires --verifier-library")
+        library = str(args.verifier_library.resolve(strict=True))
+        artifacts.append(library)
+        argv.extend(("--native-library", library))
+    return {"id": name, "mode": "anytime", "argv": argv, "artifacts": artifacts}
 
 
 def _frozen_arm(checkout, release):
@@ -168,7 +176,7 @@ def freeze(args):
     if sha(release) != BACKEND_SHA:
         raise ValueError("PackingSolver release binary differs from its pin")
     arms = args.arm or PANELS[args.phase]
-    allowed = OPERATORS if args.phase == "C1" else (FROZEN, TEAM_NATIVE, *STATIC)
+    allowed = OPERATORS if args.phase == "C1" else (FROZEN, TEAM_NATIVE, TEAM_NATIVE_HYBRID, *STATIC)
     if len(set(arms)) != len(arms) or not set(arms) <= set(allowed):
         raise ValueError("arm not available in this experiment type or selected twice")
     if args.phase == "C1" and (args.sources is None or "direct" not in arms):
@@ -182,8 +190,8 @@ def freeze(args):
     for name in arms:
         if name == FROZEN:
             recipe = _frozen_arm(a1_checkout, release)
-        elif name == TEAM_NATIVE:
-            recipe = _team_arm(args)
+        elif name in (TEAM_NATIVE, TEAM_NATIVE_HYBRID):
+            recipe = _team_arm(args, name)
         else:
             recipe = _arm(args, release, name, cases)
         recipes.append(recipe)

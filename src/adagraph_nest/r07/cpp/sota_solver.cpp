@@ -825,7 +825,8 @@ Layout read_seed_layout(const Problem& p, const std::string& path, int& seed_kit
         throw std::runtime_error("seed layout exceeds byte limit");
     const Json root = Parser(text).parse();
     const double n_val = root.at("n").number();
-    if (!std::isfinite(n_val) || n_val < 0 || std::floor(n_val) != n_val)
+    if (!std::isfinite(n_val) || n_val < 0 || std::floor(n_val) != n_val ||
+        n_val > double(pose_limit / p.kit_size))
         throw std::runtime_error("invalid seed kit count");
     const int k = int(n_val);
     const auto& poses_json = root.at("poses").array();
@@ -834,7 +835,7 @@ Layout read_seed_layout(const Problem& p, const std::string& path, int& seed_kit
         seed_kits = 0;
         return {};
     }
-    if (k > pose_limit / p.kit_size || poses_json.size() != std::size_t(k * p.kit_size))
+    if (poses_json.size() != std::size_t(k * p.kit_size))
         throw std::runtime_error("seed pose count mismatch");
     std::vector<int> counts(p.pieces.size(), 0);
     Layout layout;

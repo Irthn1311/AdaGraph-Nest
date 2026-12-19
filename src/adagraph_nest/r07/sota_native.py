@@ -181,6 +181,7 @@ def _invoke_native(
     max_k,
     emit_events: bool,
     verifier: str = "reference",
+    reserve_for_verifier: bool = True,
 ) -> _NativeContext:
     if (not math.isfinite(deadline) or type(threads) is not int or not 1 <= threads <= 64
             or type(memory_bytes) is not int or memory_bytes <= 0):
@@ -210,12 +211,16 @@ def _invoke_native(
 
     started = monotonic()
     total = deadline - started
-    if total < 0.5:
+    min_total = 0.5 if reserve_for_verifier else 0.2
+    if total < min_total:
         return _NativeContext(problem, work, reference_input, stdout, fallback, receipt_path, seed_n, 0.0,
                               "budget_exhausted", True)
     emit_reserve = min(0.1, 0.04 * total)
-    reserve_cap = 4.0 if verifier != "reference" else (16.0 if total >= 40.0 else 8.0)
-    reserve = min(reserve_cap, max(1.5, 0.40 * total), 0.60 * total)
+    if reserve_for_verifier:
+        reserve_cap = 4.0 if verifier != "reference" else (16.0 if total >= 40.0 else 8.0)
+        reserve = min(reserve_cap, max(1.5, 0.40 * total), 0.60 * total)
+    else:
+        reserve = 0.0
     native_cutoff = deadline - reserve - emit_reserve
     lease = native_cutoff - monotonic()
     cleanup_reserve = min(0.35, lease * 0.20)
@@ -285,7 +290,7 @@ def run_proposal(
     ctx = _invoke_native(
         problem_path, backend_path=backend_path, work_dir=work_dir, seed=seed, deadline=deadline,
         threads=threads, memory_bytes=memory_bytes, gls_mode=gls_mode, swap_mode=swap_mode,
-        seed_raw=seed_raw, max_k=max_k, emit_events=False,
+        seed_raw=seed_raw, max_k=max_k, emit_events=False, reserve_for_verifier=False,
     )
     if ctx.outcome is not None:
         return ProposalResult(None, 0, ctx.outcome, ctx.receipt_path, ctx.cleanup_confirmed)

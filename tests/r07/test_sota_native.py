@@ -629,3 +629,51 @@ def test_main_forwards_verifier_and_native_library(problem_path, tmp_path, monke
             "--engine", sota_native.ENGINE,
             "--verifier", "hybrid-fit",
         ])
+
+
+def test_run_proposal_does_not_double_reserve_verifier_time(problem_path, tmp_path, monkeypatch):
+    recorded_seconds = []
+
+    def fake_run(argv, *, cwd, stdout_path, stderr_path, **kwargs):
+        idx = argv.index("--seconds")
+        recorded_seconds.append(float(argv[idx + 1]))
+        at = monotonic()
+        return InvocationResult(tuple(argv), str(cwd), str(stdout_path), str(stderr_path), at, at + 0.05, at + 0.05,
+                                at, "exited", 221, 0, False, True, (), 0.0, 1024, 1, None, None)
+
+    monkeypatch.setattr(sota_native, "run_invocation", fake_run)
+
+    proposal = sota_native.run_proposal(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / "work-proposal",
+        seed=7,
+        deadline=monotonic() + 10.0,
+    )
+    assert proposal.cleanup_confirmed
+    assert len(recorded_seconds) == 1
+    assert recorded_seconds[0] > 8.5
+
+    result = sota_native.search(
+        problem_path,
+        backend_path=sys.executable,
+        work_dir=tmp_path / "work-search",
+        seed=7,
+        deadline=monotonic() + 10.0,
+        verifier="reference",
+    )
+    assert result.cleanup_confirmed
+    assert len(recorded_seconds) == 2
+    assert recorded_seconds[1] < 6.5
+
+
+def test_native_seed_layout_rejects_huge_n_cleanly(problem_path, tmp_path):
+    binary = _native_binary()
+    seed_path = tmp_path / "huge_n_seed.json"
+    seed_path.write_text('{"n": 1e100, "poses": []}', encoding="utf-8")
+    command = subprocess.run(
+        [binary, problem_path, "--seed-layout", str(seed_path), "--seconds", "1", "--seed", "13", "--threads", "1"],
+        capture_output=True, text=True, timeout=10,
+    )
+    assert command.returncode != 0
+    assert "invalid seed kit count" in command.stderr

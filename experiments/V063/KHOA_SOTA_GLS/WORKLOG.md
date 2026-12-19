@@ -319,3 +319,36 @@
 1. **`new: sparrow+random` cải thiện rõ ràng và ổn định trên đề thi thật:** Bất bại trước bản cũ (`3` thắng / `17` hòa / `0` thua, `+3` bộ, giảm `-0.856291 m²` / `-1.82%` WA), và thu hẹp khoảng cách với `hist: cardinal-direct A1` xuống chỉ còn **1 bộ** (`350` vs `351`).
 2. **`Smart Swap` chưa đem lại lợi ích ròng ở `28.75s` trên đề thật:** `sparrow+smart` đạt `347` bộ (`1/18/1`, thua `sparrow+random` `3` bộ). Nên đổi khuyến nghị mặc định cho `team-native`/`team-warm` sang `sparrow+random` khi ngân sách ngắn `<= 30s`.
 3. **Khoảng cách lớn vẫn nằm ở việc so với `PackingSolver + hybrid-fit`:** Trên cùng 20 đề `C2`, `hist: parent-hybrid-fit` đạt `369` bộ (`39.140747 m²`, thắng cả 3 arm `sota_solver` `16` đề, hòa `4`, thua `0`). Đòn bẩy lớn nhất tiếp theo cho `sota_solver.cpp` là cải tiến **hàm tách chồng lấn & lượng giác trực tiếp / dịch chuyển trục kiểu `LS-DT`** và **chạy đo 120s (`C3`)** cùng `hybrid-fit` verifier.
+
+---
+
+## Mốc 10 — 2026-12-19 · Thử nghiệm `sota_solver v3` (`--move-mode fits`: FITS/LS-DT + Coordinate Polish + ILS Cluster Kick) — Kết quả âm & rút mặc định về `legacy`
+
+- **Thay đổi đã thực hiện (`0bd74ef`, `e9057c3`, `4ac04ce`):**
+  1. Đổi mặc định `--team-swap-mode` trong `src/adagraph_nest/r07/v063_hybrid.py` từ `"smart"` sang `"random"` (`0bd74ef`, khớp kết quả Mốc 9).
+  2. Viết spec (`docs/superpowers/specs/2026-12-19-sota-fits-lsdt-design.md`) và kế hoạch (`docs/superpowers/plans/2026-12-19-sota-fits-lsdt-plan.md`), triển khai `--move-mode legacy|fits` trong `src/adagraph_nest/r07/cpp/sota_solver.cpp` (`4ac04ce`): cache `boxes`, cắt sớm pha dựng (`min(2.5s, 12%)`), snapping tiếp xúc theo AABB của 6 hàng xóm × 3 góc, lấy mẫu thiên hướng góc vuông (75%), coordinate polish 4 mức (`6.0, 2.0, 0.6, 0.15 mm`), và ILS cluster disruption (tối đa 4 lần kick).
+  3. Biên dịch sạch 0 warning (`C:\WinLibs\mingw64\bin\g++.exe -O3 -std=c++20 -Wall -Wextra -Werror -pthread -static`) và review độc lập **Approved** (0 lỗi Critical/Important; 3 ghi chú nhỏ gồm `best_near_layout` không reset khi thu hẹp `effective_length`).
+  - `src/adagraph_nest/r07/cpp/sota_solver.cpp` SHA-256: `4EBCDAEC51CC03B29D7BDE6EC2D3BA1D4F497E917EF56CE02C2BF6AA3E169A0B`
+  - `$env:TEMP\agn-khoa-build\sota_solver.exe` SHA-256: `866CBC224F9A7B862E9D3314A80D430E28AC0269AC8D77162BFA8B6D1D0B0264`
+
+### Kết quả đo đối chứng trên **20 đề chính thức `C2`** (`28.75s`, `seed = 306321`, `threads = 1`, `40/40 VALID`)
+
+- **Script & dữ liệu (ngoài Git):** `$env:TEMP\agn-khoa-build\run_c2_v3.py` · `$env:TEMP\agn-khoa-build\c2_v3_results.json`.
+
+| Cấu hình | Valid | Tổng bộ | Tổng WA (`m²`) | W / T / L vs `base` | W / T / L vs `v2` | W / T / L vs `hist HF` |
+|---|---:|---:|---:|---:|---:|---:|
+| `base` (`sota_solver_base.exe`) | 20/20 | 347 | `47.172753` | — | — | 0 / 4 / 16 |
+| **`v2: sparrow+random+legacy`** *(Giữ mặc định)* | **20/20** | **350** | **`46.316462`** | **3 / 17 / 0** | — | 0 / 4 / 16 |
+| `v3: fits+sparrow+random` *(Thụt lùi)* | 20/20 | 344 (`-6`) | `48.723922` (`+2.41`) | 1 / 15 / 4 | 1 / 13 / 6 | 0 / 3 / 17 |
+| `v3: fits+metr+random` *(Thụt lùi)* | 20/20 | 344 (`-6`) | `48.121609` (`+1.81`) | 0 / 17 / 3 | 0 / 15 / 5 | 0 / 4 / 16 |
+
+- **Các đề biến động của `v3: fits+sparrow+random` so với `v2: sparrow+random`:**
+  - Thắng (`+1` bộ): `set_000782.json` (`27 → 28`, WA `2.171340 → 1.918426`).
+  - Thua (`-1` đến `-2` bộ): `set_000076.json` (`15 → 14`), `set_000092.json` (`14 → 13`), `set_000130.json` (`34 → 32`), `set_000326.json` (`32 → 31`), `set_000583.json` (`8 → 7`), `set_000592.json` (`24 → 23`).
+
+### Phân tích nguyên nhân gốc rễ & hành động khắc phục ngay
+
+1. **Bùng nổ số lần gọi `cost()` trong mỗi `move()`:** `Legacy` gọi ~`24` lần `cost()`/mảnh; `Fits` gọi tối đa `6 × 4 × 3 = 72` lần snapping + `14` random + `16` coordinate polish = **~102 lần `cost()`/mảnh** (chậm hơn ~4–5× mỗi sweep), làm giảm mạnh số vòng GLS trong `28.75s`.
+2. **Snapping theo AABB không khớp đa giác lõm/bất quy tắc:** Đặt mảnh bám cạnh hình chữ nhật bao (AABB) của hàng xóm thường để hở khoảng chết hoặc rơi vào chồng lấn, tốn 72 lần tính `cost()` mà ít mang lại vị trí khớp khít thật.
+3. **Cắt quá mạnh pha dựng ban đầu (`min(2.5s, 12%)` so với `min(6.0s, 30%)`):** Giảm số bộ khởi tạo `k` trước khi vào repair ở các đề nhiều mảnh (`set_000130`, `set_000592`).
+4. **Hành động kỷ luật ngay lập tức:** Đưa mặc định `--team-move-mode` trong `src/adagraph_nest/r07/v063_hybrid.py` về lại `"legacy"` (giữ `"fits"` chỉ như cờ thử nghiệm opt-in để tái lập kết quả âm). Kiểm thử lại `tests/r07/test_sota_native.py` + `tests/r07/test_v063_hybrid.py` → **`40 passed in 6.99s`**.

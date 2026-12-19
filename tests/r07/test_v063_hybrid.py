@@ -253,12 +253,12 @@ def test_main_requires_team_backend_for_team_warm(tmp_path, monkeypatch, capsys)
     assert captured["args"].team_backend_path == rel_team.resolve()
     assert captured["args"].team_gls_mode == "sparrow"
     assert captured["args"].team_swap_mode == "random"
-    assert captured["args"].team_move_mode == "fits"
+    assert captured["args"].team_move_mode == "legacy"
 
     rc2 = hybrid.main([*base, "--conditioned-sources", str(tmp_path / "sources"), "--operator", "team-warm",
                        "--team-backend-path", str(rel_team), "--team-gls-mode", "metr",
-                       "--team-swap-mode", "smart", "--team-move-mode", "legacy"])
+                       "--team-swap-mode", "smart", "--team-move-mode", "fits"])
     assert rc2 == 0
     assert captured["args"].team_gls_mode == "metr"
     assert captured["args"].team_swap_mode == "smart"
-    assert captured["args"].team_move_mode == "legacy"
+    assert captured["args"].team_move_mode == "fits"

@@ -20,8 +20,10 @@ Tài liệu này tóm tắt kết quả sau khi nâng cấp `sota_solver.cpp` (G
 | Phiên bản | Hợp lệ | Tổng số bộ | Chênh so với bản cũ | Vải dư (`m²`) | Tiết kiệm vải | Thắng / Hòa / Thua vs cũ |
 |---|---:|---:|---:|---:|---:|---:|
 | **Bản cũ (`v0.6.3 base`)** | 20/20 | 347 | — | `47.17` | — | — |
-| **Bản mới: `sparrow + random`** *(Tốt nhất hiện tại)* | **20/20** | **350** | **+3 bộ** | **`46.32`** | **-0.86 m² (-1.82%)** | **3 thắng / 17 hòa / 0 thua** |
-| Bản mới: `sparrow + smart` | 20/20 | 347 | +0 bộ | `47.02` | -0.15 m² (-0.32%) | 1 thắng / 18 hòa / 1 thua |
+| **Bản v2: `sparrow + random` (`legacy` move)** *(Tốt nhất & mặc định hiện tại)* | **20/20** | **350** | **+3 bộ** | **`46.32`** | **-0.86 m² (-1.82%)** | **3 thắng / 17 hòa / 0 thua** |
+| Bản v2: `sparrow + smart` (`legacy` move) | 20/20 | 347 | +0 bộ | `47.02` | -0.15 m² (-0.32%) | 1 thắng / 18 hòa / 1 thua |
+| Bản v3 (thử nghiệm): `fits + sparrow + random` *(Thụt lùi — đã gỡ mặc định)* | 20/20 | 344 | -3 bộ | `48.72` | +1.55 m² (+3.29%) | 1 thắng / 15 hòa / 4 thua |
+| Bản v3 (thử nghiệm): `fits + metr + random` *(Thụt lùi — đã gỡ mặc định)* | 20/20 | 344 | -3 bộ | `48.12` | +0.95 m² (+2.01%) | 0 thắng / 17 hòa / 3 thua |
 
 ### Đứng ở đâu so với các bản dẫn đầu của cả team (trên cùng 20 đề `C2`)?
 
@@ -57,4 +59,7 @@ Tài liệu này tóm tắt kết quả sau khi nâng cấp `sota_solver.cpp` (G
 
 1. **Sửa đổi có hiệu quả thật và an toàn tuyệt đối:** Trên 20 đề thi thật (`C2`), **`sparrow + random`** thắng **3 đề, hòa 17 đề, KHÔNG thua đề nào** so với bản cũ (**+3 bộ, tiết kiệm 0.86 m² vải dư**, 100% hợp lệ). Ngoài ra **warm-start** giúp chèn bộ `k → k+1` nhanh hơn **1,64×**.
 2. **Vì sao `sparrow + random` tốt hơn `sparrow + smart` ở 30 giây?** Dù `smart swap` thông minh hơn (ưu tiên đổi chỗ mảnh chặn đường và mảnh lớn), mỗi lần tìm ứng viên lại tốn thêm thời gian tính toán nên giảm số lượt lặp trong 30 giây. Do đó ở `≤ 30s`, nên **ưu tiên `sparrow + random`**.
-3. **Vấn đề lớn nhất còn lại:** `sota_solver` mới (tự viết 100%) đã đuổi sát nút `Cardinal-Direct A1` (`350 vs 351` bộ), nhưng vẫn thua xa **`Parent hybrid-fit` (`369` bộ, cách `19` bộ)**. Muốn vượt `369` bộ, cần cải tiến tiếp cách tách chồng lấn bên trong `Repair::move` của `sota_solver.cpp` (chuyển từ thử bước ngẫu nhiên sang trượt cạnh/tiếp xúc hình học kiểu `LS-DT`) và đo lại ở **120 giây (`C3`)**.
+3. **Bài học từ thử nghiệm v3 (`--move-mode fits`):** Thử nghiệm snapping AABB + coordinate polish + cắt sớm pha dựng xuống 2.5s cho kết quả **thụt lùi (`344` bộ vs `350` bộ của v2)** do mỗi bước `move()` tốn gấp ~4–5× số lần tính `cost()`, làm giảm mạnh số vòng lặp trong `28.75s` và snapping theo hộp bao AABB không khớp tốt với đa giác lõm. Đã lập tức gỡ mặc định `--team-move-mode` về `"legacy"` (chỉ giữ `"fits"` làm cờ thử nghiệm).
+4. **Hướng đột phá thực sự để vượt `350` và tiến tới/vượt `369` bộ của `Parent hybrid-fit`:**
+   - **Hướng 1 (Tác động lớn nhất, tận dụng ngay hạ tầng đã làm):** Chạy `v063_hybrid.py` (`Parent hybrid-fit` + `--policy stagnation-warm --warm-operator team-warm --team-backend-path sota_solver.exe`) trên máy có `PackingSolver` + `agn_v062_verifier.dll` để xuất phát từ nền **369 bộ** và dùng `sota_solver v2` warm-start đẩy vượt mốc 369.
+   - **Hướng 2 (Cải tiến lõi C++ `sota_solver.cpp` mà không phình chi phí mỗi sweep):** Thay snapping AABB (72 lần gọi `cost`) bằng **đặt/trượt theo biên đa giác thật (NFP / Bottom-Left-Fill contour)** ở pha dựng ban đầu, và chỉ chạy polish siêu nhẹ (4 hướng) khi mảnh **sắp hết chồng lấn** (`score` rất nhỏ), giữ nguyên ngân sách 24 thử nghiệm/bước của `legacy`.

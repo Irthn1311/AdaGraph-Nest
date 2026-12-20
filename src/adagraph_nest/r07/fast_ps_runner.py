@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -170,6 +171,33 @@ def solve_case(
     )
 
 
+def solve_portfolio(
+    input_path: Path,
+    *,
+    ps_exe: Path,
+    seconds: float = 30.0,
+    seed: int = 306321,
+    native_library: Path | None = None,
+    engine_mode: str = "direct-mult",
+    growth: str = "bound",
+    action_cap: float | None = None,
+) -> RunResult:
+    """Run cardinal and continuous rotations in parallel within one wall-clock budget."""
+    def _run(rot: str, lane_seed: int) -> RunResult:
+        return solve_case(
+            input_path, ps_exe=ps_exe, seconds=seconds, seed=lane_seed,
+            native_library=native_library, engine_mode=engine_mode,
+            rotation=rot, growth=growth, action_cap=action_cap,
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        f_card = ex.submit(_run, "cardinal", seed)
+        f_cont = ex.submit(_run, "continuous", seed + 1009)
+        r_card = f_card.result()
+        r_cont = f_cont.result()
+    return max((r_card, r_cont), key=lambda r: (r.n, -r.wa_upper_m2))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
@@ -179,22 +207,36 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=306321)
     parser.add_argument("--engine-mode", choices=tuple(ENGINE_FLAGS), default="direct-mult")
     parser.add_argument("--rotation", choices=("cardinal", "continuous"), default="cardinal")
+    parser.add_argument("--portfolio", action="store_true",
+                        help="run cardinal and continuous lanes concurrently and keep the best verified layout")
     parser.add_argument("--growth", choices=("linear", "adaptive", "exponential", "bound"), default="bound")
     parser.add_argument("--action-cap", type=float)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
 
-    result = solve_case(
-        args.input,
-        ps_exe=args.ps_exe,
-        seconds=args.seconds,
-        seed=args.seed,
-        native_library=args.native_library,
-        engine_mode=args.engine_mode,
-        rotation=args.rotation,
-        growth=args.growth,
-        action_cap=args.action_cap,
-    )
+    if args.portfolio:
+        result = solve_portfolio(
+            args.input,
+            ps_exe=args.ps_exe,
+            seconds=args.seconds,
+            seed=args.seed,
+            native_library=args.native_library,
+            engine_mode=args.engine_mode,
+            growth=args.growth,
+            action_cap=args.action_cap,
+        )
+    else:
+        result = solve_case(
+            args.input,
+            ps_exe=args.ps_exe,
+            seconds=args.seconds,
+            seed=args.seed,
+            native_library=args.native_library,
+            engine_mode=args.engine_mode,
+            rotation=args.rotation,
+            growth=args.growth,
+            action_cap=args.action_cap,
+        )
     if args.output is not None:
         args.output.write_bytes(result.raw)
     print(json.dumps({

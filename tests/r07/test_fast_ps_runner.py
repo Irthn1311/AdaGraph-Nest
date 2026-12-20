@@ -46,3 +46,18 @@ def test_solve_case_validates_args(tmp_path):
         runner.solve_case(dummy, ps_exe=Path("ps.exe"), growth="bad")
     with pytest.raises(ValueError, match="positive"):
         runner.solve_case(dummy, ps_exe=Path("ps.exe"), seconds=0)
+
+
+def test_solve_portfolio_picks_higher_n_then_lower_wa(monkeypatch, tmp_path):
+    dummy = tmp_path / "dummy.json"
+    dummy.write_text("{}", encoding="utf-8")
+
+    def fake_solve_case(path, *, rotation, seed, **kwargs):
+        if rotation == "cardinal":
+            return runner.RunResult(11, 2.35, b"card", 6, "hybrid", 10.0, "a")
+        return runner.RunResult(12, 1.74, b"cont", 6, "hybrid", 10.0, "b")
+
+    monkeypatch.setattr(runner, "solve_case", fake_solve_case)
+    best = runner.solve_portfolio(dummy, ps_exe=Path("ps.exe"), seconds=30.0, seed=7)
+    assert best.n == 12
+    assert best.raw == b"cont"

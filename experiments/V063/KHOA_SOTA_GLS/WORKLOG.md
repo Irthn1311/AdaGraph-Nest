@@ -490,3 +490,22 @@
   - `set_000592.json`: **`25 → 26` bộ** (WA `1.781690 → 1.492958`, giảm `-0.288732 m²`).
   - `18/20` đề còn lại hòa tuyệt đối với `Parent hybrid-fit`, **không thua đề nào (`2/18/0`)**.
 - **Lưu ý minh bạch provenance:** Số liệu lịch sử `hist: parent-hybrid-fit` chạy bằng `PackingSolver 43062ab1` (`1d587164...`), còn `fast_ps_runner` chạy bằng bản release `dec08974` (`0CAA7E5D...`) trên máy này (`workers = 2`). Nên chạy xác minh lại cùng cặp `direct` vs `direct-mult` trên cùng máy đo chính thức và trên tập `C3` (`120s`) khi khóa nộp bài.
+
+---
+
+## Mốc 16 — 2026-12-20 · Phân tích dư địa `371` bộ & đột phá góc xoay `continuous` trên `set_000232.json` (`11 → 12` bộ, `-0.6045 m²`)
+
+- **Phân tích toàn bộ `20` đề `C2` ở mốc `371` bộ (`38.48 m²`, lấp đầy TB `78.6%`, WA TB `21.4%`):**
+  - Toàn bộ **`20/20` đề** đều còn `WA >= 1×` diện tích bộ (tổng trần diện tích `UB = 448`, cách `77` bộ).
+  - 6 đề lấp đầy thấp nhất (còn dư lớn nhất): `set_000415` (`71.3%`), `set_000583` (`73.5%`), `set_000232` (`73.9%`), `set_000682` (`74.3%`), `set_000326` (`76.3%`), `set_000545` (`76.8%`).
+- **Thử nghiệm mở khóa góc xoay trên 6 đề này** (`30.0s/đề`, `seed = 306321`, `direct-mult`, `workers = 2`, `12/12 VALID`):
+
+| Chế độ xoay | Tổng bộ (6 đề) | Tổng WA (`m²`) | W / T / L vs `cardinal` | Điểm nổi bật |
+|---|---:|---:|---:|---|
+| `cardinal` (`0/90/180/270`) | 87 | `13.8435` | — | Nhanh hơn trên đề nhiều bộ (`set_000326`: `33` vs `32`, `acts=9` vs `5`) |
+| **`continuous` (`0..360°`)** | **87** | **`13.4472` (`-0.3963`)** | **1 / 4 / 1** | **`set_000232.json`: `11 → 12` bộ (`WA: 2.3501 → 1.7456`, `-0.6045 m²`!)** |
+| `geometry-discrete` | 86 | `14.0517` (`+0.2082`) | 0 / 5 / 1 | Kém hơn `cardinal` và `continuous` |
+
+- **Hệ quả quan trọng:**
+  - `set_000232.json = 12` bộ **phá kỷ lục của cả `Parent hybrid-fit` (`11` bộ)**, nâng tổng hợp nhất `cardinal + continuous` trên `C2` lên **`372` bộ / `37.88 m²` (`3/17/0` vs `histHF`)**.
+  - Vì `continuous` chậm hơn trên đề nhiều bộ (`set_000326`: `acts=5` vs `9`), chiến lược tối ưu nhất khi được phép dùng đa luồng là **portfolio song song: 1 luồng `cardinal + direct-mult` + 1 luồng `continuous + direct-mult`**, chọn ứng viên hợp lệ tốt nhất trước deadline.

@@ -5,3 +5,5 @@
 `benchmark-recipes.json` ghi cấu hình, pin backend và danh sách input được phép công bố. `d1-retention.csv` và `d1-retention-summary.json` ghi pose-count và trạng thái import từ evidence đã bind. `opportunity-aggregate.json` là đối chiếu action C3 và các pha liên quan từ A3–A4. [Khung tái lập](../ADAPTIVE_PORTFOLIO_DESIGN.md)
 
 Giữ thư mục raw tại workspace private. Để tái lập xuất bảng, chạy `scripts/r07/v064_results.py` với một tham số `--phase LABEL=DIRECTORY` cho mỗi pha đã đóng. Công cụ đối chiếu R0 SQLite và repo provenance, xuất bảng công khai và overlay BKS private. `scripts/r07/v064_retention.py` xuất phần D1 sau khi đối chiếu witness, receipt và token recheck.
+
+`team-move-diagnostic.csv` thuộc probe E19 riêng. Chỉ so ghép cặp hai arm trong bảng này. Kết quả không đưa vào bảng điểm D3, BKS overlay hay xếp hạng candidate.

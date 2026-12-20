@@ -1,0 +1,13 @@
+input,arm,seed,budget_seconds,status,kits,wa_lower_m2,wa_upper_m2,wall_seconds,deadline_met,cleanup_confirmed
+set_000495.json,team-warm-fits,406411,24.0,valid,12,1.999094,1.999094,14.3989732,True,True
+set_000495.json,team-warm-legacy,406411,24.0,valid,12,1.999094,1.999094,14.412593000000015,True,True
+set_000495.json,team-warm-legacy,406413,24.0,valid,12,1.999094,1.999094,14.448382000000493,True,True
+set_000495.json,team-warm-fits,406413,24.0,valid,12,1.999094,1.999094,14.441571199999998,True,True
+set_000326.json,team-warm-fits,406411,24.0,valid,31,2.545230,2.545230,13.816844400000264,True,True
+set_000326.json,team-warm-legacy,406411,24.0,valid,32,2.337011,2.337011,6.46935669999948,True,True
+set_000130.json,team-warm-legacy,406413,24.0,valid,37,1.234689,1.234689,13.374969299999975,True,True
+set_000130.json,team-warm-fits,406413,24.0,valid,37,1.234689,1.234689,13.394546499999706,True,True
+set_000326.json,team-warm-fits,406413,24.0,valid,31,2.545230,2.545230,13.817203700000391,True,True
+set_000326.json,team-warm-legacy,406413,24.0,valid,32,2.337011,2.337011,7.366638600000442,True,True
+set_000130.json,team-warm-legacy,406411,24.0,valid,37,1.234689,1.234689,13.373485599999185,True,True
+set_000130.json,team-warm-fits,406411,24.0,valid,37,1.234689,1.234689,13.385601999998471,True,True

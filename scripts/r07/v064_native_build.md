@@ -47,6 +47,8 @@ Cả hai receipt ghi GCC MinGW-w64 x86_64 UCRT POSIX SEH 13.2.0. Hash dưới đ
 
 Biên bản Team ghi HEAD `ad29c80` vì lần build diễn ra ở lane trước khi commit. SHA-256 của C++ đã compile là `4b703d7e00387f2191ebda05a799734ccef03c16680cf9c54fa916c1fbbbafd8`, khớp file C++ tại checkpoint `55e0760`. Bảy file source NestCore cũng khớp receipt. DLL có pin đối chiếu từ build provenance A3. [Pin verifier A3](../../experiments/V063/A3-A4/BUILD_PROVENANCE.json)
 
+Để dựng lại chính source của Team benchmark, dùng worktree tại `ca7da97`. Source mới bổ sung `--profile-phases on` để profile riêng và có SHA khác. D0–D4 tiếp tục dùng binary benchmark đã pin. [Profiling](../../experiments/V064/A5/team-native-profile/README.md)
+
 ## Qualification và tái lập test chuyên biệt
 
 Khi đã có executable, hai biến `AGN_V064_TEAM_EXE` và `AGN_V064_TEAM_AFFINITY` bật hai fixture native trong `tests/r07/test_v064_team.py`. Dùng `python -m pytest -q tests/r07/test_v064_team.py` trong phiên dành cho correctness. CLI `v064_team` xuất sự kiện proposal để chẩn đoán. Đường benchmark chấm điểm đi qua coordinator `v064_portfolio` và reference recheck. Standalone `v064_nestcore` có đường admission riêng, cùng R0.7 contract.

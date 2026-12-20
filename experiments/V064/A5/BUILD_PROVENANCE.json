@@ -42,6 +42,12 @@
       "sha256": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84",
       "bytes": 3168719
     },
+    "team_native_phase_diagnostic": {
+      "source_commit": "9c6f628f51dd766a73e798fc4d522f141681d5cf",
+      "source_sha256": "823e8fcf0bf02b07f3b8eaf127092d1964b9cd176d049b6c615b79cd3a0c5b9b",
+      "sha256": "3744e9cf1ab3835e598e5dec1a22a5aee8723e14ac8e80b78064319eeff88190",
+      "scope": "E19 diagnostic build only. The D0-D4 solver binary remains pinned separately."
+    },
     "nestcore": {
       "source": "nest_cpp/src/",
       "phat_upstream_commit": "fd69e1b1f7e53239e8779e394c378699c0ade402",

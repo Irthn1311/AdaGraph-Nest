@@ -42,6 +42,12 @@ Nguồn D0 là manifest, ledger, slice receipts và token hậu kiểm trong b�
 
 Vòng D0 qualified xác nhận receipt hybrid-fit thực sự hoạt động sau khi truyền pin DLL và điều chỉnh reserve. Bốn lượt Team có 31, 11, 29 và 11 bộ theo các input 130, 232, 326 và 495. Tất cả đều được external recheck và trả đầu ra trong hạn. [Hồi quy và ledger](DEADLINE_CLEANUP_REGRESSION.md)
 
+## Profiling và đối chứng D2
+
+Binary profiling riêng qua 10 test Team-native và hai probe E19 có Python oracle hậu kiểm. Trong hai probe 8 giây, repair sweeps chiếm 4,31–4,52 giây, còn ghi một snapshot mất khoảng 2–5 ms. Chuyển native layout thành wire mất 0,126–0,149 giây và reference recheck mất 9,24–10,77 giây. Native đã ghi snapshot đầu ở 89–109 ms. Giá trị quota của snapshot đầu ở đây là lời khai của kernel. Hai token tích hợp recheck thuộc output cuối của probe. [Probe và receipt](team-native-profile/README.md)
+
+Ở D2, Team improved đạt 477 bộ và WA 54,549561 m², so với 472 bộ và 56,090274 m² của Team-native cũ. NestCore đạt 473 bộ và 56,136213 m². Parent hybrid-fit đạt 500 bộ và 47,221610 m² trên cùng 24 input. Team improved giữ vị trí đại diện cho họ Team trong D3. [Bảng điểm và phép chọn](COMPONENT_ABLATION.md)
+
 ## Đối chứng lịch sử C4
 
 Pha `c4-team-admission` đo fresh 120 giây trên `set_000326.json`, seed `306331`, một worker trên một P-core. Hai arm Team dùng cùng executable đời trước, lịch cấp thời gian và hợp đồng output. [Replay 120 giây](../../V063/A3-A4/CONTROLLED_REPLAY.md) · [Ledger C4](../../V063/A3-A4/EXPERIMENT_LEDGER/results.csv)

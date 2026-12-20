@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "research_base": "ad29c80a8347bb9665fe38c01e77c0779c51f941",
+  "runner_initial_d0": "55e0760dc691e6072643cc42e2b8c6ae1b0f5367",
+  "runner_qualified": "ca7da97063e441bb0752856eb383b3536ed7f12d",
+  "frozen_anchors": {
+    "cardinal_direct_a1": "bcebaf890346da3db95e6f49ab3f48cdb4e5f588",
+    "parent_hybrid_fit_and_hybrid_warm_angle": "56f5003aed9a6f686a9e673b62e2e3ef56b28a8c",
+    "team_native_v063": "4a989e4ca9ce5f612fd3f580f51af9cfaa3cc759"
+  },
+  "referee": {
+    "external_recheck": "adagraph_nest.r07.isolated_verify",
+    "model": "r07-fitted-solid-epsilon-v1",
+    "contract": "agn.r07.v1",
+    "token_version": "agn.r07.verifier.v2"
+  },
+  "artifacts": {
+    "packingsolver_release": {
+      "upstream_commit": "43062ab1acda30b605fb406e0318a6a2eee1dbb0",
+      "sha256": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+    },
+    "hybrid_pair_dll": {
+      "source": "native/v062_verifier/",
+      "sha256": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b"
+    },
+    "native_warm": {
+      "source": "scripts/r07/v062_warm/v062_warm.cpp",
+      "sha256": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+    },
+    "team_native_v063": {
+      "source": "src/adagraph_nest/r07/cpp/sota_solver.cpp",
+      "original_team_commit": "780cc68dcac6e5a1c6560562c5b6e6a44742e7a4",
+      "sha256": "514908ed71c751618961be5b9837c0deef16643ef835bf48ce945ecbdb1ff16e"
+    },
+    "team_native_v064": {
+      "source": "src/adagraph_nest/r07/cpp/v064_sota_solver.cpp",
+      "source_sha256": "4b703d7e00387f2191ebda05a799734ccef03c16680cf9c54fa916c1fbbbafd8",
+      "source_commit": "29fbf9346e5e09657837aca08f17b8631d768f76",
+      "original_team_commit": "780cc68dcac6e5a1c6560562c5b6e6a44742e7a4",
+      "khoa_upstream_commit": "50c7c0ff95f9b6023bbba9d335c9624dae92ed65",
+      "flags": ["-O3", "-std=c++20", "-Wall", "-Wextra", "-Werror", "-pthread", "-static"],
+      "sha256": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84",
+      "bytes": 3168719
+    },
+    "nestcore": {
+      "source": "nest_cpp/src/",
+      "phat_upstream_commit": "fd69e1b1f7e53239e8779e394c378699c0ade402",
+      "flags": ["-O3", "-std=c++14", "-Wall", "-Wextra", "-Wpedantic", "-static"],
+      "sha256": "421ff1bf2678e4867d53d44161d81fda1dfd05f6c57047788129e981edf484ce",
+      "bytes": 2954261
+    }
+  },
+  "windows_cpp_compiler": {
+    "version": "MinGW-W64 x86_64 UCRT POSIX SEH GCC 13.2.0",
+    "sha256": "f2a4ebb3f7727628ce556fdbde69d10eaf9047dac2529b98dc424018c96f13d9"
+  },
+  "main_panel_resources": {
+    "parallel_profile": "one logical thread from each physical P-core assigned to one Windows Job",
+    "p_core_single_thread_masks": [1, 4, 16, 64, 256, 1024],
+    "job_memory_limit_bytes": 805306368,
+    "reference_recheck_memory_limit_bytes": 402653184,
+    "controlled_workers": 1,
+    "python_executable_sha256": "0e818a1f9a0b8fbd4e7cc458a07cb7de2ea02ea326e387699a33b92f151242cd"
+  }
+}

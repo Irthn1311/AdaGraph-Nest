@@ -27,6 +27,16 @@ Biên nhận lane tại `a7e43f5` ghi **20 test reliability đạt**. Đã đọ
 
 Lệnh chạy lại bộ test tổng hợp trên Windows là `python -m pytest -q tests/r07/test_v064_reliability.py`. Khi chưa cấp DLL và pin cho smoke test, receipt của worker sẽ báo `effective_variant=reference`. Biên nhận lane dùng `effective_variant=hybrid-fit` cho test worker cô lập đã nêu ở trên.
 
-## Nối sang D0 và D4
+## D0 tích hợp
 
-Kết quả đo D0/D4 do controller chốt riêng. Các test tổng hợp ở trên xác nhận đường xử lý trên fixture và fault injection. Phép so D0 cần ghi trạng thái Job con, Job ngoài, exact stdout và điểm harness sau mỗi case. D4 cần ghi các trường này cùng seed, thời gian thực và cấu hình một P-core cho các ca `set_000495.json` và `set_000700.json`. Nếu seed khác 306333, ghi là lượt so mới trên cùng input. Đích đối chiếu khi công bố là `CONTROLLED_REPLAY.md` và các dòng D0/D4 trong `EXPERIMENT_LEDGER/results.csv`. [Manifest và seed mặc định của A5](../../../scripts/r07/v064_campaign.py)
+Hai panel cùng bốn input, seed 406401 và outer 12 giây. Cả **40/40** lượt có terminal output hợp lệ, deadline đạt và Job đã dọn. Bốn lượt team ở checkpoint đầu xuất valid empty sau khi admission hết giờ. Bốn candidate có quota 32, 11, 30 và 11 đã qua hậu kiểm tham chiếu. Điểm của bốn lượt đầu vẫn là 0 bộ.
+
+| Arm | D0 ban đầu · bộ / WA m² | D0 qualified · bộ / WA m² |
+|---|---:|---:|
+| Parent hybrid-fit | 84 / 10,346992 | 90 / 8,340681 |
+| Direct reliable | 44 / 20,615441 | 79 / 11,396358 |
+| Team improved | 0 / 36,000000 | 82 / 10,388238 |
+| NestCore | 83 / 10,573024 | 83 / 10,573024 |
+| Portfolio stagnation | 41 / 22,429039 | 73 / 12,645668 |
+
+Checkpoint ban đầu thiếu SHA của DLL ở lời gọi verifier, nên hybrid-fit đã fallback về Python reference. Bản sửa tự truyền SHA từ backend được pin. Gate D0 qualified đọc trực tiếp receipt xác nhận `effective_variant=hybrid-fit` cho ba arm A5 của coordinator. Bản sửa đồng thời dự trù thời gian theo kích thước candidate với dữ liệu có sẵn trước dispatch. Chênh lệch giữa hai vòng có cả tác động của hai bản sửa và biến động thời gian chạy. D4 dùng một worker và seed C3 gốc 306333 cho hai input lỗi. [Controlled replay](CONTROLLED_REPLAY.md) · [Ledger](EXPERIMENT_LEDGER/results.csv)

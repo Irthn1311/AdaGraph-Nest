@@ -40,6 +40,8 @@ D0 tại `55e0760` dùng seed `406401`, outer 12 giây và cap **768 MiB**. Cả
 
 Nguồn D0 là manifest, ledger, slice receipts và token hậu kiểm trong bộ bằng chứng nội bộ. Chênh lệch trên định vị lỗi ở cửa sổ admission của checkpoint D0. Điểm chính của từng lượt Team vẫn là 0 bộ và 9 m² WA.
 
+Vòng D0 qualified xác nhận receipt hybrid-fit thực sự hoạt động sau khi truyền pin DLL và điều chỉnh reserve. Bốn lượt Team có 31, 11, 29 và 11 bộ theo các input 130, 232, 326 và 495. Tất cả đều được external recheck và trả đầu ra trong hạn. [Hồi quy và ledger](DEADLINE_CLEANUP_REGRESSION.md)
+
 ## Đối chứng lịch sử C4
 
 Pha `c4-team-admission` đo fresh 120 giây trên `set_000326.json`, seed `306331`, một worker trên một P-core. Hai arm Team dùng cùng executable đời trước, lịch cấp thời gian và hợp đồng output. [Replay 120 giây](../../V063/A3-A4/CONTROLLED_REPLAY.md) · [Ledger C4](../../V063/A3-A4/EXPERIMENT_LEDGER/results.csv)

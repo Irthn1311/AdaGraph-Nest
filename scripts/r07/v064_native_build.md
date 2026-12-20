@@ -22,6 +22,19 @@ if ($LASTEXITCODE -ne 0) { throw 'Team-native build failed' }
 
 `v064_team_build.py` dùng Windows Job và ghi `build.json` với flags, compiler, source, executable và trạng thái cleanup. NestCore ghi `build-receipt.json` với flags và hash từng source, kèm `SHA256SUMS` cho executable. Các binary fresh được truyền vào `scripts/r07/v064_campaign.py` qua `--team-binary` và `--nestcore-binary`. Hybrid-fit lấy DLL qua `--verifier-library`. Manifest và harness thu checksum tự động. [Script build Team](v064_team_build.py) · [Script build NestCore](../../nest_cpp/build.ps1) · [Tạo manifest](v064_campaign.py)
 
+## Lệnh compile kernel trên Linux
+
+Từ root checkout, dùng GCC hỗ trợ C++20 và đặt output ngoài cây source muốn công bố.
+
+```bash
+mkdir -p results/v064-native
+g++ -O3 -std=c++20 -Wall -Wextra -pthread src/adagraph_nest/r07/cpp/v064_sota_solver.cpp -o results/v064-native/v064_team_khoa_v4
+g++ -O3 -std=c++14 -Wall -Wextra -Wpedantic nest_cpp/src/main.cpp -o results/v064-native/nestcore-v064
+sha256sum results/v064-native/v064_team_khoa_v4 results/v064-native/nestcore-v064 > results/v064-native/SHA256SUMS
+```
+
+Đây là đường compile kernel dự kiến. Các receipt benchmark A5 dùng Windows và Windows Job Objects. Linux cần phép đo riêng có deadline, memory cap, cleanup và oracle recheck tương đương.
+
 ## Artifact đã đọc lại
 
 Cả hai receipt ghi GCC MinGW-w64 x86_64 UCRT POSIX SEH 13.2.0. Hash dưới đây dùng để truy nguyên lần build đã đo. Kiểm tra lại cho thấy cả hai executable và toàn bộ source được băm trong hai receipt khớp artifact hoặc checkout tương ứng.

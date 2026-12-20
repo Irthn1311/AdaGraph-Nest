@@ -42,9 +42,9 @@ def table(group, *, diagnostics=False):
     return "\n".join(text)
 
 
-def ranked_candidates(d3, controlled, deadline):
+def ranked_candidates(d3, *replays):
     arms = d3["match"]["all"]["arms"]
-    reviews = [part["match"]["all"]["arms"] for part in (controlled, deadline)]
+    reviews = [part["match"]["all"]["arms"] for part in replays]
     qualified = [name for name, arm in arms.items()
                  if not arm["penalties"] and not arm["valid_empty"]
                  and all(name not in panel or not panel[name]["penalties"] for panel in reviews)]
@@ -61,6 +61,7 @@ def _clean_text(path, content):
 def render(summary, recipes, output, controlled_rows):
     phases = summary["phases"]
     d3, controlled, deadline = (phases[key] for key in LABELS[-3:])
+    witness = phases.get("d4-team-witness")
     match = d3["match"]
     seeds = ", ".join(map(str, d3["seeds"]))
     parts = [
@@ -87,9 +88,12 @@ def render(summary, recipes, output, controlled_rows):
         "Một Job tại một thời điểm, cùng outer budget 120 giây. Hai panel giữ riêng vì cách chọn ca và seed khác nhau.", "",
         "## Ca được chọn sau D3", "", table(controlled["match"]["all"], diagnostics=True), "",
         "## Hai ca deadline lịch sử · seed 306333", "", table(deadline["match"]["all"]), "",
-        "| Pha | Input | Seed | Arm | Bộ | WA m² | Runtime (s) | Status | Deadline | Cleanup |",
-        "|---|---|---:|---|---:|---:|---:|---|---|---|",
     ]
+    if witness:
+        replays.extend(("## Block Team thắng Parent trong D3 · seed 406433", "",
+                        table(witness["match"]["all"]), ""))
+    replays.extend(("| Pha | Input | Seed | Arm | Bộ | WA m² | Runtime (s) | Status | Deadline | Cleanup |",
+                    "|---|---|---:|---|---:|---:|---:|---|---|---|"))
     for row in sorted(controlled_rows, key=lambda r: (r["phase"], r["input"], r["seed"], r["arm"])):
         replays.append(f"| {row['phase']} | `{row['input']}` | {row['seed']} | {row['arm']} | {row['kits']} "
                        f"| {number(row['wa_upper_m2'], 6)} | {number(row['wall_seconds'])} | {row['status']} "
@@ -97,7 +101,8 @@ def render(summary, recipes, output, controlled_rows):
     replays.extend(("", "[Ledger](EXPERIMENT_LEDGER/results.csv) · [Sự cố C3](DEADLINE_CLEANUP_REGRESSION.md)"))
     _clean_text(output / "CONTROLLED_REPLAY.md", "\n".join(replays))
 
-    candidates = ranked_candidates(d3, controlled, deadline)
+    evidence = (controlled, deadline, witness) if witness else (controlled, deadline)
+    candidates = ranked_candidates(d3, *evidence)
     roles = [("Primary", candidates[0] if candidates else None),
              ("Fallback", candidates[1] if len(candidates) > 1 else None)]
     candidate_text = [
@@ -149,6 +154,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path, help="new A5 private evidence directory")
+    parser.add_argument("--team-witness", action="store_true", help="also reconcile the exact-seed Team win replay")
     args = parser.parse_args()
     workspace = args.workspace.resolve(strict=True)
     output = args.output.resolve()
@@ -156,7 +162,8 @@ def main():
     if not output.is_relative_to(root) or output == root:
         parser.error("output must be under the A5 private evidence directory")
     closure = output / "reconciled"
-    total = close(workspace, closure, [f"{label}={root / label}" for label in LABELS])
+    labels = (*LABELS, "d4-team-witness") if args.team_witness else LABELS
+    total = close(workspace, closure, [f"{label}={root / label}" for label in labels])
     ledger = output / "EXPERIMENT_LEDGER"
     ledger.mkdir()
     for name in ("results.csv", "summary-public.json", "benchmark-recipes.json"):

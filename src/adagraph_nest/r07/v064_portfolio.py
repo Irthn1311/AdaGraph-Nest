@@ -189,7 +189,8 @@ class Engines:
 
         if self.team is None:
             self.team = TeamSolver(self.direct.input_path, backend_path=self.args.team_backend, work_dir=self.root,
-                                   threads=self.args.team_threads, memory_bytes=self.args.memory_limit_bytes)
+                                   threads=self.args.team_threads, memory_bytes=self.args.memory_limit_bytes,
+                                   move_mode=self.args.team_move_mode)
         warm = action.source_mode != "cold"
         try:
             result = self.team.run_action(
@@ -421,6 +422,7 @@ def main(argv=None):
     parser.add_argument("--seed", required=True, type=int)
     parser.add_argument("--memory-limit-bytes", type=int, default=768 << 20)
     parser.add_argument("--team-threads", type=int, choices=range(1, 65), default=1, metavar="1..64")
+    parser.add_argument("--team-move-mode", choices=("legacy", "fits"), default="legacy")
     parser.add_argument("--profile", choices=PROFILES, default="P0")
     parser.add_argument("--shared-menu", action="store_true", help="offer the portfolio menu to the static control")
     parser.add_argument("--profile-admission", action="store_true")

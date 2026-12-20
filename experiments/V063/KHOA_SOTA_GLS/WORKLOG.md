@@ -463,3 +463,30 @@
   - Thắng `v4` trên 2 đề: **`set_000130.json` (`33 → 34`)** và **`set_000545.json` (`14 → 15`, lần đầu hòa `Parent hybrid-fit`!)**.
   - **Tổng hợp best-of-two (`v4` + `v6`) trên `C2` đạt `353` bộ** — cao hơn cả `Cardinal-Direct A1` (`351` bộ).
 - **Quyết định:** Giữ `legacy` (`v4`) làm mặc định (`351` bộ, `45.80 m²`, bất bại `4/16/0` vs `base`) và giữ `slide` (`v6`) làm tùy chọn sạch để đa dạng hóa khi chạy nhiều luồng/seed (`worker % 2 == 0` chạy `legacy`, `worker % 2 == 1` chạy `slide`).
+
+---
+
+## Mốc 15 — 2026-12-20 · Hướng 1: `fast_ps_runner.py` (`--engine-mode direct-mult` + `agn_v062_verifier.dll`) — **KỶ LỤC MỚI `371` BỘ / `38.48 m²` TRÊN `C2` (`2/18/0` VS `Parent hybrid-fit`)**
+
+- **Kiến trúc tối giản mới:**
+  - `src/adagraph_nest/r07/fast_ps_runner.py` (~180 dòng, bỏ toàn bộ các lớp trung gian `v061–v063`, `team-warm`, `repair` rườm rà) + `tests/r07/test_fast_ps_runner.py` (`3 passed in 0.45s`).
+  - Gọi trực tiếp `packingsolver_irregular.exe` (`dec08974`, SHA-256 `0CAA7E5DE27DEF75A54C5A9E7079B487CC1284B2FD2298B84E55CC5768DD044E`) với cờ **`--use-local-search-direct-trigonometry true --local-search-weighting-scheme multiplicative`** (trọng số GLS nhân kiểu Sparrow tích hợp sẵn trong `PackingSolver`) và kiểm định bằng **`agn_v062_verifier.dll`** (nhanh **`4.29×`** so với Python, 100% parity).
+  - Đã đặt mặc định `--engine-mode` sang **`"direct-mult"`**.
+
+### Kết quả đo trên **20 đề chính thức `C2`** (`30.0s/đề`, `seed = 306321`, `workers = 2`, `20/20 VALID` qua `verify_hybrid`)
+
+- **Dữ liệu (ngoài Git):** `$env:TEMP\agn-khoa-build\c2_fast_ps_clean.json` (và bản so sánh chế độ `workers=4`: `c2_fast_ps_modes.json`).
+
+| Cấu hình | Valid | Tổng bộ | Tổng WA (`m²`) | W / T / L vs `histHF` |
+|---|---:|---:|---:|---:|
+| `base` (`sota_solver v0.6.3` cũ) | 20/20 | 347 | `47.172753` | 0 / 4 / 16 |
+| `sota_solver v4` (`sparrow+random+legacy`) | 20/20 | 351 | `45.800716` | 0 / 6 / 14 |
+| `hist: cardinal-direct A1` | 20/20 | 351 | `45.028836` | — |
+| `hist: parent-hybrid-fit (43062ab1)` | 20/20 | 369 | `39.140747` | — |
+| **`ours: fast_ps_runner (direct-mult, dec08974)`** *(Kỷ lục mới)* | **20/20** | **371 (+2)** | **`38.481264` (-0.66)** | **2 / 18 / 0** |
+
+- **Hai đề phá kỷ lục mới vượt `Parent hybrid-fit`:**
+  - `set_000205.json`: **`19 → 20` bộ** (WA `1.955742 → 1.584992`, giảm `-0.370750 m²`).
+  - `set_000592.json`: **`25 → 26` bộ** (WA `1.781690 → 1.492958`, giảm `-0.288732 m²`).
+  - `18/20` đề còn lại hòa tuyệt đối với `Parent hybrid-fit`, **không thua đề nào (`2/18/0`)**.
+- **Lưu ý minh bạch provenance:** Số liệu lịch sử `hist: parent-hybrid-fit` chạy bằng `PackingSolver 43062ab1` (`1d587164...`), còn `fast_ps_runner` chạy bằng bản release `dec08974` (`0CAA7E5D...`) trên máy này (`workers = 2`). Nên chạy xác minh lại cùng cặp `direct` vs `direct-mult` trên cùng máy đo chính thức và trên tập `C3` (`120s`) khi khóa nộp bài.

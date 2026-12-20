@@ -28,6 +28,8 @@ Dùng tên file input gốc và mở `results.csv` để so kết quả từng i
 
 Với A3–A4, bắt đầu từ bảng C3 fresh 120 giây. Dùng C4 để đọc kết quả trên một P-core và C5 để xem headroom 300 giây. Chọn cùng pha, lớp CPU và ngân sách khi so các arm. [Bảng C3](experiments/V063/A3-A4/INTEGRATED_120S_RESULTS.md) · [Chạy lại](experiments/V063/A3-A4/EXPERIMENT_LEDGER/README.md) · [C++ team-native](experiments/V063/A3-A4/TEAM_BRANCH_REVIEW.md)
 
+Với A5, đọc theo thứ tự D0 kiểm thử tích hợp, D1 action có cùng witness, D2 sàng lọc, rồi D3 và D4 khi đã chốt. Xem bảng theo tên input chính thức. Dùng build provenance để tách Team-native v0.6.3, v4 và bản profiling độc lập. [Báo cáo A5](experiments/V064/A5/REPORT_VI.md) · [Ledger A5](experiments/V064/A5/EXPERIMENT_LEDGER/README.md)
+
 ## Level 3 — Nghiên cứu chuyên sâu
 
 - [R0.7 walkthrough](research/r07/10_WALKTHROUGH_VI.md) rồi [blueprint](research/r07/00_READ_FIRST.md).

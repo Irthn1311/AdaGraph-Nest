@@ -37,7 +37,7 @@ Native-first nghĩa là chọn hotspot có bằng chứng, không viết lại m
 
 ## Tiếp theo
 
-- A5: Adaptive Decision Intelligence. Thu evidence hành động và đo coverage so với static.
+- A5: Adaptive Decision Intelligence và reliability. Đo cùng menu với static, theo dõi verified gains và khóa ứng viên sau D3–D4. [Báo cáo A5](../experiments/V064/A5/REPORT_VI.md)
 - A6: System composition, qualification, locked holdout và full1000. Xác nhận checker, runtime và quyền dùng backend của BTC.
 
 Astra phản biện độc lập được dự kiến song song, không xem như oracle và không dừng mọi lane chờ phản biện. Không ép mọi thuật toán phải có trong cấu hình cuối.

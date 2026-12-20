@@ -38,6 +38,10 @@ Giảm 30,24% WA so với v0.6 và 27,81% so với v0.5 trên cùng mẫu develo
 
 C3 giữ điểm phạt của hai lượt lỗi. Hybrid warm-angle hợp lệ ở cả 64 lượt. Parent hybrid-fit có WA thấp hơn trên tập con 62 block mà cả bốn arm đều hợp lệ. [Kết quả 120 giây](experiments/V063/A3-A4/INTEGRATED_120S_RESULTS.md) · [Điểm theo input](experiments/V063/A3-A4/EXPERIMENT_LEDGER/results.csv)
 
+## ADA-DO-04 · A5
+
+Nhánh nghiên cứu A5 bổ sung lease riêng cho search, kiểm định và cleanup, thử Team-native v4 của Khoa, NestCore của Phát và các policy P0–P6. Báo cáo A5 ghi điểm theo input và tách fixture, can thiệp trên cùng bố cục, sàng lọc 30 giây và benchmark fresh 120 giây. [Báo cáo A5](experiments/V064/A5/REPORT_VI.md) · [Cách tái lập](experiments/V064/A5/ADAPTIVE_PORTFOLIO_DESIGN.md)
+
 ## Kiến trúc
 
 Python điều phối, kiểm định tham chiếu và thực nghiệm. PackingSolver C++ cung cấp Cardinal-Direct và movable warm search. Sparrow/Spyrrow Rust là backend đối chứng. `v063_hybrid` có admission native opt-in và các operator từ cùng incumbent đã kiểm định. `team-native` là đối chứng C++ thử nghiệm qua Windows Job. Các engine D0–D6 và policy E0–E4 được chọn theo bằng chứng thực nghiệm. [Kiến trúc bộ điều phối](experiments/V063/A3-A4/HYBRID_COORDINATOR_DESIGN.md) · [Tích hợp nhánh thành viên](experiments/V063/A3-A4/TEAM_BRANCH_REVIEW.md)

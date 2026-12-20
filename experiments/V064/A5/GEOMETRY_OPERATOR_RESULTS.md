@@ -42,3 +42,16 @@ Team-native và NestCore đều đưa candidate qua bước tự kiểm nội b�
 D1 ghép `d1-geometry`, `d1-d4`, `d1-widen` và `d1-direct` theo witness, đích, allowance và seed. Khi có miss, đọc phase của worker, `missing_types`, sampled orientation coverage, số probe gặp blocker và stage cutoff. Khi có proposal, điểm `k+1` lấy từ admission và recheck đúng byte.
 
 `COMPONENT_ABLATION.md` và `STAGNATION_ESCAPE_RESULTS.md` là nơi đối chiếu kết quả D1. D2 và D3 cần trace action để đo số lần policy thật sự gọi geometry, số gain và thời gian đã dùng sau plateau. Chênh lệch tổng WA của một portfolio phản ánh cả menu, lịch cấp thời gian và admission. Đọc cùng `DECISION_POLICY_EVALUATION.md`, `INTEGRATED_120S_RESULTS.md` và `EXPERIMENT_LEDGER/results.csv` khi pha tương ứng đóng. [Recipe từng pha](../../../scripts/r07/v064_campaign.py) · [Danh mục ca](CASE_REGISTRY.json)
+
+## D1 · Replay 30 block ghép cặp
+
+Receipt của cả 30 lượt engine D4 ghi strict seed clean và không bỏ pose ở bước dựng seed. Cả 30 lượt quota frontier cũng không bỏ pose và có tập residual issues rỗng. Ở engine D4, 20 lượt thiếu quota trong pool đã lấy mẫu, 10 lượt vét cạn pool. Quota frontier vét cạn frontier ở 28 lượt và sinh hai proposal được oracle công nhận. Cả hai block thành công cũng có gain ở direct.
+
+| Thành phần · trung vị trên các receipt có mẫu | D4 | Quota frontier |
+|---|---:|---:|
+| Fit wire → pose | 1,896 s | 1,928 s |
+| Kiểm seed | 2,984 s | 2,915 s |
+| Graph | 1,066 s | — |
+| Frontier | — | 0,433 s |
+
+Ở panel này, nguồn đã vào được working representation. Bước lấy mẫu ứng viên và phạm vi vùng repair là giới hạn còn quan sát được. Receipt tách phase fit và seed audit theo đồng hồ của từng worker. Các median theo phase không nên cộng thành median của cả action. Kết quả không đưa được hình học đã thử ra khỏi nhóm ca direct giải được và nên ưu tiên tăng chất lượng pool trước khi mở graph lớn hơn. [D1 theo operator](STAGNATION_ESCAPE_RESULTS.md) · [Thống kê retention theo lượt](EXPERIMENT_LEDGER/d1-retention.csv)

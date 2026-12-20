@@ -303,6 +303,6 @@ def test_geometry_and_decision_evidence_do_not_include_input_names_or_hashes():
     with pytest.raises(ValueError, match="operator"):
         Action("set_000326.json", 1, 7)
     with pytest.raises(ValueError, match="source mode"):
-        Action("warm", 1, 7, alpha.digest)
+        Action("warm", 1, 7, alpha.problem_digest)
     with pytest.raises(ValueError, match="cold source"):
         Action("nestcore", 1, 7, "full")

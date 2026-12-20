@@ -1,0 +1,21 @@
+{
+  "suite": "python -m pytest -q",
+  "tested_source": "cb6dfe1be7656985c9880b6553539a126563304f",
+  "platform": "Windows 11 x64",
+  "affinity_mask": "0x80000",
+  "thread_caps": {
+    "OMP_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1,
+    "RAYON_NUM_THREADS": 1
+  },
+  "detected_native_fixtures": [
+    "Team-native v4",
+    "hybrid-fit verifier"
+  ],
+  "passed": 826,
+  "skipped": 58,
+  "failed": 0,
+  "errors": 0,
+  "seconds": 95.466,
+  "private_junit_sha256": "147c712ff03e89ebd8b0be8b917d9338ac6dd7d480213527fe7e4aa9cb9b3e5d"
+}

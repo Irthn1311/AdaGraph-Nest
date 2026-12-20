@@ -27,6 +27,6 @@ D0–D4 có **958/958 lượt terminal hợp lệ**, gồm 40 D0, 330 D1, 240 D2
 
 ### Kiểm thử, tái lập và A6
 
-Regression Windows tại `ff3b158` báo **822 đạt, 58 skip**. Bốn test retention bổ sung đạt riêng và đọc lại đủ 330 lượt D1. Bản native profiling qua 10 test Team, gồm hai fixture chạy executable thật. CI kiểm Windows reference và Linux prototype smoke.
+Regression Windows cuối chiến dịch báo **826 đạt, 58 skip**. Bản native profiling qua 10 test Team, gồm hai fixture chạy executable thật. CI kiểm Windows reference và Linux prototype smoke. [Test receipt](EXPERIMENT_LEDGER/test-report.json)
 
 A6 còn phải khóa điều kiện BTC, gồm checker, timing, tài nguyên và quyền dùng backend, trước khi mở holdout đã khóa. A5 dùng oracle R0.7 local và không dùng holdout để tuning. [Kế hoạch A6](A6_QUALIFICATION_PLAN.md) · [Provenance](BUILD_PROVENANCE.json) · [Câu hỏi Astra](ASTRA_OPEN_QUESTIONS.md)

@@ -1,0 +1,241 @@
+{
+  "scope": "E19 diagnostic during D3 throughput",
+  "runs": [
+    {
+      "input": "set_000326.json",
+      "seed": 406453,
+      "profiling": true,
+      "verified_kits": 29,
+      "backend_sha256": "3744e9cf1ab3835e598e5dec1a22a5aee8723e14ac8e80b78064319eeff88190",
+      "stage_seconds": 0.020333999999820662,
+      "native_job_wall_seconds": 8.05025729999943,
+      "native_job_cpu_seconds": 7.34375,
+      "proposal_conversion_seconds": 0.14865389999977197,
+      "reference_recheck_seconds": 10.76876270000048,
+      "affinity_mask": 524288,
+      "profile": {
+        "event": "team_phase_profile",
+        "schema_version": 1,
+        "clock": "steady_clock",
+        "search_budget_us": 8000000,
+        "wall_through_output_us": 8009178,
+        "input_bytes": 8505,
+        "phases": {
+          "input_read": {
+            "calls": 1,
+            "elapsed_us": 15823
+          },
+          "problem_setup": {
+            "calls": 1,
+            "elapsed_us": 2671
+          },
+          "seed_import": {
+            "calls": 0,
+            "elapsed_us": 0
+          },
+          "motif_preparation": {
+            "calls": 1,
+            "elapsed_us": 2351
+          },
+          "search_wall": {
+            "calls": 1,
+            "elapsed_us": 7981515
+          },
+          "tile": {
+            "calls": 7,
+            "elapsed_us": 1692395
+          },
+          "interleave": {
+            "calls": 3,
+            "elapsed_us": 1324934
+          },
+          "compact": {
+            "calls": 24,
+            "elapsed_us": 991141
+          },
+          "optimize": {
+            "calls": 1,
+            "elapsed_us": 4960109
+          },
+          "strip_build": {
+            "calls": 1,
+            "elapsed_us": 350017
+          },
+          "repair_setup": {
+            "calls": 4,
+            "elapsed_us": 9873
+          },
+          "repair_sweeps": {
+            "calls": 4,
+            "elapsed_us": 4314234
+          },
+          "strip_compress": {
+            "calls": 20,
+            "elapsed_us": 5038
+          },
+          "offer": {
+            "calls": 13,
+            "elapsed_us": 14688
+          }
+        },
+        "native_proposals": {
+          "retained_updates": 5,
+          "quota_increases": 4,
+          "max_poses": 638,
+          "first_update_us": 88872,
+          "last_update_us": 5745331
+        },
+        "writes": {
+          "first": {
+            "n": 26,
+            "poses": 572,
+            "bytes": 47492,
+            "started_us": 88876,
+            "total_us": 4782,
+            "serialization_us": 3924,
+            "flush_or_close_us": 88,
+            "success": true
+          },
+          "previous": {
+            "n": 28,
+            "poses": 616,
+            "bytes": 51072,
+            "started_us": 8004677,
+            "total_us": 4500,
+            "serialization_us": 4042,
+            "flush_or_close_us": 119,
+            "success": true
+          },
+          "final_stdout": {
+            "n": 29,
+            "poses": 638,
+            "bytes": 52897,
+            "started_us": 8000347,
+            "total_us": 4329,
+            "serialization_us": 4311,
+            "flush_or_close_us": 17,
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "input": "set_000495.json",
+      "seed": 406453,
+      "profiling": true,
+      "verified_kits": 11,
+      "backend_sha256": "3744e9cf1ab3835e598e5dec1a22a5aee8723e14ac8e80b78064319eeff88190",
+      "stage_seconds": 0.040349699999751465,
+      "native_job_wall_seconds": 8.046771000000263,
+      "native_job_cpu_seconds": 7.625,
+      "proposal_conversion_seconds": 0.1258605000002717,
+      "reference_recheck_seconds": 9.240609599999516,
+      "affinity_mask": 524288,
+      "profile": {
+        "event": "team_phase_profile",
+        "schema_version": 1,
+        "clock": "steady_clock",
+        "search_budget_us": 8000000,
+        "wall_through_output_us": 8005298,
+        "input_bytes": 21616,
+        "phases": {
+          "input_read": {
+            "calls": 1,
+            "elapsed_us": 12657
+          },
+          "problem_setup": {
+            "calls": 1,
+            "elapsed_us": 6528
+          },
+          "seed_import": {
+            "calls": 0,
+            "elapsed_us": 0
+          },
+          "motif_preparation": {
+            "calls": 1,
+            "elapsed_us": 3659
+          },
+          "search_wall": {
+            "calls": 1,
+            "elapsed_us": 7980824
+          },
+          "tile": {
+            "calls": 7,
+            "elapsed_us": 1856650
+          },
+          "interleave": {
+            "calls": 3,
+            "elapsed_us": 1158457
+          },
+          "compact": {
+            "calls": 16,
+            "elapsed_us": 404164
+          },
+          "optimize": {
+            "calls": 1,
+            "elapsed_us": 4960139
+          },
+          "strip_build": {
+            "calls": 1,
+            "elapsed_us": 350014
+          },
+          "repair_setup": {
+            "calls": 2,
+            "elapsed_us": 8145
+          },
+          "repair_sweeps": {
+            "calls": 2,
+            "elapsed_us": 4515131
+          },
+          "strip_compress": {
+            "calls": 14,
+            "elapsed_us": 2685
+          },
+          "offer": {
+            "calls": 7,
+            "elapsed_us": 11016
+          }
+        },
+        "native_proposals": {
+          "retained_updates": 2,
+          "quota_increases": 2,
+          "max_poses": 341,
+          "first_update_us": 109178,
+          "last_update_us": 4172032
+        },
+        "writes": {
+          "first": {
+            "n": 10,
+            "poses": 310,
+            "bytes": 25751,
+            "started_us": 109181,
+            "total_us": 3199,
+            "serialization_us": 2291,
+            "flush_or_close_us": 88,
+            "success": true
+          },
+          "previous": {
+            "n": 10,
+            "poses": 310,
+            "bytes": 25751,
+            "started_us": 8003027,
+            "total_us": 2270,
+            "serialization_us": 1927,
+            "flush_or_close_us": 88,
+            "success": true
+          },
+          "final_stdout": {
+            "n": 11,
+            "poses": 341,
+            "bytes": 28323,
+            "started_us": 8000346,
+            "total_us": 2680,
+            "serialization_us": 2666,
+            "flush_or_close_us": 12,
+            "success": true
+          }
+        }
+      }
+    }
+  ]
+}

@@ -19,7 +19,9 @@
 #include <numbers>
 #include <numeric>
 #include <random>
+#include <sstream>
 #include <stdexcept>
+#include <streambuf>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -41,6 +43,52 @@ struct SearchOptions {
     GlsMode gls = GlsMode::Legacy;
     SwapMode swap = SwapMode::Random;
     MoveMode move = MoveMode::Legacy;
+};
+
+struct Phase {
+    Clock::duration elapsed{};
+    std::uint64_t calls = 0;
+};
+
+class PhaseTimer {
+    Phase* phase;
+    Time started;
+public:
+    explicit PhaseTimer(Phase* phase) : PhaseTimer(phase, phase ? Clock::now() : Time{}) {}
+    PhaseTimer(Phase* phase, Time started) : phase(phase), started(started) {}
+    PhaseTimer(const PhaseTimer&) = delete;
+    PhaseTimer& operator=(const PhaseTimer&) = delete;
+    ~PhaseTimer() { finish(); }
+
+    void finish() noexcept {
+        if (!phase) return;
+        phase->elapsed += Clock::now() - started;
+        ++phase->calls;
+        phase = nullptr;
+    }
+};
+
+struct WorkerProfile {
+    Phase tile, interleave, compact, optimize, strip_build, repair_setup, repair_sweeps, strip_compress, offer;
+};
+
+struct WriteProfile {
+    Phase total, serialization, flush_or_close;
+    Clock::duration started_after{};
+    int n = 0;
+    std::size_t poses = 0;
+    std::uint64_t bytes = 0;
+    bool success = false;
+};
+
+struct TeamProfile {
+    Phase input_read, problem_setup, seed_import, motif_preparation, search;
+    std::vector<WorkerProfile> workers;
+    // Worker proposal updates are protected by the incumbent mutex.
+    std::uint64_t retained_updates = 0, quota_increases = 0;
+    std::size_t max_poses = 0;
+    Clock::duration first_update{}, last_update{};
+    WriteProfile first, previous, final_stdout;
 };
 
 std::uint64_t pair_key(int a, int b) {
@@ -550,7 +598,8 @@ public:
     }
 };
 
-void compact_layout(const Problem& p, Layout& layout, Time end) {
+void compact_layout(const Problem& p, Layout& layout, Time end, Phase* profile) {
+    PhaseTimer timer(profile);
     if (layout.empty() || Clock::now() >= end) return;
     Grid grid(p.length,p.width);
     std::vector<int> ids(layout.size());
@@ -646,8 +695,8 @@ public:
         layout.push_back(std::move(pose));
     }
 
-    void compact() {
-        compact_layout(p,layout,std::min(end,Clock::now()+std::chrono::milliseconds(90)));
+    void compact(Phase* profile) {
+        compact_layout(p,layout,std::min(end,Clock::now()+std::chrono::milliseconds(90)),profile);
         grid = Grid(length,p.width);
         span = 0;
         for (int id = 0; id < int(layout.size()); ++id) {
@@ -819,6 +868,59 @@ void write_layout(std::ostream& os, int kits, const Layout& layout) {
     os << "]}\n";
 }
 
+// Count the native JSON bytes passed to the stream buffer without retaining a
+// second serialized layout. A text-mode sink may translate the final newline.
+class CountingBuffer : public std::streambuf {
+    std::streambuf& sink;
+    std::uint64_t bytes = 0;
+protected:
+    std::streamsize xsputn(const char* data, std::streamsize size) override {
+        const auto written = sink.sputn(data,size);
+        bytes += std::uint64_t(written);
+        return written;
+    }
+    int_type overflow(int_type ch) override {
+        if (traits_type::eq_int_type(ch,traits_type::eof())) return traits_type::not_eof(ch);
+        const auto written = sink.sputc(traits_type::to_char_type(ch));
+        if (!traits_type::eq_int_type(written,traits_type::eof())) ++bytes;
+        return written;
+    }
+    int sync() override { return sink.pubsync(); }
+public:
+    explicit CountingBuffer(std::streambuf& sink) : sink(sink) {}
+    std::uint64_t size() const { return bytes; }
+};
+
+PhaseTimer begin_write(WriteProfile* profile, Time start, int kits, const Layout& layout) {
+    const auto now = profile ? Clock::now() : Time{};
+    if (profile) {
+        profile->started_after = now-start;
+        profile->n = kits;
+        profile->poses = layout.size();
+    }
+    return PhaseTimer(profile ? &profile->total : nullptr,now);
+}
+
+void write_profiled_layout(std::ostream& os, int kits, const Layout& layout, WriteProfile* profile) {
+    if (!profile || !os) {
+        write_layout(os,kits,layout);
+        return;
+    }
+    PhaseTimer timer(&profile->serialization);
+    CountingBuffer counted(*os.rdbuf());
+    std::ostream writer(&counted);
+    writer.imbue(os.getloc());
+    writer.flags(os.flags());
+    write_layout(writer,kits,layout);
+    profile->bytes = counted.size();
+    if (!writer) os.setstate(std::ios::badbit);
+}
+
+void close_layout(std::ofstream& out, WriteProfile* profile) {
+    PhaseTimer timer(profile ? &profile->flush_or_close : nullptr);
+    out.close();
+}
+
 Layout read_seed_layout(const Problem& p, const std::string& path, int& seed_kits) {
     std::ifstream file(path, std::ios::binary);
     if (!file) throw std::runtime_error("cannot open seed layout");
@@ -897,28 +999,47 @@ class Incumbent {
     int previous_k = 0;
     int seed_kits = 0;
     bool first_attempted = false;
+    TeamProfile* profile;
 
     // Publish at most one file. A terminated process can leave a temporary file,
     // but only a completed write followed by rename creates the proposal path.
     void save_first(int k) {
         if (first_proposal.empty() || first_attempted) return;
         first_attempted = true;
+        auto* write = profile ? &profile->first : nullptr;
+        auto timer = begin_write(write,start,k,best);
         const std::string temp = first_proposal + ".tmp";
         std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-        if (out) write_layout(out,k,best);
-        out.close();
+        if (out) write_profiled_layout(out,k,best,write);
+        close_layout(out,write);
         std::error_code error;
         if (out) {
             std::filesystem::rename(temp,first_proposal,error);
-            if (!error) return;
+            if (!error) {
+                if (write) write->success = true;
+                return;
+            }
         }
         std::filesystem::remove(temp,error);
     }
 
+    void write_stdout(int k, const Layout& layout) {
+        auto* write = profile ? &profile->final_stdout : nullptr;
+        auto timer = begin_write(write,start,k,layout);
+        write_profiled_layout(std::cout,k,layout,write);
+        if (write) {
+            PhaseTimer flush(&write->flush_or_close);
+            std::cout.flush();
+            write->success = bool(std::cout);
+        }
+    }
+
 public:
     std::atomic<int> kits{0};
-    Incumbent(const Problem& p, Time start, Time end, std::string checkpoint, std::string first_proposal)
-        : p(p), start(start), end(end), checkpoint(std::move(checkpoint)), first_proposal(std::move(first_proposal)) {}
+    Incumbent(const Problem& p, Time start, Time end, std::string checkpoint, std::string first_proposal,
+              TeamProfile* profile)
+        : p(p), start(start), end(end), checkpoint(std::move(checkpoint)),
+          first_proposal(std::move(first_proposal)), profile(profile) {}
 
     void report_workers(std::size_t count) {
         std::lock_guard lock(mutex);
@@ -935,13 +1056,15 @@ public:
         kits = k;
     }
 
-    void offer(int k, const Layout& layout) {
+    void offer(int k, const Layout& layout, WorkerProfile* worker_profile) {
+        PhaseTimer timer(worker_profile ? &worker_profile->offer : nullptr);
         if (k <= seed_kits || k < kits || !strict_check_all(p,layout,k,end)) return;
         double span = 0;
         for (const Placement& pose : layout) span = std::max(span,pose.box().right);
         std::lock_guard lock(mutex);
         if (Clock::now() >= end || k <= seed_kits || k < kits || (k == kits && span >= best_span)) return;
         if (k > kits) {
+            if (profile) ++profile->quota_increases;
             if (kits > seed_kits) {
                 previous_k = kits;
                 previous = std::move(best);
@@ -952,6 +1075,12 @@ public:
         best = layout;
         best_span = span;
         kits = k;
+        if (profile) {
+            const auto elapsed = Clock::now()-start;
+            if (++profile->retained_updates == 1) profile->first_update = elapsed;
+            profile->last_update = elapsed;
+            profile->max_poses = std::max(profile->max_poses,layout.size());
+        }
         save_first(k);
     }
 
@@ -962,22 +1091,30 @@ public:
 
     void emit() {
         if (kits <= seed_kits) {
-            write_layout(std::cout, 0, {});
+            write_stdout(0,{});
             return;
         }
-        write_layout(std::cout,kits,best);
+        write_stdout(kits,best);
         if (!checkpoint.empty() && previous_k > seed_kits) {
+            auto* write = profile ? &profile->previous : nullptr;
+            auto timer = begin_write(write,start,previous_k,previous);
             std::ofstream fallback(checkpoint);
-            write_layout(fallback,previous_k,previous);
+            write_profiled_layout(fallback,previous_k,previous,write);
+            if (write) {
+                close_layout(fallback,write);
+                write->success = bool(fallback);
+            }
         }
     }
 };
 
 void tile(const Problem& p, int block_k, const std::vector<int>& types,
-          int mode, Time end, Incumbent& incumbent) {
+          int mode, Time end, Incumbent& incumbent, WorkerProfile* profile) {
+    PhaseTimer timer(profile ? &profile->tile : nullptr);
+    auto* compact = profile ? &profile->compact : nullptr;
     Builder block(p,p.length,end,mode);
     if (!add_kits(block,p,types,block_k,mode)) return;
-    block.compact();
+    block.compact(compact);
     double period = block.span-wall+gap;
     double length = p.length-2*wall+gap;
     int copies = std::min(int(length/period),p.upper/block_k);
@@ -992,27 +1129,29 @@ void tile(const Problem& p, int block_k, const std::vector<int>& types,
         if (Clock::now() >= end) return;
     }
     int k = copies*block_k;
-    sheet.compact();
-    incumbent.offer(k,sheet.layout);
+    sheet.compact(compact);
+    incumbent.offer(k,sheet.layout,profile);
     while (k < p.upper && add_kits(sheet,p,types,1,mode)) {
-        sheet.compact();
-        incumbent.offer(++k,sheet.layout);
+        sheet.compact(compact);
+        incumbent.offer(++k,sheet.layout,profile);
     }
 }
 
 void interleave(const Problem& p, const std::vector<int>& types, int mode,
-                Time end, Incumbent& incumbent) {
+                Time end, Incumbent& incumbent, WorkerProfile* profile) {
+    PhaseTimer timer(profile ? &profile->interleave : nullptr);
+    auto* compact = profile ? &profile->compact : nullptr;
     int target = std::min(p.upper,std::max(2,incumbent.kits.load()+1));
     // Batched types interleave kits; a progressive kit pass retains a
     // checkpoint when a target fails partway through.
     for (int attempt = 0; attempt < 3 && Clock::now() < end; ++attempt) {
         Builder builder(p,p.length,end,mode);
         if (add_kits(builder,p,types,target,mode)) {
-            builder.compact();
-            incumbent.offer(target,builder.layout);
+            builder.compact(compact);
+            incumbent.offer(target,builder.layout,profile);
             while (target < p.upper && add_kits(builder,p,types,1,mode)) {
-                builder.compact();
-                incumbent.offer(++target,builder.layout);
+                builder.compact(compact);
+                incumbent.offer(++target,builder.layout,profile);
             }
             return;
         }
@@ -1710,7 +1849,8 @@ public:
         }
     }
 
-    void compress(double target) {
+    void compress(double target, Phase* profile) {
+        PhaseTimer timer(profile);
         double ratio = target/length;
         length = target;
         for (int i = 0; i < int(layout.size()); ++i) {
@@ -1723,7 +1863,11 @@ public:
     }
 };
 
-void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incumbent, SearchOptions options) {
+void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incumbent, SearchOptions options,
+              WorkerProfile* profile) {
+    PhaseTimer timer(profile ? &profile->optimize : nullptr);
+    auto* compact = profile ? &profile->compact : nullptr;
+    auto* compress = profile ? &profile->strip_compress : nullptr;
     for (int restart = 0; Clock::now() < end; ++restart) {
         auto [base,source] = incumbent.snapshot();
         int k = base+1;
@@ -1734,6 +1878,7 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
         // Try compressing a complete, slightly oversize strip on alternate
         // restarts. Other restarts insert the missing kit into the incumbent.
         if (mode % 3 == 1 && k < 100) {
+            PhaseTimer strip_timer(profile ? &profile->strip_build : nullptr);
             double strip_length = p.length*(1.05+0.05*(mode%4));
             auto strip_end = std::min(end,Clock::now()+std::chrono::milliseconds(350));
             Builder strip(p,strip_length,strip_end,mode);
@@ -1744,8 +1889,9 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
         }
         if (incumbent.kits >= k) continue;
         if (source.size() < std::size_t(k*p.kit_size))
-            compact_layout(p,source,std::min(end,Clock::now()+std::chrono::milliseconds(90)));
+            compact_layout(p,source,std::min(end,Clock::now()+std::chrono::milliseconds(90)),compact);
         if (incumbent.kits >= k) continue;
+        PhaseTimer setup(profile ? &profile->repair_setup : nullptr);
         Repair repair(p,p.length*width_factor,rng,std::move(source),options);
         if (repair.layout.size() < std::size_t(k*p.kit_size)) {
             for (int type : types) {
@@ -1758,12 +1904,14 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
             }
             repair.rebuild_area_order();
         }
+        setup.finish();
         double effective_length = p.length*width_factor;
         int stagnant = 0;
         const int max_sweeps = options.move == MoveMode::Fits ? 1400 : 900;
         Layout best_near_layout;
         double best_near_energy = std::numeric_limits<double>::infinity();
         int kicks_used = 0;
+        PhaseTimer sweeps(profile ? &profile->repair_sweeps : nullptr);
         for (int sweep = 0; sweep < max_sweeps && stagnant < 22 && Clock::now() < end && incumbent.kits < k; ++sweep) {
             std::vector<int> conflicts;
             double unweighted_energy = 0.0;
@@ -1778,12 +1926,12 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
             if (conflicts.empty()) {
                 if (effective_length <= p.length) {
                     compact_layout(p,repair.layout,std::min(end-std::chrono::milliseconds(15),
-                                                             Clock::now()+std::chrono::milliseconds(90)));
-                    incumbent.offer(k,repair.layout);
+                                                             Clock::now()+std::chrono::milliseconds(90)),compact);
+                    incumbent.offer(k,repair.layout,profile);
                     break;
                 }
                 effective_length = std::max(p.length, effective_length*0.992);
-                repair.compress(effective_length);
+                repair.compress(effective_length,compress);
                 best_near_energy = std::numeric_limits<double>::infinity();
                 best_near_layout.clear();
                 continue;
@@ -1824,9 +1972,9 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
             if (sweep%24 == 23) {
                 effective_length = std::max(p.length,effective_length*0.994);
                 if (effective_length == p.length) {
-                    repair.compress(effective_length/0.998);
+                    repair.compress(effective_length/0.998,compress);
                 }
-                repair.compress(effective_length);
+                repair.compress(effective_length,compress);
                 best_near_energy = std::numeric_limits<double>::infinity();
                 best_near_layout.clear();
             }
@@ -1834,17 +1982,95 @@ void optimize(const Problem& p, int worker, Rng& rng, Time end, Incumbent& incum
     }
 }
 
+auto elapsed_us(Clock::duration duration) {
+    return std::chrono::duration_cast<std::chrono::microseconds>(duration).count();
+}
+
+void append_phase(std::ostream& out, const char* name, const Phase& phase) {
+    out << '"' << name << "\":{\"calls\":" << phase.calls << ",\"elapsed_us\":" << elapsed_us(phase.elapsed) << '}';
+}
+
+void append_write(std::ostream& out, const WriteProfile& write) {
+    if (!write.total.calls) {
+        out << "null";
+        return;
+    }
+    out << "{\"n\":" << write.n << ",\"poses\":" << write.poses << ",\"bytes\":" << write.bytes
+        << ",\"started_us\":" << elapsed_us(write.started_after) << ",\"total_us\":" << elapsed_us(write.total.elapsed)
+        << ",\"serialization_us\":" << elapsed_us(write.serialization.elapsed)
+        << ",\"flush_or_close_us\":" << elapsed_us(write.flush_or_close.elapsed)
+        << ",\"success\":" << (write.success ? "true" : "false") << '}';
+}
+
+void emit_phase_profile(const TeamProfile& profile, std::size_t input_bytes, double search_seconds,
+                        Clock::duration wall_through_output) {
+    const auto budget = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::duration<double>(search_seconds));
+    std::ostringstream out;
+    out << "{\"event\":\"team_phase_profile\",\"schema_version\":1,\"clock\":\"steady_clock\""
+        << ",\"search_budget_us\":" << budget.count()
+        << ",\"wall_through_output_us\":" << elapsed_us(wall_through_output)
+        << ",\"input_bytes\":" << input_bytes << ",\"phases\":{";
+    append_phase(out,"input_read",profile.input_read);
+    constexpr struct {
+        const char* name;
+        Phase TeamProfile::*phase;
+    } main_phases[] = {
+        {"problem_setup", &TeamProfile::problem_setup}, {"seed_import", &TeamProfile::seed_import},
+        {"motif_preparation", &TeamProfile::motif_preparation}, {"search_wall", &TeamProfile::search},
+    };
+    for (const auto& [name, phase] : main_phases) {
+        out << ',';
+        append_phase(out,name,profile.*phase);
+    }
+    // Workers own their counters exclusively, and have all joined by here.
+    constexpr struct {
+        const char* name;
+        Phase WorkerProfile::*phase;
+    } worker_phases[] = {
+        {"tile", &WorkerProfile::tile}, {"interleave", &WorkerProfile::interleave}, {"compact", &WorkerProfile::compact},
+        {"optimize", &WorkerProfile::optimize}, {"strip_build", &WorkerProfile::strip_build},
+        {"repair_setup", &WorkerProfile::repair_setup}, {"repair_sweeps", &WorkerProfile::repair_sweeps},
+        {"strip_compress", &WorkerProfile::strip_compress}, {"offer", &WorkerProfile::offer},
+    };
+    for (const auto& [name, phase] : worker_phases) {
+        Phase total;
+        for (const auto& worker : profile.workers) {
+            total.elapsed += (worker.*phase).elapsed;
+            total.calls += (worker.*phase).calls;
+        }
+        out << ',';
+        append_phase(out,name,total);
+    }
+    out << "},\"native_proposals\":{\"retained_updates\":" << profile.retained_updates
+        << ",\"quota_increases\":" << profile.quota_increases << ",\"max_poses\":" << profile.max_poses
+        << ",\"first_update_us\":";
+    if (profile.retained_updates) out << elapsed_us(profile.first_update);
+    else out << "null";
+    out << ",\"last_update_us\":";
+    if (profile.retained_updates) out << elapsed_us(profile.last_update);
+    else out << "null";
+    out << "},\"writes\":{\"first\":";
+    append_write(out,profile.first);
+    out << ",\"previous\":";
+    append_write(out,profile.previous);
+    out << ",\"final_stdout\":";
+    append_write(out,profile.final_stdout);
+    out << "}}\n";
+    std::cerr << out.str();
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     try {
         if (argc < 2 || argc%2 != 0)
-            throw std::runtime_error("usage: v064_sota_solver input.json --seconds N --seed N [--threads N] [--max-k N] [--gls-mode legacy|metr|sparrow] [--swap-mode random|smart] [--move-mode legacy|fits] [--seed-layout PATH] [--first-proposal PATH] [--admission-headroom on|off]");
+            throw std::runtime_error("usage: v064_sota_solver input.json --seconds N --seed N [--threads N] [--max-k N] [--gls-mode legacy|metr|sparrow] [--swap-mode random|smart] [--move-mode legacy|fits] [--seed-layout PATH] [--first-proposal PATH] [--admission-headroom on|off] [--profile-phases on|off]");
         double seconds = 3;
         std::uint64_t seed = 0;
         int threads = std::clamp(int(std::thread::hardware_concurrency()),1,8), max_k = pose_limit;
         std::string checkpoint, seed_layout_path, first_proposal;
         bool reserve_admission = true;
+        bool profile_phases = false;
         SearchOptions options{};
         for (int i = 2; i < argc; i += 2) {
             std::string flag = argv[i];
@@ -1859,6 +2085,10 @@ int main(int argc, char** argv) {
                 const std::string val = argv[i+1];
                 if (val != "on" && val != "off") throw std::runtime_error("invalid --admission-headroom: " + val);
                 reserve_admission = val == "on";
+            } else if (flag == "--profile-phases") {
+                const std::string val = argv[i+1];
+                if (val != "on" && val != "off") throw std::runtime_error("invalid --profile-phases: " + val);
+                profile_phases = val == "on";
             }
             else if (flag == "--gls-mode") {
                 std::string val = argv[i+1];
@@ -1881,10 +2111,13 @@ int main(int argc, char** argv) {
         if (!(seconds > 0) || !std::isfinite(seconds) || seconds > 86400 ||
             threads < 1 || threads > 64 || max_k < 1)
             throw std::runtime_error("invalid time, threads or quota");
+        TeamProfile measurements;
+        TeamProfile* profile = profile_phases ? &measurements : nullptr;
         const auto start = Clock::now();
         auto from_start = [&](double time) {
             return start+std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(time));
         };
+        PhaseTimer read(profile ? &profile->input_read : nullptr,start);
         std::ifstream file(argv[1],std::ios::binary);
         if (!file) throw std::runtime_error("cannot open input");
         std::string input(1<<20,'\0');
@@ -1892,15 +2125,19 @@ int main(int argc, char** argv) {
         input.resize(file.gcount());
         if (file.peek() != std::ifstream::traits_type::eof())
             throw std::runtime_error("input exceeds byte limit");
+        read.finish();
+        PhaseTimer setup(profile ? &profile->problem_setup : nullptr);
         Problem p = read_problem(Parser(input).parse());
         p.upper = std::min(p.upper,max_k);
         const double search_seconds = reserve_admission && !checkpoint.empty()
             ? seconds-admission_headroom(p,seconds) : seconds;
         const auto end = from_start(search_seconds);
-        Incumbent incumbent(p,start,end,checkpoint,first_proposal);
+        Incumbent incumbent(p,start,end,checkpoint,first_proposal,profile);
+        setup.finish();
         std::cerr << "{\"event\":\"team_search\",\"search_seconds\":" << search_seconds << "}\n";
         bool seeded = false;
         if (!seed_layout_path.empty()) {
+            PhaseTimer load_seed(profile ? &profile->seed_import : nullptr);
             int seed_k = 0;
             Layout seed_layout = read_seed_layout(p, seed_layout_path, seed_k);
             if (seed_k > 0) {
@@ -1909,26 +2146,32 @@ int main(int argc, char** argv) {
                 std::cerr << "{\"event\":\"team_seed_loaded\",\"n\":" << seed_k << "}\n";
             }
         }
+        PhaseTimer search(profile ? &profile->search : nullptr);
         if (p.upper > 0 && incumbent.kits < p.upper && Clock::now() < end) {
             std::vector<std::jthread> workers;
+            if (profile) profile->workers.resize(threads);
             if (seeded) {
                 for (int worker = 0; worker < threads; ++worker) {
                     workers.emplace_back([&,worker] {
                         Rng rng(seed+0x9e3779b97f4a7c15ULL*worker);
-                        optimize(p,worker,rng,end,incumbent,options);
+                        auto* phases = profile ? &profile->workers[worker] : nullptr;
+                        optimize(p,worker,rng,end,incumbent,options,phases);
                     });
                 }
             } else {
                 const Time initial_end = options.move == MoveMode::Fits
                     ? from_start(std::min(0.6, seconds * 0.08))
                     : from_start(std::min(0.95, seconds * 0.15));
+                PhaseTimer motif(profile ? &profile->motif_preparation : nullptr);
                 prepare_motifs(p,std::min(initial_end,Clock::now()+std::chrono::milliseconds(35)));
+                motif.finish();
                 for (int worker = 0; worker < threads; ++worker) {
                     workers.emplace_back([&,worker] {
                         Rng rng(seed+0x9e3779b97f4a7c15ULL*worker);
+                        auto* phases = profile ? &profile->workers[worker] : nullptr;
                         auto types = order(p,worker,rng);
-                        tile(p,1+worker%2,types,worker,initial_end,incumbent);
-                        if (incumbent.kits < p.upper) interleave(p,types,worker,initial_end,incumbent);
+                        tile(p,1+worker%2,types,worker,initial_end,incumbent,phases);
+                        if (incumbent.kits < p.upper) interleave(p,types,worker,initial_end,incumbent,phases);
                         if (incumbent.kits < p.upper) {
                             // Keep one lane on clean constructions while other
                             // workers attempt repairs of the shared incumbent.
@@ -1941,22 +2184,24 @@ int main(int argc, char** argv) {
                                     const int before_kits = incumbent.kits.load();
                                     auto alternate = order(p,mode,rng);
                                     Time slice = std::min(construction_end,Clock::now()+std::chrono::milliseconds(275));
-                                    if (mode % 3 == 0) interleave(p,alternate,mode,slice,incumbent);
-                                    else tile(p,1+mode%2,alternate,mode,slice,incumbent);
+                                    if (mode % 3 == 0) interleave(p,alternate,mode,slice,incumbent,phases);
+                                    else tile(p,1+mode%2,alternate,mode,slice,incumbent,phases);
                                     if (options.move == MoveMode::Fits) {
                                         if (incumbent.kits.load() > before_kits) stagnant_modes = 0;
                                         else if (++stagnant_modes >= 3) break;
                                     }
                                 }
                             }
-                            optimize(p,worker,rng,end,incumbent,options);
+                            optimize(p,worker,rng,end,incumbent,options,phases);
                         }
                     });
                 }
             }
             incumbent.report_workers(workers.size());
         } else incumbent.report_workers(0);
+        search.finish();
         incumbent.emit();
+        if (profile) emit_phase_profile(*profile,input.size(),search_seconds,Clock::now()-start);
         return 0;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

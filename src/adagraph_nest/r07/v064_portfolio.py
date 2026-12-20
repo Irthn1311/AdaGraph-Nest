@@ -55,14 +55,26 @@ class Engines:
         )
         self.problem = self.direct.problem
         self.upper = self.direct.upper
+        uses_shared_menu = args.shared_menu or args.profile in ("P2", "P3", "P4", "P5")
+        blocked = len(cardinal_blocked_types(self.problem)) if uses_shared_menu else 0
+        self.shape = geometry_features(self.problem, cardinal_blocked_types=blocked)
         self.verifier = HybridFitAdmission(
             self.direct.input_path, self.problem, upper=self.upper, native_library=args.native_library,
+            native_library_sha256=self.direct.library_digest,
             job_memory_limit_bytes=args.memory_limit_bytes, profile_phases=args.profile_admission,
         )
         self.angles = None
         self.warm = None
         self.team = None
         self.nest = None
+
+    def admission_floor(self, action, *, conditioned=False):
+        # Free-target engines can return their first large layout in one action.
+        # Use the certified upper for that size estimate, including at n=0.
+        estimated_k = self.upper if action.operator in ("team", "nestcore") and not conditioned else action.target_k
+        vertices = estimated_k * self.shape.vertex_count
+        placements = estimated_k * self.shape.kit_pieces
+        return min(12.0, 0.85 + placements / 650 + vertices / 16000)
 
     def _packing(self, action, seed, lease, folder):
         target = action.target_k
@@ -225,35 +237,43 @@ class Engines:
         return self._nestcore(action, seed, lease, folder, conditioned=conditioned)
 
 
-def menu_for(args, schedule, incumbent, remaining, team_actions, initial_remaining):
+def menu_for(engines, planner, schedule, incumbent, remaining, team_actions, initial_remaining):
+    args = engines.args
     if args.profile == "P2":
         for fraction_left in (2 / 3, 1 / 3):
             time_to_boundary = remaining - initial_remaining * fraction_left
             if time_to_boundary >= 5.0:
                 remaining = time_to_boundary
                 break
-    guarded = args.profile in ("P3", "P4", "P5")
+    guarded = args.shared_menu or args.profile in ("P3", "P4", "P5")
     alternatives_budget = max(0.0, remaining - args.late_guard_seconds) if guarded else remaining
     direct = Action("direct", schedule.target, min(remaining, schedule.allowance()))
+    minimum = planner.minimum_action_seconds(admission_floor_seconds=engines.admission_floor(direct))
+    direct = Action(direct.operator, direct.target_k, min(remaining, max(direct.slice_seconds, minimum + 0.15)))
     options = [direct]
     target = min(schedule.upper, incumbent.n + 1)
     if alternatives_budget >= 6.0 and args.team_backend is not None:
         if args.profile == "P1":
             span = min(remaining, 8.5) if team_actions == 0 and remaining >= 18 else remaining
+            team = Action("team", target, span)
+            minimum = planner.minimum_action_seconds(admission_floor_seconds=engines.admission_floor(team))
+            span = min(remaining, max(span, minimum + 0.5))
         else:
             span = min(alternatives_budget, max(12.0, 0.40 * args.seconds))
         options.append(Action("team", target, span))
-        if incumbent.n and args.profile in ("P2", "P3", "P4", "P5"):
+        if incumbent.n and (args.shared_menu or args.profile in ("P2", "P3", "P4", "P5")):
             options.append(Action("team", target, min(alternatives_budget, 24.0), "full"))
     if alternatives_budget >= 6.0 and args.nestcore_backend is not None:
         options.append(Action("nestcore", target, min(alternatives_budget, max(10.0, 0.28 * args.seconds))))
-    if alternatives_budget >= 5.0 and incumbent.n:
+    if alternatives_budget >= 5.0 and (incumbent.n or engines.shape.cardinal_blocked_types):
         span = min(alternatives_budget, max(8.0, schedule.allowance()))
-        options.append(Action("widen", target, span))
+        options.append(Action("widen", target if incumbent.n else schedule.target, span))
+    if alternatives_budget >= 5.0 and incumbent.n:
         if args.warm_backend is not None:
             options.extend(Action("warm", target, span, mode) for mode in WARM)
         options.extend(Action(name, target, min(alternatives_budget, 10.0), "full") for name in ("repair", "geometry"))
-    return tuple(options)
+    return tuple(action for index, action in enumerate(options) if index == 0 or action.slice_seconds >=
+                 planner.minimum_action_seconds(admission_floor_seconds=engines.admission_floor(action)) + 0.05)
 
 
 def _checkpoint(root, incumbent, result, folder):
@@ -269,7 +289,8 @@ def _checkpoint(root, incumbent, result, folder):
 
 
 def execute(engines, planner, action, incumbent, ident, seed, started, *, conditioned=False):
-    lease = planner.next_action(action.slice_seconds)
+    admission_floor = engines.admission_floor(action, conditioned=conditioned)
+    lease = planner.next_action(action.slice_seconds, admission_floor_seconds=admission_floor)
     if lease is None:
         return incumbent, True, "insufficient_action_budget", 0.0, None
     folder = engines.root / f"a5-action-{ident:04d}"
@@ -277,6 +298,7 @@ def execute(engines, planner, action, incumbent, ident, seed, started, *, condit
     _event("dispatch", engine=ENGINE, action_id=ident, operator=action.operator, source_mode=action.source_mode,
            target_k=action.target_k, n=incumbent.n, seed=seed, at=lease.started_at,
            target_mode="minimum_gain" if action.operator in ("team", "nestcore") and not conditioned else "exact",
+           size_based_admission_floor_seconds=admission_floor,
            allocation_seconds=lease.action_deadline - lease.started_at, lease=asdict(lease),
            elapsed_seconds=lease.started_at - started, stagnation_seconds=lease.started_at - incumbent.verified_at)
     proposal = engines.dispatch(action, incumbent, seed, lease, folder, conditioned=conditioned)
@@ -346,8 +368,6 @@ def scan(engines, planner, started):
     if args.operator is not None:
         return _conditioned(engines, planner, started, incumbent)
     schedule = _Schedule(engines.upper, min(2, engines.upper), variant="auto", growth="bound", first_kernel="auto")
-    blocked = len(cardinal_blocked_types(engines.problem)) if args.profile == "P4" else 0
-    shape = geometry_features(engines.problem, cardinal_blocked_types=blocked)
     policy = Policy(args.profile, args.seed, config=PolicyConfig(miss_trigger=args.miss_trigger,
                                                                  stagnation_seconds=args.stagnation_seconds,
                                                                  late_guard_seconds=args.late_guard_seconds))
@@ -359,14 +379,15 @@ def scan(engines, planner, started):
             break
         if initial_remaining is None:
             initial_remaining = remaining
-        options = menu_for(args, schedule, incumbent, remaining, team_actions, initial_remaining)
-        decision = policy.choose(options, Context(incumbent.n, engines.upper, remaining, shape))
+        options = menu_for(engines, planner, schedule, incumbent, remaining, team_actions, initial_remaining)
+        decision = policy.choose(options, Context(incumbent.n, engines.upper, remaining, engines.shape))
         ident += 1
         _event("policy_decision", action_id=ident, decision=decision.as_dict(), at=monotonic())
         current, clean, outcome, elapsed, time_to_gain = execute(
             engines, planner, decision.action, incumbent, ident, args.seed + ident - 1, started)
         if outcome == "insufficient_action_budget" and elapsed == 0:
             policy.abandon(decision)
+            _event("dispatch_stopped", reason=outcome, action_id=ident, seconds_remaining=remaining, at=monotonic())
             break
         gain = current.n - incumbent.n
         team_actions += decision.action.operator == "team"
@@ -401,6 +422,7 @@ def main(argv=None):
     parser.add_argument("--memory-limit-bytes", type=int, default=768 << 20)
     parser.add_argument("--team-threads", type=int, choices=range(1, 65), default=1, metavar="1..64")
     parser.add_argument("--profile", choices=PROFILES, default="P0")
+    parser.add_argument("--shared-menu", action="store_true", help="offer the portfolio menu to the static control")
     parser.add_argument("--profile-admission", action="store_true")
     parser.add_argument("--miss-trigger", type=int, default=2)
     parser.add_argument("--stagnation-seconds", type=float, default=16.0)

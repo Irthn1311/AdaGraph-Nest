@@ -93,15 +93,18 @@ def _portfolio(args, release, name, cases):
     artifacts = [str(release)]
     _attach(argv, artifacts, "--native-library", args.verifier_library, "--verifier-library")
     probe = PROBES.get(name)
-    team = profile in ("P1", "P2", "P3", "P4", "P5") or probe in ("team-cold", "team-warm")
-    warm = profile in ("P2", "P3", "P4", "P5") or (probe is not None and probe.startswith("warm-"))
+    shared_menu = name == "direct-reliable" and args.phase in ("D2", "D3", "D4")
+    team = shared_menu or profile in ("P1", "P2", "P3", "P4", "P5") or probe in ("team-cold", "team-warm")
+    warm = shared_menu or profile in ("P2", "P3", "P4", "P5") or (probe is not None and probe.startswith("warm-"))
     if team:
         _attach(argv, artifacts, "--team-backend", args.team_binary, "--team-binary")
     if warm:
         _attach(argv, artifacts, "--warm-backend", args.warm_binary, "--warm-binary")
-    if profile in ("P2", "P3", "P4", "P5") and args.nestcore_binary is not None:
+    if (shared_menu or profile in ("P2", "P3", "P4", "P5")) and args.nestcore_binary is not None:
         _attach(argv, artifacts, "--nestcore-backend", args.nestcore_binary, "--nestcore-binary")
-    if profile in ("P3", "P4", "P5") and args.phase == "D2":
+    if shared_menu:
+        argv.append("--shared-menu")
+    if (shared_menu or profile in ("P3", "P4", "P5")) and args.phase == "D2":
         argv.extend(("--stagnation-seconds", "9", "--late-guard-seconds", "6"))
     if args.profile_admission:
         argv.append("--profile-admission")

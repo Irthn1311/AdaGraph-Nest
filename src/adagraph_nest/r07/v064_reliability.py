@@ -104,19 +104,32 @@ class LeasePlanner:
         """A missing Job drain confirmation stops dispatch for this invocation."""
         return self._cleanup_confirmed
 
-    def next_action(self, slice_seconds: float, *, min_search_seconds: float = 1.0) -> ActionLease | None:
+    def _action_reserves(self, admission_floor_seconds: float) -> tuple[float, float, float]:
+        if not math.isfinite(admission_floor_seconds) or admission_floor_seconds < 0:
+            raise ValueError("admission floor must be finite and nonnegative")
+        return (self._reserve(self._cleanup, self.policy.cleanup_seconds),
+                self._reserve(self._conversion, self.policy.conversion_seconds),
+                self._reserve(self._admission, max(self.policy.admission_seconds, admission_floor_seconds)))
+
+    def minimum_action_seconds(self, *, admission_floor_seconds: float = 0.0) -> float:
+        """All-in minimum for the current reserves and one second of search."""
+        cleanup, conversion, admission = self._action_reserves(admission_floor_seconds)
+        return 1.0 + 2 * cleanup + conversion + admission + self.policy.commit_seconds
+
+    def next_action(self, slice_seconds: float, *, min_search_seconds: float = 1.0,
+                    admission_floor_seconds: float = 0.0) -> ActionLease | None:
         """Allocate an all-in slice, or decline if search plus every reserve cannot fit."""
         if not all(math.isfinite(value) and value > 0 for value in (slice_seconds, min_search_seconds)):
             raise ValueError("action slice and search minimum must be finite and positive")
         if not self.cleanup_confirmed:
             return None
         now = monotonic()
-        cleanup_reserve = self._reserve(self._cleanup, self.policy.cleanup_seconds)
+        cleanup_reserve, conversion_reserve, admission_reserve = self._action_reserves(admission_floor_seconds)
         action_end = min(now + slice_seconds, self.dispatch_deadline)
         cleanup_end = action_end - self.policy.commit_seconds
         token_end = cleanup_end - cleanup_reserve
-        conversion_end = token_end - self._reserve(self._admission, self.policy.admission_seconds)
-        search_cleanup_end = conversion_end - self._reserve(self._conversion, self.policy.conversion_seconds)
+        conversion_end = token_end - admission_reserve
+        search_cleanup_end = conversion_end - conversion_reserve
         search_end = search_cleanup_end - cleanup_reserve
         if search_end < now + max(min_search_seconds, _RUNNER_ENTRY_GUARD_SECONDS):
             return None

@@ -101,6 +101,18 @@ def test_tail_reserve_learns_within_one_invocation(clock):
     assert reliability.LeasePlanner(130).next_action(7.5) == cold
 
 
+def test_large_candidate_reserve_is_applied_to_the_first_lease(clock):
+    planner = reliability.LeasePlanner(130)
+    floor = 4.0
+    minimum = planner.minimum_action_seconds(admission_floor_seconds=floor)
+    assert planner.next_action(minimum - 0.05, admission_floor_seconds=floor) is None
+    lease = planner.next_action(minimum + 0.05, admission_floor_seconds=floor)
+    assert lease.token_cutoff - lease.conversion_cutoff == pytest.approx(floor)
+    planner.observe(admission_seconds=4.8)
+    assert planner.minimum_action_seconds(admission_floor_seconds=floor) > minimum
+    assert planner.next_action(minimum + 0.05, admission_floor_seconds=floor) is None
+
+
 def test_exact_free_target_admission_can_finish_after_token_cutoff(tmp_path, layout, fake_job, clock):
     input_path, problem, incumbent, raw, token = layout
     fake_job(token)

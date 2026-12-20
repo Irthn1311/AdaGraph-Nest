@@ -222,13 +222,15 @@ def _recipe(phase):
     result = _public_recipe(phase)
     for arm, observed in zip(result["arms"], phase.provenance["arms"], strict=True):
         argv = observed["argv"]
-        for key in ("profile", "conditioned-allowance", "stagnation-seconds", "angle-misses", "final-pad-seconds"):
+        for key in ("profile", "conditioned-allowance", "stagnation-seconds", "late-guard-seconds",
+                    "angle-misses", "final-pad-seconds", "team-threads"):
             option = "--" + key
             if option in argv:
                 value = argv[argv.index(option) + 1]
                 require(re.fullmatch(r"P[0-6]" if key == "profile" else r"[0-9]+(?:\.[0-9]+)?", value),
                         "unsafe public portfolio option")
                 arm["options"][key] = value
+        arm["shared_menu"] = "--shared-menu" in argv
     require(_label(result["profile"]) is not None, "unsafe public runtime profile")
     return result
 

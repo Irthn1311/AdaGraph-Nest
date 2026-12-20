@@ -20,6 +20,10 @@ Tài liệu này tóm tắt kết quả sau khi nâng cấp `sota_solver.cpp` (G
 | Phiên bản | Hợp lệ | Tổng số bộ | Chênh so với bản cũ | Vải dư (`m²`) | Tiết kiệm vải | Thắng / Hòa / Thua vs cũ |
 |---|---:|---:|---:|---:|---:|---:|
 | **KỶ LỤC MỚI — `fast_ps_runner` (`direct-mult` + `agn_v062_verifier.dll`)** *(Hướng 1, gọn nhẹ)* | **20/20** | **371** *(+`continuous` ở `232`: **372**)* | **+24 bộ** *(+2..+3 vs HF)* | **`38.48`** *(37.88)* | **-8.69 m² (-18.42%)** | **2/18/0** *(3/17/0)* vs `HF` |
+
+> **Đối chiếu trực tiếp với bản tốt nhất trên GitHub (`origin/main @ 259af99`, `v0.6.4` — KHÔNG pull code):**
+> - `V064 D2` (`24` đề, `30s`, `seed=406421`): **`505` vs `500` bộ** (`45.52` vs `47.22 m²`, **`5/19/0` thắng tuyệt đối**)
+> - `V064 D3` (`32` đề, `120s`, `seed=406431`): **`604` vs `604` bộ** (`60.38` vs `60.25 m²`, **`1/30/1` hòa ngang ngửa**, thắng `set_000098: 29→30`, thua `set_000205: 20→19`)
 | **Bản cũ (`v0.6.3 base`)** | 20/20 | 347 | — | `47.17` | — | — |
 | **Bản v4: `sparrow + random + fast` (`legacy` move)** *(Tốt nhất & mặc định hiện tại)* | **20/20** | **351** | **+4 bộ** | **`45.80`** | **-1.37 m² (-2.91%)** | **4 thắng / 16 hòa / 0 thua** |
 | Bản v6 (opt-in): `sparrow + random + slide` *(Trượt hốc lõm)* | 20/20 | 350 | +3 bộ | `46.14` | -1.03 m² (-2.18%) | 4 thắng / 15 hòa / 1 thua |

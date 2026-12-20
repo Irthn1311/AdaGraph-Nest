@@ -535,3 +535,30 @@
 | `set_000855.json` | 9 (`2.4299 m²`) | **10 (`1.6999 m²`)** | **+1 bộ (`-0.7300 m²`)** |
 
 - **Lưu ý minh bạch provenance:** `origin/main @ 259af99` chạy `PackingSolver 43062ab1` (`1d587164...`) trên máy chuẩn của team, còn `fast_ps_runner` chạy bản release `dec08974` (`0CAA7E5D...`) + `agn_v062_verifier.dll` + `--local-search-weighting-scheme multiplicative` trên máy hiện tại. Chưa chạy lại pha `d3-integrated` (`32` đề × `120s` × 2 seed `406431/406433`).
+
+---
+
+## Mốc 18 — 2026-12-20 · Đối chứng trực tiếp `fast_ps_runner (direct-mult)` với `origin/main @ 259af99` trên **32 đề `D3` (`120.0s`, `seed = 406431`)**
+
+- **Nguồn đối chiếu (read-only qua `git show`):** `origin/main` @ **`259af99`** (`experiments/V064/A5/EXPERIMENT_LEDGER/d3-results.csv`, seed `406431`).
+- **Điều kiện cố định:** đúng **`32` đề `D3`**, **`120.0s/đề`**, **`seed = 406431`**, **`workers = 3`**, **`32/32 VALID`** qua `verify_hybrid` (`agn_v062_verifier.dll`).
+- **Dữ liệu (ngoài Git):** `$env:TEMP\agn-khoa-build\v064_d3_406431_fast_ps.json`.
+
+| Phiên bản | Valid | Tổng bộ (`32` đề) | Tổng WA (`m²`) | W / T / L vs `origin/main HF` | W / T / L vs `team v064` |
+|---|---:|---:|---:|---:|---:|
+| `origin/main: team-improved (Khoa v4)` | 32/32 | 578 | `70.507430` | — | — |
+| `origin/main: parent-hybrid-fit (43062ab1)` | 32/32 | **604** | **`60.253315`** | — | — |
+| **`ours: fast_ps_runner (direct-mult, dec08974)`** | **32/32** | **604 (+0)** | **`60.376651` (+0.12)** | **1 / 30 / 1** | **22 / 10 / 0** |
+
+### 2 đề duy nhất chênh lệch *(30/32 đề hòa tuyệt đối)*
+
+| Input | `origin/main HF` | `fast_ps_runner (direct-mult)` | Chênh lệch |
+|---|---:|---:|---|
+| `set_000098.json` | 29 (`1.8251 m²`) | **30 (`1.5776 m²`)** | **+1 bộ (`-0.2474 m²`)** |
+| `set_000205.json` | **20 (`1.5850 m²`)** | 19 (`1.9557 m²`) | -1 bộ (`+0.3707 m²`) |
+
+- **Tổng kết xuyên suốt cả 3 bộ đo chính thức vs bản tốt nhất GitHub (`origin/main @ 259af99`):**
+  - `C2` (`20` đề, `30s`, `seed=306321`): **`371` vs `369`** (`+2` bộ, `-0.66 m²`, **`2/18/0`**)
+  - `V064 D2` (`24` đề, `30s`, `seed=406421`): **`505` vs `500`** (`+5` bộ, `-1.70 m²`, **`5/19/0`**)
+  - `V064 D3` (`32` đề, `120s`, `seed=406431`): **`604` vs `604`** (`+0` bộ, `+0.12 m²`, **`1/30/1`**; riêng `set_000205` đã từng đạt `20` bộ ở `C2` `30s` nên còn dư địa lên `605` khi dùng `--portfolio` / thêm seed diversity).
+  - **Còn chưa chạy:** `V064 D3` seed thứ hai `406433`.

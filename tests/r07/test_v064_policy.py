@@ -298,7 +298,7 @@ def test_geometry_and_decision_evidence_do_not_include_input_names_or_hashes():
         return json.dumps(decision.as_dict(), allow_nan=False)
 
     assert trace(alpha) == trace(beta)
-    for forbidden in ("left-a", "right-a", alpha.digest, beta.digest):
+    for forbidden in ("left-a", "right-a", alpha.problem_digest, beta.problem_digest):
         assert forbidden not in trace(alpha)
     with pytest.raises(ValueError, match="operator"):
         Action("set_000326.json", 1, 7)

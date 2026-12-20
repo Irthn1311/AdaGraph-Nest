@@ -509,3 +509,29 @@
 - **Hệ quả quan trọng:**
   - `set_000232.json = 12` bộ **phá kỷ lục của cả `Parent hybrid-fit` (`11` bộ)**, nâng tổng hợp nhất `cardinal + continuous` trên `C2` lên **`372` bộ / `37.88 m²` (`3/17/0` vs `histHF`)**.
   - Vì `continuous` chậm hơn trên đề nhiều bộ (`set_000326`: `acts=5` vs `9`), chiến lược tối ưu nhất khi được phép dùng đa luồng là **portfolio song song: 1 luồng `cardinal + direct-mult` + 1 luồng `continuous + direct-mult`**, chọn ứng viên hợp lệ tốt nhất trước deadline.
+
+---
+
+## Mốc 17 — 2026-12-20 · Đối chứng trực tiếp `fast_ps_runner (direct-mult)` với commit tốt nhất trên GitHub (`origin/main @ 259af99`, `ADA-DO-04 / v0.6.4`) — **KHÔNG pull code**
+
+- **Nguồn đối chiếu (read-only qua `git show`):** `origin/main` (= `origin/research/v064-adaptive-portfolio`) @ **`259af99`** (`experiments/V064/A5/EXPERIMENT_LEDGER/results.csv`, pha `d2-components`).
+- **Điều kiện cố định:** đúng **`24` đề `d2-components`**, cùng ngân sách **`30.0s/đề`**, cùng **`seed = 406421`**, `24/24 VALID` qua `verify_hybrid` (`agn_v062_verifier.dll`), `workers = 2`.
+- **Dữ liệu (ngoài Git):** `$env:TEMP\agn-khoa-build\v064_d2_fast_ps.json`.
+
+| Phiên bản | Valid | Tổng bộ (`24` đề) | Tổng WA (`m²`) | W / T / L vs `origin/main HF` | W / T / L vs `origin/main team` |
+|---|---:|---:|---:|---:|---:|
+| `origin/main: team-improved (Khoa v4)` | 24/24 | 477 | `54.549561` | — | — |
+| `origin/main: parent-hybrid-fit (43062ab1)` | 24/24 | 500 | `47.221610` | — | — |
+| **`ours: fast_ps_runner (direct-mult, dec08974)`** | **24/24** | **505 (+5)** | **`45.522145` (-1.70)** | **5 / 19 / 0** | **19 / 5 / 0** |
+
+### 5 đề thắng trực tiếp `parent-hybrid-fit` của `origin/main @ 259af99` *(19 đề còn lại hòa tuyệt đối, 0 thua)*
+
+| Input | `origin/main HF` | `fast_ps_runner (direct-mult)` | Chênh lệch |
+|---|---:|---:|---|
+| `set_000130.json` | 36 (`1.4446 m²`) | **37 (`1.2347 m²`)** | **+1 bộ (`-0.2099 m²`)** |
+| `set_000147.json` | 24 (`2.2580 m²`) | **25 (`1.9771 m²`)** | **+1 bộ (`-0.2809 m²`)** |
+| `set_000229.json` | 26 (`1.9685 m²`) | **27 (`1.6981 m²`)** | **+1 bộ (`-0.2704 m²`)** |
+| `set_000326.json` | 33 (`2.1288 m²`) | **34 (`1.9206 m²`)** | **+1 bộ (`-0.2082 m²`)** |
+| `set_000855.json` | 9 (`2.4299 m²`) | **10 (`1.6999 m²`)** | **+1 bộ (`-0.7300 m²`)** |
+
+- **Lưu ý minh bạch provenance:** `origin/main @ 259af99` chạy `PackingSolver 43062ab1` (`1d587164...`) trên máy chuẩn của team, còn `fast_ps_runner` chạy bản release `dec08974` (`0CAA7E5D...`) + `agn_v062_verifier.dll` + `--local-search-weighting-scheme multiplicative` trên máy hiện tại. Chưa chạy lại pha `d3-integrated` (`32` đề × `120s` × 2 seed `406431/406433`).

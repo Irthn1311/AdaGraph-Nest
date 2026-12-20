@@ -661,6 +661,387 @@
       ],
       "solver_seconds": 28.75,
       "source_commit": "ca7da97063e441bb0752856eb383b3536ed7f12d"
+    },
+    "d3-integrated": {
+      "affinity_masks": [
+        1,
+        4,
+        16,
+        64,
+        256,
+        1024
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-hybrid-fit",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid-fit"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "hybrid-warm-angle",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "hybrid",
+            "repair-operator": "none",
+            "verifier": "hybrid-fit"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v064_team_khoa_v4.exe": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84"
+          },
+          "id": "team-improved",
+          "options": {
+            "engine": "portfolio-v064",
+            "profile": "P1"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "nestcore-v064.exe": "421ff1bf2678e4867d53d44161d81fda1dfd05f6c57047788129e981edf484ce",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a",
+            "v064_team_khoa_v4.exe": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84"
+          },
+          "id": "portfolio-stagnation",
+          "options": {
+            "engine": "portfolio-v064",
+            "profile": "P3"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "nestcore-v064.exe": "421ff1bf2678e4867d53d44161d81fda1dfd05f6c57047788129e981edf484ce",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a",
+            "v064_team_khoa_v4.exe": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84"
+          },
+          "id": "direct-reliable",
+          "options": {
+            "engine": "portfolio-v064",
+            "profile": "P0"
+          },
+          "profile_admission": false,
+          "shared_menu": true
+        }
+      ],
+      "cases": [
+        "set_000506.json",
+        "set_000128.json",
+        "set_000130.json",
+        "set_000042.json",
+        "set_000101.json",
+        "set_000382.json",
+        "set_000672.json",
+        "set_000036.json",
+        "set_000205.json",
+        "set_000095.json",
+        "set_000896.json",
+        "set_000019.json",
+        "set_000726.json",
+        "set_000076.json",
+        "set_000234.json",
+        "set_000359.json",
+        "set_000266.json",
+        "set_000545.json",
+        "set_000437.json",
+        "set_000498.json",
+        "set_000593.json",
+        "set_000599.json",
+        "set_000682.json",
+        "set_000092.json",
+        "set_000549.json",
+        "set_000583.json",
+        "set_000915.json",
+        "set_000241.json",
+        "set_000563.json",
+        "set_000157.json",
+        "set_000098.json",
+        "set_000147.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 406520,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 120,
+      "profile": "throughput",
+      "recheck_seconds": 24,
+      "seeds": [
+        406431,
+        406433
+      ],
+      "solver_seconds": 118.75,
+      "source_commit": "ca7da97063e441bb0752856eb383b3536ed7f12d"
+    },
+    "d4-controlled": {
+      "affinity_masks": [
+        1
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-hybrid-fit",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid-fit"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a"
+          },
+          "id": "hybrid-warm-angle",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "hybrid",
+            "repair-operator": "none",
+            "verifier": "hybrid-fit"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v064_team_khoa_v4.exe": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84"
+          },
+          "id": "team-improved",
+          "options": {
+            "engine": "portfolio-v064",
+            "profile": "P1"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "nestcore-v064.exe": "421ff1bf2678e4867d53d44161d81fda1dfd05f6c57047788129e981edf484ce",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a",
+            "v064_team_khoa_v4.exe": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84"
+          },
+          "id": "portfolio-stagnation",
+          "options": {
+            "engine": "portfolio-v064",
+            "profile": "P3"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "nestcore-v064.exe": "421ff1bf2678e4867d53d44161d81fda1dfd05f6c57047788129e981edf484ce",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a",
+            "v064_team_khoa_v4.exe": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84"
+          },
+          "id": "direct-reliable",
+          "options": {
+            "engine": "portfolio-v064",
+            "profile": "P0"
+          },
+          "profile_admission": false,
+          "shared_menu": true
+        }
+      ],
+      "cases": [
+        "set_000326.json",
+        "set_000019.json",
+        "set_000036.json",
+        "set_000095.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 406520,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 120,
+      "profile": "controlled",
+      "recheck_seconds": 24,
+      "seeds": [
+        406431
+      ],
+      "solver_seconds": 118.75,
+      "source_commit": "ca7da97063e441bb0752856eb383b3536ed7f12d"
+    },
+    "d4-deadline": {
+      "affinity_masks": [
+        1
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "cardinal-direct",
+          "options": {
+            "engine": "packing-v061-factorial",
+            "native-engine": "direct",
+            "rotation": "cardinal"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-hybrid-fit",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid-fit"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "nestcore-v064.exe": "421ff1bf2678e4867d53d44161d81fda1dfd05f6c57047788129e981edf484ce",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a",
+            "v064_team_khoa_v4.exe": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84"
+          },
+          "id": "direct-reliable",
+          "options": {
+            "engine": "portfolio-v064",
+            "profile": "P0"
+          },
+          "profile_admission": false,
+          "shared_menu": true
+        }
+      ],
+      "cases": [
+        "set_000495.json",
+        "set_000700.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 406520,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 120,
+      "profile": "controlled",
+      "recheck_seconds": 24,
+      "seeds": [
+        306333
+      ],
+      "solver_seconds": 118.75,
+      "source_commit": "ca7da97063e441bb0752856eb383b3536ed7f12d"
+    },
+    "d4-team-witness": {
+      "affinity_masks": [
+        1
+      ],
+      "arms": [
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+          },
+          "id": "parent-hybrid-fit",
+          "options": {
+            "admission": "parent",
+            "engine": "packing-v063",
+            "policy": "static",
+            "verifier": "hybrid-fit"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        },
+        {
+          "archived_source_tokens": false,
+          "binary_sha256": {
+            "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+            "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+            "v064_team_khoa_v4.exe": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84"
+          },
+          "id": "team-improved",
+          "options": {
+            "engine": "portfolio-v064",
+            "profile": "P1"
+          },
+          "profile_admission": false,
+          "shared_menu": false
+        }
+      ],
+      "cases": [
+        "set_000095.json"
+      ],
+      "cpu_class": "performance",
+      "memory_bytes": 805306368,
+      "order": {
+        "seed": 406520,
+        "strategy": "counterbalance"
+      },
+      "outer_seconds": 120,
+      "profile": "controlled",
+      "recheck_seconds": 24,
+      "seeds": [
+        406433
+      ],
+      "solver_seconds": 118.75,
+      "source_commit": "ca7da97063e441bb0752856eb383b3536ed7f12d"
     }
   },
   "version": 1

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "scope": "development proposal for A6",
+  "runtime_profile": {
+    "outer_seconds": 120,
+    "solver_seconds": 118.75,
+    "recheck_seconds": 24,
+    "memory_bytes": 805306368,
+    "profile": "throughput",
+    "cpu_class": "performance",
+    "affinity_masks": [
+      1,
+      4,
+      16,
+      64,
+      256,
+      1024
+    ],
+    "seeds": [
+      406431,
+      406433
+    ]
+  },
+  "primary": {
+    "arm": "parent-hybrid-fit",
+    "solver_source_commit": "56f5003aed9a6f686a9e673b62e2e3ef56b28a8c",
+    "measured_recipe": {
+      "archived_source_tokens": false,
+      "binary_sha256": {
+        "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+        "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014"
+      },
+      "id": "parent-hybrid-fit",
+      "options": {
+        "admission": "parent",
+        "engine": "packing-v063",
+        "policy": "static",
+        "verifier": "hybrid-fit"
+      },
+      "profile_admission": false,
+      "shared_menu": false
+    }
+  },
+  "fallback": {
+    "arm": "direct-reliable",
+    "solver_source_commit": "ca7da97063e441bb0752856eb383b3536ed7f12d",
+    "measured_recipe": {
+      "archived_source_tokens": false,
+      "binary_sha256": {
+        "agn_v062_verifier.dll": "d37878736feb689b63972c29fc637ae5a16aa27a0dc48ee71c292378e87e7a3b",
+        "nestcore-v064.exe": "421ff1bf2678e4867d53d44161d81fda1dfd05f6c57047788129e981edf484ce",
+        "packingsolver_irregular.exe": "1d587164dc6c10d5e673da7c1c261eb24b26952d4e96c7f705a933efa0409014",
+        "v062_warm.exe": "82d060feb34aa511f90075bed828999654a1aaacfd053f3ed1d20bd7a2d2b21a",
+        "v064_team_khoa_v4.exe": "b1a7eeeb1651ac13746f9f83f2d04fed0dce1f0a26a90f88056e625155fe4c84"
+      },
+      "id": "direct-reliable",
+      "options": {
+        "engine": "portfolio-v064",
+        "profile": "P0"
+      },
+      "profile_admission": false,
+      "shared_menu": true
+    }
+  }
+}

@@ -8,4 +8,8 @@ Giữ thư mục raw tại workspace private. Để tái lập xuất bảng, ch
 
 `team-move-diagnostic.csv` thuộc probe E19 riêng. Chỉ so ghép cặp hai arm trong bảng này. Kết quả không đưa vào bảng điểm D3, BKS overlay hay xếp hạng candidate.
 
+`team-scaling.csv` chứa chín lượt 30 giây nối tiếp với cùng 4 P-core được phép. Worker native dùng 1, 2 hoặc 4 luồng. Bảng thuộc probe tài nguyên riêng.
+
 `d3-results.csv` là bảng kết quả D3 xuất ngay khi chạy xong. Bảng tổng hợp cuối chiến dịch cũng chứa các lượt này và thêm cột provenance.
+
+Bảng tổng hợp cuối có 958 lượt terminal từ bảy nhãn ban đầu và replay thêm đúng seed của Team. `summary-public.json` có so sánh toàn bộ và common-valid, theo seed và theo stratum, cùng thống kê dispatch và learning coverage. `candidate-recipes.json` khóa source theo arm và profile tài nguyên của D3. BKS overlay có witness bytes và digest được lưu ở workspace private. [Tổng kết](../REPORT_VI.md)

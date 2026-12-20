@@ -21,3 +21,5 @@ P0 kém Parent đúng một bộ và 0,247412 m² WA. P3 kém P0 ba bộ, với 
 | Team improved | 578 / 70,507430 | 579 / 69,837975 |
 
 Median wall lần lượt là 117,742 s ở Parent, 114,355 s ở P0, 114,311 s ở P3, 117,757 s ở Hybrid warm-angle và 114,840 s ở Team improved. Đây là phép đo throughput. Một số probe E-core chạy riêng trong thời gian D3. Kết luận timing có kiểm soát cần replay D4.
+
+Certified gap trung vị là bốn bộ ở cả năm arm. Không lượt nào chạm cận. Median từ lần admit tốt nhất đến lúc thoát Job là 101,007 giây với Parent và 99,399 giây với P0. Team improved có median tương ứng 0,027 giây vì bố cục thường được admit sát cuối lượt. Chỉ số ở tầng admission này không đo thời gian plateau bên trong kernel Team. [Đồng hồ trong kernel](team-native-profile/README.md)

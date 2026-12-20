@@ -40,3 +40,7 @@ Hai panel cùng bốn input, seed 406401 và outer 12 giây. Cả **40/40** lư�
 | Portfolio stagnation | 41 / 22,429039 | 73 / 12,645668 |
 
 Checkpoint ban đầu thiếu SHA của DLL ở lời gọi verifier, nên hybrid-fit đã fallback về Python reference. Bản sửa tự truyền SHA từ backend được pin. Gate D0 qualified đọc trực tiếp receipt xác nhận `effective_variant=hybrid-fit` cho ba arm A5 của coordinator. Bản sửa đồng thời dự trù thời gian theo kích thước candidate với dữ liệu có sẵn trước dispatch. Chênh lệch giữa hai vòng có cả tác động của hai bản sửa và biến động thời gian chạy. D4 dùng một worker và seed C3 gốc 306333 cho hai input lỗi. [Controlled replay](CONTROLLED_REPLAY.md) · [Ledger](EXPERIMENT_LEDGER/results.csv)
+
+## Replay D4 trên hai input lịch sử
+
+Ở seed 306333, một P-core và outer 120 giây, cả sáu Job đều trả output hợp lệ và được xác nhận cleanup. Cardinal-Direct A1, Parent hybrid-fit và Direct reliable cùng đạt 12 bộ ở `set_000495.json` và 28 bộ ở `set_000700.json`. Lỗi terminal cũ không tái hiện trong profile replay này, kể cả ở hai cấu hình lịch sử. Điều đó giới hạn kết luận nhân quả từ replay. Test flush token rồi treo cung cấp bằng chứng riêng cho hành vi giữ incumbent khi cleanup của action lỗi đã được xác nhận. Điểm hai lượt C3 lịch sử vẫn giữ nguyên.

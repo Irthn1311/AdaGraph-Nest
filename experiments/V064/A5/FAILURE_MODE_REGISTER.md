@@ -26,3 +26,5 @@ Các mã admission thuộc [mã A5.1](../../../src/adagraph_nest/r07/v064_reliab
 ## Điều kiện đóng sự cố
 
 Ghi mỗi replay theo input, arm, seed, budget và profile tài nguyên của manifest. Đối chiếu thời điểm gain cuối, cutoff của action, trạng thái Job con và Job ngoài, cuối cùng là verdict reference và điểm terminal của harness. Đếm empty `VALID` riêng với lượt terminal bị phạt dù đều có WA 9 m². Một lượt sạch bổ sung bằng chứng cho đúng cấu hình đã đo. Tần suất lỗi cần mẫu ghép qua các lượt D0/D4 và bảng chính D3 có tính penalty. Kết quả sẽ nối tới `EXPERIMENT_LEDGER/results.csv`, `CONTROLLED_REPLAY.md` và `INTEGRATED_120S_RESULTS.md` khi các pha tương ứng được chốt.
+
+Ở D0 trước qualification, cả bốn lượt Team có proposal nhưng verifier chạy fallback reference do thiếu pin DLL. Chúng giữ trạng thái valid empty, 0 bộ và WA 9 m² mỗi lượt. D0 qualified xuất nghiệm dương ở cả bốn lượt Team. D3 đạt 320/320 valid và nhóm D4 replay lỗi đạt 6/6 valid. Hai lỗi terminal C3 giữ nguyên trong dữ liệu lịch sử. [Kết quả D0 và replay](DEADLINE_CLEANUP_REGRESSION.md)

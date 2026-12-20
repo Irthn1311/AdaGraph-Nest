@@ -48,6 +48,20 @@ Binary profiling riêng qua 10 test Team-native và hai probe E19 có Python ora
 
 Ở D2, Team improved đạt 477 bộ và WA 54,549561 m², so với 472 bộ và 56,090274 m² của Team-native cũ. NestCore đạt 473 bộ và 56,136213 m². Parent hybrid-fit đạt 500 bộ và 47,221610 m² trên cùng 24 input. Team improved giữ vị trí đại diện cho họ Team trong D3. [Bảng điểm và phép chọn](COMPONENT_ABLATION.md)
 
+### Scaling luồng có kiểm soát
+
+Chín Job chạy nối tiếp, cùng mặt nạ bốn P-core `0x55`, cùng cap 768 MiB, seed 406451 và ngân sách 30 giây. Receipt xác nhận lần lượt 1, 2 và 4 worker native cho từng arm. Cả chín lượt hợp lệ.
+
+| Input | 1 luồng | 2 luồng | 4 luồng |
+|---|---:|---:|---:|
+| `set_000130.json` | 34 | 33 | 34 |
+| `set_000326.json` | 31 | 31 | 32 |
+| `set_000755.json` | 29 | 28 | 29 |
+| Tổng bộ | 94 | 92 | 95 |
+| Tổng CPU giây | 63,984 | 127,750 | 251,797 |
+
+Bốn luồng thêm một bộ trên một input, với gần 3,94 lần CPU time so với một luồng. Hai luồng giảm hai bộ trên ba input. Giữ một luồng trong recipe A5. Cho phép cân nhắc lại nhiều luồng trong A6 nếu sandbox chấm và vài seed độc lập hỗ trợ. [Scaling ledger](EXPERIMENT_LEDGER/team-scaling.csv) · [Lệnh chạy](../../../scripts/r07/v064_team_scaling.py)
+
 ## Đối chứng lịch sử C4
 
 Pha `c4-team-admission` đo fresh 120 giây trên `set_000326.json`, seed `306331`, một worker trên một P-core. Hai arm Team dùng cùng executable đời trước, lịch cấp thời gian và hợp đồng output. [Replay 120 giây](../../V063/A3-A4/CONTROLLED_REPLAY.md) · [Ledger C4](../../V063/A3-A4/EXPERIMENT_LEDGER/results.csv)

@@ -1,0 +1,698 @@
+{
+  "admission_referee": {
+    "model_id": "r07-fitted-solid-epsilon-v1",
+    "verifier_version": "agn.r07.verifier.v2"
+  },
+  "arms": {
+    "d1-d4": {
+      "acknowledged_poses": {
+        "max": 999,
+        "median": 486.0,
+        "p95": 999,
+        "samples": 30
+      },
+      "action_seconds": {
+        "max": 11.18686219999995,
+        "median": 7.25121374999992,
+        "p95": 10.792483000000175,
+        "samples": 30
+      },
+      "import_stages": {
+        "search_seed_prepared": 30
+      },
+      "receipts": {
+        "bound": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": 2.8846349999998893,
+        "median": 1.8955265499999996,
+        "p95": 2.633578800000123,
+        "samples": 30
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": 999,
+        "median": 486.0,
+        "p95": 999,
+        "samples": 30
+      },
+      "time_to_next_kit_seconds": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "verified_next_kit": 0,
+      "wire_retained_fraction": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      }
+    },
+    "d1-destroy": {
+      "acknowledged_poses": {
+        "max": 511,
+        "median": 364,
+        "p95": 511,
+        "samples": 11
+      },
+      "action_seconds": {
+        "max": 14.297483099999909,
+        "median": 12.654498500000045,
+        "p95": 14.25756639999986,
+        "samples": 30
+      },
+      "import_stages": {
+        "native_initialized": 11,
+        "submitted": 19
+      },
+      "receipts": {
+        "bound": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": 1.3236025000001064,
+        "median": 0.9545349500001521,
+        "p95": 1.3074426999999105,
+        "samples": 30
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": 749,
+        "median": 364.0,
+        "p95": 749,
+        "samples": 30
+      },
+      "time_to_next_kit_seconds": {
+        "max": 4.925259300000107,
+        "median": 2.9670082000000093,
+        "p95": 4.925259300000107,
+        "samples": 10
+      },
+      "verified_next_kit": 10,
+      "wire_retained_fraction": {
+        "max": 0.5916666666666667,
+        "median": 0.42245989304812837,
+        "p95": 0.5916666666666667,
+        "samples": 10
+      }
+    },
+    "d1-direct": {
+      "acknowledged_poses": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "action_seconds": {
+        "max": 14.73145680000016,
+        "median": 13.133332799999948,
+        "p95": 14.721916899999997,
+        "samples": 30
+      },
+      "import_stages": {
+        "not_requested": 30
+      },
+      "receipts": {
+        "not_applicable": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "time_to_next_kit_seconds": {
+        "max": 2.573751899999934,
+        "median": 1.9219795000000204,
+        "p95": 2.573751899999934,
+        "samples": 10
+      },
+      "verified_next_kit": 10,
+      "wire_retained_fraction": {
+        "max": 0.0053475935828877,
+        "median": 0.0,
+        "p95": 0.0053475935828877,
+        "samples": 10
+      }
+    },
+    "d1-full": {
+      "acknowledged_poses": {
+        "max": 682,
+        "median": 486,
+        "p95": 682,
+        "samples": 11
+      },
+      "action_seconds": {
+        "max": 14.286894600000096,
+        "median": 12.650595550000048,
+        "p95": 14.264050300000008,
+        "samples": 30
+      },
+      "import_stages": {
+        "native_initialized": 11,
+        "submitted": 19
+      },
+      "receipts": {
+        "bound": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": 1.463974300000018,
+        "median": 0.9603351499999917,
+        "p95": 1.3111395000000812,
+        "samples": 30
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": 999,
+        "median": 486.0,
+        "p95": 999,
+        "samples": 30
+      },
+      "time_to_next_kit_seconds": {
+        "max": 5.487653099999989,
+        "median": 3.1801267000000735,
+        "p95": 5.487653099999989,
+        "samples": 10
+      },
+      "verified_next_kit": 10,
+      "wire_retained_fraction": {
+        "max": 0.8083333333333333,
+        "median": 0.5788770053475936,
+        "p95": 0.8083333333333333,
+        "samples": 10
+      }
+    },
+    "d1-geometry": {
+      "acknowledged_poses": {
+        "max": 999,
+        "median": 486.0,
+        "p95": 999,
+        "samples": 30
+      },
+      "action_seconds": {
+        "max": 10.668716700000004,
+        "median": 6.487130549999961,
+        "p95": 9.644478499999877,
+        "samples": 30
+      },
+      "import_stages": {
+        "search_seed_prepared": 30
+      },
+      "receipts": {
+        "bound": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": 2.8314474999999675,
+        "median": 1.9281997000000501,
+        "p95": 2.745702200000096,
+        "samples": 30
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": 999,
+        "median": 486.0,
+        "p95": 999,
+        "samples": 30
+      },
+      "time_to_next_kit_seconds": {
+        "max": 4.434663799999953,
+        "median": 4.135673450000013,
+        "p95": 4.434663799999953,
+        "samples": 2
+      },
+      "verified_next_kit": 2,
+      "wire_retained_fraction": {
+        "max": 0.6844919786096256,
+        "median": 0.6844919786096256,
+        "p95": 0.6844919786096256,
+        "samples": 2
+      }
+    },
+    "d1-native-cold": {
+      "acknowledged_poses": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "action_seconds": {
+        "max": 14.199652099999867,
+        "median": 12.576605500000142,
+        "p95": 14.191989299999932,
+        "samples": 30
+      },
+      "import_stages": {
+        "not_requested": 30
+      },
+      "receipts": {
+        "bound": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": 1.286145999999917,
+        "median": 1.006270200000131,
+        "p95": 1.278160200000002,
+        "samples": 30
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": 0,
+        "median": 0.0,
+        "p95": 0,
+        "samples": 30
+      },
+      "time_to_next_kit_seconds": {
+        "max": 3.777129999999943,
+        "median": 2.9410792999999558,
+        "p95": 3.777129999999943,
+        "samples": 10
+      },
+      "verified_next_kit": 10,
+      "wire_retained_fraction": {
+        "max": 0.0053475935828877,
+        "median": 0.0,
+        "p95": 0.0053475935828877,
+        "samples": 10
+      }
+    },
+    "d1-persistent": {
+      "acknowledged_poses": {
+        "max": 999,
+        "median": 486.0,
+        "p95": 999,
+        "samples": 30
+      },
+      "action_seconds": {
+        "max": 14.286830000000009,
+        "median": 12.66431440000008,
+        "p95": 14.230939600000056,
+        "samples": 30
+      },
+      "import_stages": {
+        "native_initialized": 30
+      },
+      "receipts": {
+        "bound": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": 1.4215882999999394,
+        "median": 0.9750497499999256,
+        "p95": 1.3635452999999416,
+        "samples": 30
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": 999,
+        "median": 486.0,
+        "p95": 999,
+        "samples": 30
+      },
+      "time_to_next_kit_seconds": {
+        "max": 5.532613299999866,
+        "median": 2.879261500000098,
+        "p95": 5.532613299999866,
+        "samples": 10
+      },
+      "verified_next_kit": 10,
+      "wire_retained_fraction": {
+        "max": 0.8083333333333333,
+        "median": 0.5788770053475936,
+        "p95": 0.8083333333333333,
+        "samples": 10
+      }
+    },
+    "d1-selective": {
+      "acknowledged_poses": {
+        "max": 343,
+        "median": 245,
+        "p95": 343,
+        "samples": 11
+      },
+      "action_seconds": {
+        "max": 14.302026399999704,
+        "median": 12.66088660000014,
+        "p95": 14.265023800000108,
+        "samples": 30
+      },
+      "import_stages": {
+        "native_initialized": 11,
+        "submitted": 19
+      },
+      "receipts": {
+        "bound": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": 1.4254558999998608,
+        "median": 0.9849241499998698,
+        "p95": 1.3416482000000087,
+        "samples": 30
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": 503,
+        "median": 245.0,
+        "p95": 503,
+        "samples": 30
+      },
+      "time_to_next_kit_seconds": {
+        "max": 5.61234300000001,
+        "median": 3.4942580500000986,
+        "p95": 5.61234300000001,
+        "samples": 10
+      },
+      "verified_next_kit": 10,
+      "wire_retained_fraction": {
+        "max": 0.3168724279835391,
+        "median": 0.2522838680926916,
+        "p95": 0.3168724279835391,
+        "samples": 10
+      }
+    },
+    "d1-team-cold": {
+      "acknowledged_poses": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "action_seconds": {
+        "max": 14.920814000000064,
+        "median": 13.813364200000024,
+        "p95": 14.911086599999862,
+        "samples": 30
+      },
+      "import_stages": {
+        "not_requested": 30
+      },
+      "receipts": {
+        "bound": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": 0,
+        "median": 0.0,
+        "p95": 0,
+        "samples": 30
+      },
+      "time_to_next_kit_seconds": {
+        "max": 10.587034800000083,
+        "median": 7.687283099999945,
+        "p95": 10.587034800000083,
+        "samples": 6
+      },
+      "verified_next_kit": 6,
+      "wire_retained_fraction": {
+        "max": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "samples": 6
+      }
+    },
+    "d1-team-warm": {
+      "acknowledged_poses": {
+        "max": 999,
+        "median": 486.0,
+        "p95": 999,
+        "samples": 30
+      },
+      "action_seconds": {
+        "max": 14.747195400000237,
+        "median": 13.125319899999909,
+        "p95": 14.735982700000022,
+        "samples": 30
+      },
+      "import_stages": {
+        "native_loaded": 30
+      },
+      "receipts": {
+        "bound": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": 999,
+        "median": 486.0,
+        "p95": 999,
+        "samples": 30
+      },
+      "time_to_next_kit_seconds": {
+        "max": 10.83283419999998,
+        "median": 2.5454174000000194,
+        "p95": 10.83283419999998,
+        "samples": 10
+      },
+      "verified_next_kit": 10,
+      "wire_retained_fraction": {
+        "max": 0.0962962962962963,
+        "median": 0.0,
+        "p95": 0.0962962962962963,
+        "samples": 10
+      }
+    },
+    "d1-widen": {
+      "acknowledged_poses": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "action_seconds": {
+        "max": 14.728149200000189,
+        "median": 13.144814350000047,
+        "p95": 14.724610100000064,
+        "samples": 30
+      },
+      "import_stages": {
+        "not_requested": 30
+      },
+      "receipts": {
+        "not_applicable": 30
+      },
+      "runs": 30,
+      "source_conversion_seconds": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "statuses": {
+        "valid": 30
+      },
+      "submitted_poses": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "time_to_next_kit_seconds": {
+        "max": 5.773257899999862,
+        "median": 3.2676168000000416,
+        "p95": 5.773257899999862,
+        "samples": 10
+      },
+      "verified_next_kit": 10,
+      "wire_retained_fraction": {
+        "max": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "samples": 10
+      }
+    }
+  },
+  "control_scope": "same case and seed; native cold may use the source orientation template without seeding poses",
+  "evidence_sha256": {
+    "attempts.jsonl": "fe89f252a7cfa032b633a46ab2ae7a0338f4d8a62f429c414b982b82ff66a1a1",
+    "checkpoint.sqlite3": "68eb412a83e60013c6e3f72c3f9bcb19d51d262da84b449f8dd93bae2380d1e8",
+    "manifest.json": "bff5fdff74d9e56a2d1ae48d4cdd304ef558d457aba2796eff9071400b0cfcb2",
+    "progress.json": "b0a525a4d47c7f97ac14dde79785906d610f195306bb965a87c797e1100a9c93",
+    "provenance.json": "12e15a5a5a586430e4d396eb946ff7d9c7d4b123473d0ed3f01998bf0569be2f",
+    "runs.jsonl": "fe89f252a7cfa032b633a46ab2ae7a0338f4d8a62f429c414b982b82ff66a1a1",
+    "schedule.json": "cfeeae0a097a46ed2ea4f78c2fa2e036be2537ec1ea34e2070fad5520cce5f7c",
+    "summary.json": "b0a525a4d47c7f97ac14dde79785906d610f195306bb965a87c797e1100a9c93"
+  },
+  "import_population": "all observed D1 dispatches, including actions without a verified gain",
+  "input_count": 15,
+  "matched": {
+    "d1-d4": {
+      "both_next_kit": 0,
+      "both_verified_final": 30,
+      "control": "d1-direct",
+      "matched_wire_retained_pose_delta": {
+        "max": null,
+        "median": null,
+        "p95": null,
+        "samples": 0
+      },
+      "missing_control": 0,
+      "neither_next_kit": 20,
+      "only_challenger_next_kit": 0,
+      "only_control_next_kit": 10,
+      "pairs": 30
+    },
+    "d1-destroy": {
+      "both_next_kit": 10,
+      "both_verified_final": 30,
+      "control": "d1-native-cold",
+      "matched_wire_retained_pose_delta": {
+        "max": 232,
+        "median": 141.0,
+        "p95": 232,
+        "samples": 10
+      },
+      "missing_control": 0,
+      "neither_next_kit": 20,
+      "only_challenger_next_kit": 0,
+      "only_control_next_kit": 0,
+      "pairs": 30
+    },
+    "d1-full": {
+      "both_next_kit": 10,
+      "both_verified_final": 30,
+      "control": "d1-native-cold",
+      "matched_wire_retained_pose_delta": {
+        "max": 332,
+        "median": 193.5,
+        "p95": 332,
+        "samples": 10
+      },
+      "missing_control": 0,
+      "neither_next_kit": 20,
+      "only_challenger_next_kit": 0,
+      "only_control_next_kit": 0,
+      "pairs": 30
+    },
+    "d1-geometry": {
+      "both_next_kit": 2,
+      "both_verified_final": 30,
+      "control": "d1-direct",
+      "matched_wire_retained_pose_delta": {
+        "max": 254,
+        "median": 254.0,
+        "p95": 254,
+        "samples": 2
+      },
+      "missing_control": 0,
+      "neither_next_kit": 20,
+      "only_challenger_next_kit": 0,
+      "only_control_next_kit": 8,
+      "pairs": 30
+    },
+    "d1-persistent": {
+      "both_next_kit": 10,
+      "both_verified_final": 30,
+      "control": "d1-native-cold",
+      "matched_wire_retained_pose_delta": {
+        "max": 332,
+        "median": 193.5,
+        "p95": 332,
+        "samples": 10
+      },
+      "missing_control": 0,
+      "neither_next_kit": 20,
+      "only_challenger_next_kit": 0,
+      "only_control_next_kit": 0,
+      "pairs": 30
+    },
+    "d1-selective": {
+      "both_next_kit": 10,
+      "both_verified_final": 30,
+      "control": "d1-native-cold",
+      "matched_wire_retained_pose_delta": {
+        "max": 153,
+        "median": 64.0,
+        "p95": 153,
+        "samples": 10
+      },
+      "missing_control": 0,
+      "neither_next_kit": 20,
+      "only_challenger_next_kit": 0,
+      "only_control_next_kit": 0,
+      "pairs": 30
+    },
+    "d1-team-warm": {
+      "both_next_kit": 6,
+      "both_verified_final": 30,
+      "control": "d1-team-cold",
+      "matched_wire_retained_pose_delta": {
+        "max": 0,
+        "median": 0.0,
+        "p95": 0,
+        "samples": 6
+      },
+      "missing_control": 0,
+      "neither_next_kit": 20,
+      "only_challenger_next_kit": 4,
+      "only_control_next_kit": 0,
+      "pairs": 30
+    },
+    "d1-widen": {
+      "both_next_kit": 10,
+      "both_verified_final": 30,
+      "control": "d1-direct",
+      "matched_wire_retained_pose_delta": {
+        "max": 0,
+        "median": 0.0,
+        "p95": 0,
+        "samples": 10
+      },
+      "missing_control": 0,
+      "neither_next_kit": 20,
+      "only_challenger_next_kit": 0,
+      "only_control_next_kit": 0,
+      "pairs": 30
+    }
+  },
+  "phase": "D1",
+  "retention_metric": "exact R0.7 wire multiset equality by type; ignores kit IDs and placement order",
+  "retention_population": "independently verified exact next-kit final outputs only",
+  "runs": 330,
+  "version": 1
+}

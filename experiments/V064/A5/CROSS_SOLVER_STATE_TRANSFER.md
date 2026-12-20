@@ -1,5 +1,13 @@
 # Chuyển bố cục giữa solver
 
+## Kết quả D1 trên witness đã khóa
+
+Team warm được native ghi nhận đã nạp source ở **30/30** lượt. Trung vị số pose gửi mỗi source là **486**. Exact wire retention của 10 nghiệm next-kit có trung vị **0%**, tối đa **9,63%**. Phép đếm ghép multiset theo loại và các tọa độ wire chính xác. Nó ghi nhận pose trùng tuyệt đối, và nhạy với cả thay đổi tọa độ nhỏ. Vì vậy 0% có thể đi cùng source import thành công.
+
+Team warm đạt **10/30** lượt tăng quota, Team cold đạt **6/30**. Bốn chênh lệch thuộc hai input, với hai seed mỗi input. Median time tới gain là 2,55 giây trên 10 lượt warm thành công và 7,69 giây trên sáu lượt cold thành công. Hai thống kê có tập thành công khác nhau. Direct đạt cùng tập 10 block thành công với Team warm.
+
+Packing native full và persistent giữ median 57,89% pose trên nghiệm tăng quota. Destroy giữ 42,25%, selective giữ 25,23%. Cả bốn biến thể và native cold đạt 10/30 trên cùng block. Khoảng 0,95–0,98 giây median dùng cho chuẩn bị source theo receipt warm. Các lượt timeout có receipt `submitted`. Số pose đã được kernel xác nhận chưa rõ với những lượt chỉ có receipt này. [Dữ liệu pose retention](EXPERIMENT_LEDGER/d1-retention.csv) · [So sánh action](STAGNATION_ESCAPE_RESULTS.md)
+
 Đơn vị trao đổi của A5 là byte R0.7 của **incumbent đã admit**, kèm token và identity của bài toán. Engine đích tự dựng trạng thái làm việc. Layout xấp xỉ và trạng thái nội bộ của separator chỉ có giá trị trong action hoặc phiên native sở hữu chúng.
 
 ## Hợp đồng và frame

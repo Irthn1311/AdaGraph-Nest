@@ -7,3 +7,5 @@
 Giữ thư mục raw tại workspace private. Để tái lập xuất bảng, chạy `scripts/r07/v064_results.py` với một tham số `--phase LABEL=DIRECTORY` cho mỗi pha đã đóng. Công cụ đối chiếu R0 SQLite và repo provenance, xuất bảng công khai và overlay BKS private. `scripts/r07/v064_retention.py` xuất phần D1 sau khi đối chiếu witness, receipt và token recheck.
 
 `team-move-diagnostic.csv` thuộc probe E19 riêng. Chỉ so ghép cặp hai arm trong bảng này. Kết quả không đưa vào bảng điểm D3, BKS overlay hay xếp hạng candidate.
+
+`d3-results.csv` là bảng kết quả D3 xuất ngay khi chạy xong. Bảng tổng hợp cuối chiến dịch cũng chứa các lượt này và thêm cột provenance.

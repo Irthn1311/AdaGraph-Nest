@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import shutil
 
-from v064_campaign import ANGLE, PARENT
+from v064_campaign import ANGLE, FROZEN_TEAM, PARENT, V063_SEARCH, V063_TEAM
 from v064_results import close
 
 LABELS = ("d0-gate", "d0-qualified", "d1-conditioned", "d2-components",
@@ -116,9 +116,18 @@ def render(summary, recipes, output, controlled_rows):
                            "Giữ backend, artifact checksum, outer 120 giây, cap bộ nhớ và R0.7 output contract theo recipe. "
                            "[Recipe](EXPERIMENT_LEDGER/benchmark-recipes.json) · [Qualification](A6_QUALIFICATION_PLAN.md)"))
     _clean_text(output / "FINAL_CANDIDATE_REGISTER.md", "\n".join(candidate_text))
-    selected_recipes = {r["id"]: r for r in recipes["phases"]["d3-integrated"]["arms"]}
-    register = {role.lower(): {"arm": arm, "measured_recipe": selected_recipes[arm]} if arm else None
-                for role, arm in roles}
+    panel_recipe = recipes["phases"]["d3-integrated"]
+    selected_recipes = {r["id"]: r for r in panel_recipe["arms"]}
+    frozen = {PARENT: V063_SEARCH, ANGLE: V063_SEARCH, FROZEN_TEAM: V063_TEAM}
+    register = {
+        "version": 1,
+        "scope": "development proposal for A6",
+        "runtime_profile": {key: panel_recipe[key] for key in (
+            "outer_seconds", "solver_seconds", "recheck_seconds", "memory_bytes", "profile", "cpu_class",
+            "affinity_masks", "seeds")},
+        **{role.lower(): {"arm": arm, "solver_source_commit": frozen.get(arm, panel_recipe["source_commit"]),
+                         "measured_recipe": selected_recipes[arm]} if arm else None for role, arm in roles},
+    }
     _clean_text(output / "candidate-recipes.json", json.dumps(register, indent=2, ensure_ascii=False))
 
     landscape = ["# Performance landscape A5", "",

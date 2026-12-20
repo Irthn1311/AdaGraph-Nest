@@ -288,7 +288,7 @@ def test_geometry_and_decision_evidence_do_not_include_input_names_or_hashes():
         ]}).encode())
 
     alpha, beta = problem("left-a", "right-a"), problem("left-b", "right-b")
-    assert alpha.digest != beta.digest
+    assert alpha.problem_digest != beta.problem_digest
     assert geometry_features(alpha, cardinal_blocked_types=1) == Geometry(3, 1 / 3, 6, 1)
     menu = (Action("direct", 1, 7), Action("widen", 1, 7))
 

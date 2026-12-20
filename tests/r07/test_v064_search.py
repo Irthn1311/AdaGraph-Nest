@@ -160,7 +160,8 @@ def test_expired_and_nonfinite_deadlines():
 
 
 @pytest.mark.skipif(os.name != "nt", reason="requires the Windows Job Object runner")
-def test_worker_job_and_independent_verifier(tmp_path):
+def test_worker_job_and_independent_verifier(tmp_path, monkeypatch):
+    monkeypatch.setenv("OPENBLAS_NUM_THREADS", "1")
     input_bytes, raw = _relocation_source()
     problem = parse(input_bytes)
     input_path, source_path = (tmp_path / name for name in ("input.json", "source.json"))

@@ -214,7 +214,8 @@ class HybridFitAdmission:
 
     def __init__(self, input_path: Path, problem: Problem, *, upper: int | None = None,
                  native_library: Path | None = None, native_library_sha256: str | None = None,
-                 job_memory_limit_bytes: int | None = None, job_affinity_mask: int | None = None):
+                 job_memory_limit_bytes: int | None = None, job_affinity_mask: int | None = None,
+                 profile_phases: bool = False):
         if upper is not None and (type(upper) is not int or upper < 0):
             raise ValueError("certified upper must be a nonnegative integer")
         model_upper = judge_model_bounds(problem).upper
@@ -228,6 +229,8 @@ class HybridFitAdmission:
             native_args.extend(("--native-library", str(Path(native_library).absolute())))
         if native_library_sha256 is not None:
             native_args.extend(("--native-library-sha256", native_library_sha256))
+        if profile_phases:
+            native_args.append("--phase-profile")
         self._native_args = tuple(native_args)
 
     def admit(self, raw: bytes, target_k: int | None, lease: ActionLease, folder: Path, *,
